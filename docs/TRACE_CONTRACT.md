@@ -21,7 +21,7 @@ qué parte de todo eso es traza del *runtime* frente a deducción del piloto.
 - un sustituto de los tests: el `#[test]` sigue siendo la verdad; el registro solo la documenta;
 - una traza de los *backends* compilados (OCaml, Python, C): usa el intérprete, que es el que
   expone `--trace-format=json`;
-- una herramienta que cruce Coder y Oracle: no sustituye a `scripts/cross_check_wave2.py`.
+- una herramienta que cruce los tests del Coder y del Oracle: de eso se encarga `clerk test`.
 
 ## 2. Capacidades reales del compilador que se usan
 
@@ -37,8 +37,7 @@ Todas comprobadas contra el binario `1.3.2` de `nix/catala.nix` (`nix develop`):
 
 `law_headings` es la referencia legal disponible sin inventar nada: son los encabezados Markdown
 del módulo (`## Artículo 57. …`) que el compilador asocia a cada posición. El registro añade,
-cuando existe, el ticket del backlog que declara ese `target_file` (`docs/WAVE*_BACKLOG.json` y los
-fragmentos de `docs/wave*_backlog/`), con evidencia `backlog`.
+cuando existe, el ticket que declara ese `target_file` en `contracts/*.json`, con evidencia `backlog`.
 
 ## 3. Uso
 
@@ -101,7 +100,7 @@ Cada afirmación lleva `evidence`. Cinco valores son **hechos**; solo el último
 | `catala_output` | objeto de salida de `catala interpret -F json` |
 | `catala_exceptions` | árbol de `catala exceptions --output-format=json` |
 | `repository` | `git`, `flake.lock`, `nix/catala.nix`, `catala --version`, `catala --help` |
-| `backlog` | `docs/WAVE*_BACKLOG.json` o `docs/wave*_backlog/*.json` |
+| `backlog` | `contracts/*.json` |
 | `inferred` | deducción del piloto; **exige** `basis` con los hechos en que se apoya |
 
 ### 4.2 Estados de una regla

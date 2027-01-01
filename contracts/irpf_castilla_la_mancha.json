@@ -1,0 +1,341 @@
+{
+  "wave": "2",
+  "ccaa": "castilla_la_mancha",
+  "source_norm": "CCAA_CASTILLA_LA_MANCHA",
+  "tickets": [
+    {
+      "id": "W2-CM-01",
+      "wave": 2,
+      "module_name": "CastileLaMancha_scale",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_scale_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 13 bis", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$35,200.00", "$60,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "9,5 %", "12 %", "15 %", "18,5 %", "22,5 %", "10,5 %", "11,5 %", "13,5 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "CastileLaManchaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "CastileLaManchaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CastileLaManchaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CastileLaManchaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "CastileLaManchaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CastileLaManchaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CastileLaManchaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CastileLaManchaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CastileLaManchaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileLaManchaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileLaManchaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileLaManchaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileLaManchaGrossTax", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "note": "Castilla-La Mancha no aprueba importes propios del mínimo (art. 56.3 LIRPF), así que el mínimo autonómico es el estatal que publica W1-11."},
+        {"scope": "CastileLaManchaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "CastileLaManchaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 58 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-CM-02",
+      "wave": 2,
+      "module_name": "CastileLaMancha_birth_and_family_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_birth_and_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_birth_and_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_birth_and_family_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 1", "Castilla-La Mancha 2", "Castilla-La Mancha 2 bis"],
+      "boundary_thresholds": ["$27,000.00", "$36,000.00", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "CastileLaManchaLargeFamilyDeduction", "name": "large_family_deduction", "type": "money"},
+        {"scope": "CastileLaManchaSingleParentFamilyDeduction", "name": "single_parent_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaBirthOrAdoptionDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaBirthOrAdoptionDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaLargeFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaLargeFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaSingleParentFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaSingleParentFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-03",
+      "wave": 2,
+      "module_name": "CastileLaMancha_education_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_education_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_education_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_education_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 3", "Castilla-La Mancha 3 bis"],
+      "boundary_thresholds": ["$12,000.00", "$20,000.00", "$25,000.00", "$40,000.00", "$6,500.00", "$10,000.00", "$12,500.00", "$30,000.00", "$27,000.00", "$36,000.00", "100 %", "15 %", "30 %", "3 años"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["children_in_childcare", "children_reaching_three_years", "taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "CastileLaManchaEducationExpensesDeduction", "name": "education_expenses_deduction", "type": "money"},
+        {"scope": "CastileLaManchaChildcareDeduction", "name": "childcare_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaEducationExpensesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaEducationExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaEducationExpensesDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"},
+        {"scope": "CastileLaManchaChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-04",
+      "wave": 2,
+      "module_name": "CastileLaMancha_disability_and_elderly_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_disability_and_elderly_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_disability_and_elderly_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_disability_and_elderly_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 4", "Castilla-La Mancha 5", "Castilla-La Mancha 6"],
+      "boundary_thresholds": ["$27,000.00", "$36,000.00", "65 %", "75 años", "30 días naturales"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaTaxpayerDisabilityDeduction", "name": "taxpayer_disability_deduction", "type": "money"},
+        {"scope": "CastileLaManchaDependentDisabilityDeduction", "name": "dependent_disability_deduction", "type": "money"},
+        {"scope": "CastileLaManchaElderlyDeduction", "name": "taxpayer_over_75_deduction", "type": "money"},
+        {"scope": "CastileLaManchaElderlyDeduction", "name": "elderly_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaTaxpayerDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaTaxpayerDisabilityDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaDependentDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaDependentDisabilityDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaElderlyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaElderlyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-05",
+      "wave": 2,
+      "module_name": "CastileLaMancha_foster_care_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_foster_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_foster_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_foster_care_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 7", "Castilla-La Mancha 8"],
+      "boundary_thresholds": ["$12,500.00", "$25,000.00", "183 días", "65 años", "33 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaFosterCareDeduction", "name": "foster_care_deduction", "type": "money"},
+        {"scope": "CastileLaManchaElderlyFosterCareDeduction", "name": "elderly_foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaFosterCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaFosterCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaElderlyFosterCareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaElderlyFosterCareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-06",
+      "wave": 2,
+      "module_name": "CastileLaMancha_rent_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_rent_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 9", "Castilla-La Mancha 9 bis"],
+      "boundary_thresholds": ["$12,500.00", "$25,000.00", "2.500 habitantes", "10.000 habitantes", "30 kilómetros", "50.000 habitantes", "36 años", "15 %", "20 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["lease_days_in_period", "period_days", "taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "CastileLaManchaYoungTenantRentDeduction", "name": "young_tenant_rent_deduction", "type": "money"},
+        {"scope": "CastileLaManchaDebtReliefTenantRentDeduction", "name": "debt_relief_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaYoungTenantRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaYoungTenantRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaYoungTenantRentDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"},
+        {"scope": "CastileLaManchaDebtReliefTenantRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaDebtReliefTenantRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaDebtReliefTenantRentDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"}
+      ]
+    },
+    {
+      "id": "W2-CM-07",
+      "wave": 2,
+      "module_name": "CastileLaMancha_family_rent_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_family_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_family_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_family_rent_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 9 ter", "Castilla-La Mancha 9 quáter", "Castilla-La Mancha 9 quinquies"],
+      "boundary_thresholds": ["$12,500.00", "$25,000.00", "65 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["lease_days_in_period", "period_days", "taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "CastileLaManchaLargeFamilyRentDeduction", "name": "large_family_rent_deduction", "type": "money"},
+        {"scope": "CastileLaManchaSingleParentRentDeduction", "name": "single_parent_rent_deduction", "type": "money"},
+        {"scope": "CastileLaManchaDisabledTenantRentDeduction", "name": "disabled_tenant_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaLargeFamilyRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaLargeFamilyRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaLargeFamilyRentDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"},
+        {"scope": "CastileLaManchaSingleParentRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaSingleParentRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaSingleParentRentDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"},
+        {"scope": "CastileLaManchaDisabledTenantRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaDisabledTenantRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaDisabledTenantRentDeduction", "name": "descendants_allowance", "type": "money", "from": "W1-11", "from_scope": "DescendantsAllowance", "from_name": "descendants_allowance"}
+      ]
+    },
+    {
+      "id": "W2-CM-08",
+      "wave": 2,
+      "module_name": "CastileLaMancha_donations_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_donations_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 10", "Castilla-La Mancha 11", "Castilla-La Mancha 11 bis"],
+      "boundary_thresholds": ["10 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaDevelopmentCooperationDonationsDeduction", "name": "development_cooperation_donations_deduction", "type": "money"},
+        {"scope": "CastileLaManchaResearchDonationsDeduction", "name": "research_donations_deduction", "type": "money"},
+        {"scope": "CastileLaManchaCulturalHeritageDonationsDeduction", "name": "cultural_heritage_donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaDevelopmentCooperationDonationsDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileLaManchaDevelopmentCooperationDonationsDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileLaManchaResearchDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CM-01", "from_scope": "CastileLaManchaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF; entra como dato porque las dos tandas son paralelas y un ticket no puede invocar como subscope a otro de su tanda."},
+        {"scope": "CastileLaManchaCulturalHeritageDonationsDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileLaManchaCulturalHeritageDonationsDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-09",
+      "wave": 2,
+      "module_name": "CastileLaMancha_housing_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_housing_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 12", "Castilla-La Mancha 12 ter", "Castilla-La Mancha 12 octies"],
+      "boundary_thresholds": ["$12,500.00", "$27,000.00", "$25,000.00", "$36,000.00", "40 años", "36 años", "5.000 habitantes", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaFirstHomeInterestDeduction", "name": "first_home_interest_deduction", "type": "money"},
+        {"scope": "CastileLaManchaRuralHomeAcquisitionDeduction", "name": "rural_home_acquisition_deduction", "type": "money"},
+        {"scope": "CastileLaManchaHomeSavingsAccountDeduction", "name": "home_savings_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaFirstHomeInterestDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaFirstHomeInterestDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileLaManchaRuralHomeAcquisitionDeduction", "name": "housing_investment_amounts_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 12 ter.2: base constituida por las cantidades satisfechas, incluida la amortización, los intereses y los gastos de financiación. Ningún ticket de la Oleada 1 calcula esta base."},
+        {"scope": "CastileLaManchaHomeSavingsAccountDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaHomeSavingsAccountDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-10",
+      "wave": 2,
+      "module_name": "CastileLaMancha_rural_residence_deduction",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_rural_residence_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_rural_residence_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_rural_residence_deduction_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 12 bis"],
+      "boundary_thresholds": ["2.000 habitantes", "5.000 habitantes", "20 %", "25 %", "15 %", "10 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaRuralResidenceDeduction", "name": "rural_residence_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaRuralResidenceDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CM-01", "from_scope": "CastileLaManchaGrossTax", "from_name": "regional_gross_tax", "note": "Cuota íntegra autonómica del art. 73 LIRPF: entra como dato porque los tickets de la tanda son paralelos (docs/CATALA_1X_SPEC.md §7)."}
+      ]
+    },
+    {
+      "id": "W2-CM-11",
+      "wave": 2,
+      "module_name": "CastileLaMancha_relocation_deduction",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_relocation_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_relocation_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_relocation_deduction_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 12 quater"],
+      "boundary_thresholds": ["$22,946.00", "$31,485.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaRelocationDeduction", "name": "relocation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaRelocationDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileLaManchaRelocationDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileLaManchaRelocationDeduction", "name": "regional_gross_tax_on_employment_and_business_income", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Parte autonómica de la cuota íntegra procedente de los rendimientos del trabajo y de las actividades económicas (art. 12 quater.1.b): ningún ticket de la Oleada 1 la desglosa y el llamador la aporta calculada."}
+      ]
+    },
+    {
+      "id": "W2-CM-12",
+      "wave": 2,
+      "module_name": "CastileLaMancha_investment_deductions",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_investment_deductions_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 12 sexies", "Castilla-La Mancha 12 septies"],
+      "boundary_thresholds": ["40 %", "20 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaCompanySharesInvestmentDeduction", "name": "company_shares_investment_deduction", "type": "money"},
+        {"scope": "CastileLaManchaSocialEconomyInvestmentDeduction", "name": "social_economy_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CM-13",
+      "wave": 2,
+      "module_name": "CastileLaMancha_assistance_dog_deduction",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_assistance_dog_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_assistance_dog_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_assistance_dog_deduction_oracle.catala_en.md",
+      "articles": ["Castilla-La Mancha 12 nonies"],
+      "boundary_thresholds": ["$27,000.00", "$36,000.00", "30 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaAssistanceDogDeduction", "name": "assistance_dog_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaAssistanceDogDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileLaManchaAssistanceDogDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CM-14",
+      "wave": 2,
+      "module_name": "CastileLaMancha_tax_liability",
+      "target_file": "src/ccaa/2026/castilla_la_mancha/castilelamancha_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castilelamancha_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castilelamancha_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "CastileLaManchaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "CastileLaManchaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CastileLaManchaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CastileLaManchaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileLaManchaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "note": "Castilla-La Mancha no aprueba importes propios del mínimo: el llamador entrega aquí el mínimo estatal y el ajuste del art. 56.3 es $0."},
+        {"scope": "CastileLaManchaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileLaManchaTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileLaManchaTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileLaManchaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado."},
+        {"scope": "CastileLaManchaTaxLiability", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "CastileLaManchaTaxLiability", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 58 y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "CastileLaManchaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Agregación de las deducciones autonómicas de los tickets W2-CM-02 a W2-CM-13: cada una publica su importe y el llamador entrega la lista de las que aplica, ya resuelta la elección entre las incompatibles del art. 13.3 y sin las que el art. 13.2 deja fuera. La suma la hace este scope."}
+      ]
+    }
+  ]
+}

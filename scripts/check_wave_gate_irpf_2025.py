@@ -21,6 +21,8 @@ from typing import Callable
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT / "scripts"))
+import module_contracts  # noqa: E402
 import trust_budget  # noqa: E402
 import aeat_evidence_registry as golden_registry  # noqa: E402
 
@@ -199,31 +201,17 @@ def _boundary_gate(root: Path, module: str) -> Gate:
                 f"Coder=[{coder_files}]; Oracle=[{oracle_files}]; fronteras faltantes: {', '.join(missing) if missing else 'ninguna'}")
 
 
-@lru_cache(maxsize=32)
-def _strict_collector_status(root_name: str) -> tuple[int, str]:
-    root = Path(root_name)
-    proc = subprocess.run([sys.executable, str(root / "scripts/collect_reports.py"), "--strict"], cwd=root,
-                          capture_output=True, text=True, check=False)
-    return proc.returncode, proc.stderr.strip()
-
-
 def _audit_gate(root: Path, ticket: str, module: str) -> Gate:
-    report_path = root / "docs/ticket_reports" / f"{ticket}__auditor.json"
-    raw = _read_json(report_path)
-    if not isinstance(raw, dict) or raw.get("role") != "auditor" or raw.get("module") != module:
+    closure = module_contracts.load_registry(root).get(ticket, {}).get("auditor")
+    if not isinstance(closure, dict) or closure.get("module") != module:
         return Gate("auditor_strict", False, f"falta cierre auditor válido para {ticket}/{module}")
-    doubts = raw.get("open_doubts", [])
-    checks = raw.get("checks_run", [])
-    high = sum(isinstance(d, dict) and d.get("severity") == "alta" for d in doubts)
-    adr = sum(isinstance(d, dict) and d.get("needs_adr") is True for d in doubts)
-    failed = sum(isinstance(c, dict) and c.get("status") == "fail" for c in checks)
-    # Use the repository collector's actual strict rules against a temporary isolated report set.
-    # Global collector failures unrelated to this module must not be hidden: strict mode is global.
-    rc, stderr = _strict_collector_status(str(root.resolve()))
-    ok = bool(checks) and high == 0 and adr == 0 and failed == 0 and rc == 0
-    detail = f"hallazgos alta={high}, needs_adr={adr}, checks fail={failed}, checks registrados={len(checks)}; collect_reports.py --strict rc={rc}"
-    if rc and stderr:
-        detail += f" ({stderr.splitlines()[-1]})"
+    # El registro entero tiene que estar en regla: un fallo ajeno al módulo no se oculta.
+    problems = module_contracts.registry_problems(root)
+    ok = closure.get("checks", 0) > 0 and not problems
+    detail = (f"dudas bloqueantes={closure.get('blocking_doubts')}, checks fail={closure.get('failed_checks')}, "
+              f"checks registrados={closure.get('checks')}; problemas del registro={len(problems)}")
+    if problems:
+        detail += f" ({problems[-1]})"
     return Gate("auditor_strict", ok, detail)
 
 

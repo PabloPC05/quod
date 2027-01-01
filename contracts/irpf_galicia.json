@@ -1,0 +1,330 @@
+{
+  "wave": "2",
+  "ccaa": "galicia",
+  "source_norm": "CCAA_GALICIA",
+  "tickets": [
+    {
+      "id": "W2-GA-01",
+      "wave": 2,
+      "module_name": "Galicia_scale",
+      "target_file": "src/ccaa/2026/galicia/galicia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_scale_oracle.catala_en.md",
+      "articles": ["Galicia 4", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,985.35", "$21,068.60", "$35,200.00", "$60,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "$1,980.00", "9 %", "11,65 %", "14,90 %", "18,40 %", "22,50 %", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "GaliciaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "GaliciaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "GaliciaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "GaliciaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "GaliciaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "GaliciaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "GaliciaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "GaliciaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "GaliciaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "GaliciaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "GaliciaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "GaliciaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "GaliciaGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-GA-02", "from_scope": "GaliciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "GaliciaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "GaliciaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-GA-02",
+      "wave": 2,
+      "module_name": "Galicia_minimum",
+      "target_file": "src/ccaa/2026/galicia/galicia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_minimum_oracle.catala_en.md",
+      "articles": ["Galicia 4 bis"],
+      "boundary_thresholds": ["65 años", "75 años", "tres años", "33 %", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaTaxpayerAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "GaliciaDescendantsAllowance", "name": "regional_descendants_allowance", "type": "money"},
+        {"scope": "GaliciaAscendantsAllowance", "name": "regional_ascendants_allowance", "type": "money"},
+        {"scope": "GaliciaDisabilityAllowance", "name": "regional_contributor_disability_allowance", "type": "money"},
+        {"scope": "GaliciaDisabilityAllowance", "name": "regional_descendants_disability_allowance", "type": "money"},
+        {"scope": "GaliciaDisabilityAllowance", "name": "regional_ascendants_disability_allowance", "type": "money"},
+        {"scope": "GaliciaDisabilityAllowance", "name": "regional_disability_allowance", "type": "money"},
+        {"scope": "GaliciaPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."},
+        {"scope": "GaliciaAscendantsAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "Mismo hueco que `allowance_generating_descendants`: existe en el módulo de W1-11 y no figura en su `produces`."},
+        {"scope": "GaliciaDisabilityAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."},
+        {"scope": "GaliciaDisabilityAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "Mismo hueco que `allowance_generating_descendants`."}
+      ]
+    },
+    {
+      "id": "W2-GA-03",
+      "wave": 2,
+      "module_name": "Galicia_birth_deduction",
+      "target_file": "src/ccaa/2026/galicia/galicia_birth_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_birth_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_birth_deduction_oracle.catala_en.md",
+      "articles": ["Galicia 5.Dos"],
+      "boundary_thresholds": ["$22,000.00", "$22,000.01", "$31,000.00", "5.000 habitantes", "20 %", "33 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaBirthOrAdoptionDeduction", "name": "tax_base_minus_personal_and_family_allowance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "«La base imponible total menos los mínimos personal y familiar para los efectos del IRPF»: la resta la aporta el llamador con las magnitudes del art. 5.Uno; ningún ticket de la Oleada 1 publica ese cociente ya restado."}
+      ]
+    },
+    {
+      "id": "W2-GA-04",
+      "wave": 2,
+      "module_name": "Galicia_family_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_family_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Tres", "Galicia 5.Cuatro"],
+      "boundary_thresholds": ["65 %", "dos descendientes", "dos hijos"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaChildrenFamilyDeduction", "name": "two_descendants_family_deduction", "type": "money"},
+        {"scope": "GaliciaChildrenFamilyDeduction", "name": "large_family_deduction", "type": "money"},
+        {"scope": "GaliciaFosterCareDeduction", "name": "foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaChildrenFamilyDeduction", "name": "descendants_generating_allowance", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Número de descendientes que generan derecho al mínimo por descendientes (art. 58): lo cuenta el llamador a partir de `Minimo_personal.AllowanceGeneratingDescendants`, que publica la lista y no el número."}
+      ]
+    },
+    {
+      "id": "W2-GA-05",
+      "wave": 2,
+      "module_name": "Galicia_care_and_rent_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_care_and_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_care_and_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_care_and_rent_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Cinco", "Galicia 5.Siete"],
+      "boundary_thresholds": ["$22,000.00", "$31,000.00", "$400.00", "$600.00", "$300.00", "tres años", "35 años", "33 %", "1 de enero de 2003", "dos o más hijos menores de edad"],
+      "edge_classes": ["zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaChildcareDeduction", "name": "childcare_deduction", "type": "money"},
+        {"scope": "GaliciaPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaChildcareDeduction", "name": "tax_base_minus_personal_and_family_allowance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Resta que aporta el llamador (art. 5.Cinco.d); ningún ticket de la Oleada 1 la publica ya practicada."},
+        {"scope": "GaliciaPrimaryResidenceRentDeduction", "name": "tax_base_before_minimum_reductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Base imponible del período antes de las reducciones por mínimo (art. 5.Siete.d): la aporta el llamador desde Tax_bases_integration (W1-13), que publica las bases imponibles."}
+      ]
+    },
+    {
+      "id": "W2-GA-06",
+      "wave": 2,
+      "module_name": "Galicia_assistance_and_internet_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_assistance_and_internet_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_assistance_and_internet_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_assistance_and_internet_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Seis", "Galicia 5.Ocho"],
+      "boundary_thresholds": ["$22,000.00", "$31,000.00", "$600.00", "$100.00", "65 años", "65 %"],
+      "edge_classes": ["zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaDisabledSeniorAssistanceDeduction", "name": "disabled_senior_assistance_deduction", "type": "money"},
+        {"scope": "GaliciaHighSpeedInternetDeduction", "name": "high_speed_internet_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaDisabledSeniorAssistanceDeduction", "name": "tax_base_minus_personal_and_family_allowance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Resta que aporta el llamador (art. 5.Seis.a)."}
+      ]
+    },
+    {
+      "id": "W2-GA-07",
+      "wave": 2,
+      "module_name": "Galicia_new_company_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_new_company_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_new_company_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_new_company_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Nueve", "Galicia 5.Diez"],
+      "boundary_thresholds": ["1 %", "40 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaNewCompanyInvestmentDeduction", "name": "new_company_investment_deduction", "type": "money"},
+        {"scope": "GaliciaNewCompanyFinancingDeduction", "name": "new_company_financing_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-GA-08",
+      "wave": 2,
+      "module_name": "Galicia_market_and_project_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_market_and_project_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_market_and_project_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_market_and_project_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Once", "Galicia 5.Veintiuno"],
+      "boundary_thresholds": ["$4,000.00", "$10,000.00", "10 %", "20 %", "15 %", "tres años", "cuatro ejercicios"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaExpansionMarketInvestmentDeduction", "name": "expansion_market_investment_deduction", "type": "money"},
+        {"scope": "GaliciaSpecialInterestProjectInvestmentDeduction", "name": "special_interest_project_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-GA-09",
+      "wave": 2,
+      "module_name": "Galicia_donations_and_agrarian_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_donations_and_agrarian_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_donations_and_agrarian_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_donations_and_agrarian_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Doce", "Galicia 5.Quince"],
+      "boundary_thresholds": ["$20,000.00", "10 %", "25 %", "20 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaResearchDonationsDeduction", "name": "research_donations_deduction", "type": "money"},
+        {"scope": "GaliciaAgrarianCompanyInvestmentDeduction", "name": "agrarian_company_investment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaResearchDonationsDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-GA-01", "from_scope": "GaliciaGrossTax", "from_name": "regional_gross_tax", "note": "El límite del art. 5.Doce.1 es el 10 % de «dicha cuota», es decir de la cuota íntegra autonómica completa del art. 73 (general más ahorro), que publica GaliciaGrossTax."}
+      ]
+    },
+    {
+      "id": "W2-GA-10",
+      "wave": 2,
+      "module_name": "Galicia_energy_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_energy_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_energy_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_energy_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Trece", "Galicia 5.Dieciocho"],
+      "boundary_thresholds": ["$280.00", "$9,000.00", "$150.00", "5 %", "15 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaRenewableClimatizationDeduction", "name": "renewable_climatization_deduction", "type": "money"},
+        {"scope": "GaliciaEnergyEfficiencyWorksDeduction", "name": "energy_efficiency_works_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-GA-11",
+      "wave": 2,
+      "module_name": "Galicia_heritage_and_village_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_heritage_and_village_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_heritage_and_village_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_heritage_and_village_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Catorce", "Galicia 5.Veinte"],
+      "boundary_thresholds": ["$9,000.00", "$4,500.00", "25 %", "dos años"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaHistoricCentreRehabilitationDeduction", "name": "historic_centre_rehabilitation_deduction", "type": "money"},
+        {"scope": "GaliciaModelVillageHousingDeduction", "name": "model_village_housing_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-GA-12",
+      "wave": 2,
+      "module_name": "Galicia_empty_dwelling_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_empty_dwelling_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_empty_dwelling_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_empty_dwelling_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Veintidós", "Galicia 5.Veintitrés"],
+      "boundary_thresholds": ["$9,000.00", "$3,000.00", "$6,000.00", "$250,000.00", "$700.00", "$500.00", "15 %", "un año", "dos años", "seis meses", "tres años", "tres viviendas", "tercer grado"],
+      "edge_classes": ["zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaEmptyDwellingRefurbishmentDeduction", "name": "empty_dwelling_refurbishment_deduction", "type": "money"},
+        {"scope": "GaliciaEmptyDwellingLeaseDeduction", "name": "empty_dwelling_lease_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-GA-13",
+      "wave": 2,
+      "module_name": "Galicia_subsidy_deductions",
+      "target_file": "src/ccaa/2026/galicia/galicia_subsidy_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_subsidy_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_subsidy_deductions_oracle.catala_en.md",
+      "articles": ["Galicia 5.Dieciséis", "Galicia 5.Veinticuatro", "Galicia 5.Veintiséis"],
+      "boundary_thresholds": [],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaForestFireSubsidyDeduction", "name": "forest_fire_subsidy_deduction", "type": "money"},
+        {"scope": "GaliciaAlsSubsidyDeduction", "name": "als_subsidy_deduction", "type": "money"},
+        {"scope": "GaliciaThalidomideAidDeduction", "name": "thalidomide_aid_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaForestFireSubsidyDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-GA-01", "from_scope": "GaliciaGeneralScale", "from_name": "regional_general_average_tax_rate"},
+        {"scope": "GaliciaAlsSubsidyDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-GA-01", "from_scope": "GaliciaGeneralScale", "from_name": "regional_general_average_tax_rate"},
+        {"scope": "GaliciaThalidomideAidDeduction", "name": "regional_general_average_tax_rate", "type": "optional of decimal", "from": "W2-GA-01", "from_scope": "GaliciaGeneralScale", "from_name": "regional_general_average_tax_rate"}
+      ]
+    },
+    {
+      "id": "W2-GA-14",
+      "wave": 2,
+      "module_name": "Galicia_school_materials_deduction",
+      "target_file": "src/ccaa/2026/galicia/galicia_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_school_materials_deduction_oracle.catala_en.md",
+      "articles": ["Galicia 5.Veinticinco"],
+      "boundary_thresholds": ["$105.00", "$30,000.00", "15 %", "33 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaSchoolMaterialsDeduction", "name": "school_materials_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-GA-15",
+      "wave": 2,
+      "module_name": "Galicia_tax_liability",
+      "target_file": "src/ccaa/2026/galicia/galicia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "GaliciaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "GaliciaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "GaliciaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "GaliciaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-GA-02", "from_scope": "GaliciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "GaliciaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "GaliciaTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "GaliciaTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "GaliciaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado."},
+        {"scope": "GaliciaTaxLiability", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "GaliciaTaxLiability", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); también input de Filing_obligation_and_modelo100 (W1-20)."},
+        {"scope": "GaliciaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Agregación de las deducciones autonómicas de los tickets W2-GA-03 a W2-GA-14: cada una publica su importe y el llamador entrega la lista de las que aplica, ya resueltas las incompatibilidades del art. 5 (arts. 5.Tres.4, 5.Dieciocho.5, 5.Quince, 5.Veinte y 5.Veintiuno). La suma la hace este scope."}
+      ]
+    }
+  ]
+}

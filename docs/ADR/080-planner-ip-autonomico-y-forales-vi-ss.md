@@ -1,6 +1,6 @@
 # ADR 080 · Patrimonio autonómico 2026 y fuentes pendientes de IRPF foral e ISD
 
-**27 de diciembre de 2026 · Decisión de planificación.** El [fragmento de IP](../wave7_backlog/ip_autonomico.json)
+**27 de diciembre de 2026 · Decisión de planificación.** El [fragmento de IP](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave7_backlog/ip_autonomico.json)
 congela 17 tickets y 40 scopes. Las quince comunidades tienen contrato para un residente
 por obligación personal con el territorio ya resuelto. El devengo es el 31 de diciembre de 2026.
 Se excluyen la opción del no residente, la obligación real y los regímenes forales.

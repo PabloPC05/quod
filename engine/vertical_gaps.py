@@ -237,10 +237,10 @@ def render_markdown() -> str:
         )
     lines.append("")
     lines.append(
-        "Los estados de los tickets se leen de `docs/COVERAGE.md` al generar la tabla. `auditado` es"
+        "Los estados de los tickets se leen de `docs/COVERAGE.md` al generar la tabla. Que un"
     )
     lines.append(
-        "el techo actual y ninguna fila está en `validado_aeat`. Un hueco no se cierra bajando la"
+        "ticket esté en `validado_aeat` no valida la cadena entera. Un hueco no se cierra bajando la"
     )
     lines.append("puerta de procedencia, sino con el módulo auditado y su *golden*.")
     lines.append("")

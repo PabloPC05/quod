@@ -824,7 +824,7 @@ def build(
 
 
 LIMITS: tuple[str, ...] = (
-    "ningún módulo está en `validado_aeat`: `auditado` es el techo y el informe lo escribe tal cual",
+    "ninguna cadena está completa en `validado_aeat`: el informe escribe el estado de cada módulo tal cual",
     "no hay ningún ahorro recomendado ni una `Recommendation`: el informe publica cargas y huecos",
     "la evidencia no cita todavía ningún caso de contraste oficial identificable",
     "el perfil es sintético y genérico; no hay datos de personas ni sociedades reales",

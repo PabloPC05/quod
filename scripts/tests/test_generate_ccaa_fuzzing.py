@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -13,7 +14,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import generate_ccaa_fuzzing  # noqa: E402
-import wire_wave2  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -89,7 +89,7 @@ scope UnknownDeduction:
 Texto de prosa del módulo, sin texto legal copiado.
 """
 
-# Esqueleto de `wire_wave2.py`: solo la `catala-metadata` congelada, sin implementación.
+# Esqueleto: solo la `catala-metadata`, sin implementación.
 GALICIA_SKELETON = """> Module Galicia_skeleton
 
 ```catala-metadata
@@ -99,7 +99,7 @@ declaration scope SkeletonDeduction:
 ```
 """
 
-BACKLOG = {
+CONTRACT = {
     "ccaa": "galicia",
     "wave": 2,
     "tickets": [
@@ -123,10 +123,9 @@ def build_repo(root: Path) -> None:
     module.write_text(GALICIA_TEST, encoding="utf-8")
     skeleton = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_skeleton.catala_en.md"
     skeleton.write_text(GALICIA_SKELETON, encoding="utf-8")
-    backlog = root / "docs" / "wave2_backlog"
-    backlog.mkdir(parents=True, exist_ok=True)
-    (backlog / "galicia.json").write_text(json.dumps(BACKLOG), encoding="utf-8")
-    (backlog / "schema.json").write_text(json.dumps({"title": "esquema"}), encoding="utf-8")
+    contracts = root / "contracts"
+    contracts.mkdir(parents=True, exist_ok=True)
+    (contracts / "irpf_galicia.json").write_text(json.dumps(CONTRACT), encoding="utf-8")
 
 
 # Fragmento estatal (Oleada 4): módulo en `src/lis/2026/`, normas por id y sin `ccaa`.
@@ -157,7 +156,7 @@ scope LisStraightLineDepreciation:
 ```
 """
 
-STATE_BACKLOG = {
+STATE_CONTRACT = {
     "wave": "4",
     "tax": "IS",
     "identifier": "sociedades",
@@ -178,14 +177,14 @@ STATE_BACKLOG = {
 
 
 def build_state_repo(root: Path) -> None:
-    """Repo mínimo con un módulo estatal y su fragmento en `docs/wave4_backlog/`."""
+    """Repo mínimo con un módulo estatal y su fragmento en `contracts/`."""
     build_repo(root)
     module = root / "src" / "lis" / "2026" / "lis_value_corrections.catala_en.md"
     module.parent.mkdir(parents=True, exist_ok=True)
     module.write_text(LIS_TEST, encoding="utf-8")
-    directory = root / "docs" / "wave4_backlog"
+    directory = root / "contracts"
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "sociedades.json").write_text(json.dumps(STATE_BACKLOG), encoding="utf-8")
+    (directory / "sociedades.json").write_text(json.dumps(STATE_CONTRACT), encoding="utf-8")
 
 
 # Fragmento estatal mixto (`isd_donaciones`, Oleada 5): el impuesto es estatal, pero los tickets
@@ -229,7 +228,7 @@ scope GaliciaIsdTariff:
 ```
 """
 
-MIXED_STATE_BACKLOG = {
+MIXED_STATE_CONTRACT = {
     "wave": "5",
     "tax": "ISD",
     "identifier": "isd_donaciones",
@@ -263,10 +262,10 @@ def build_mixed_state_repo(root: Path) -> None:
     galicia = root / "src" / "ccaa" / "2026" / "galicia" / "galicia_isd_tariff.catala_en.md"
     galicia.parent.mkdir(parents=True, exist_ok=True)
     galicia.write_text(GALICIA_ISD_TEST, encoding="utf-8")
-    directory = root / "docs" / "wave5_backlog"
+    directory = root / "contracts"
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "isd_donaciones.json").write_text(
-        json.dumps(MIXED_STATE_BACKLOG), encoding="utf-8"
+        json.dumps(MIXED_STATE_CONTRACT), encoding="utf-8"
     )
 
 
@@ -300,7 +299,7 @@ class ThresholdParsingTest(unittest.TestCase):
         self.assertEqual(generate_ccaa_fuzzing.snake("Madrid"), "madrid")
 
 
-class BacklogTest(unittest.TestCase):
+class BoundariesTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
@@ -310,21 +309,18 @@ class BacklogTest(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_lee_fronteras_y_edge_classes_por_modulo(self) -> None:
-        boundaries = generate_ccaa_fuzzing.load_backlog(self.root)
+        boundaries = generate_ccaa_fuzzing.load_boundaries(self.root)
         self.assertEqual(sorted(boundaries), ["Galicia_test"])
         module = boundaries["Galicia_test"]
         self.assertEqual(module.money_cents, (0, 28_000, 129_835))
         self.assertEqual(module.rates, ((9, 100), (1165, 10_000)))
         self.assertIn("zero_divisor", module.edge_classes)
 
-    def test_el_esquema_del_backlog_se_ignora(self) -> None:
-        self.assertNotIn("schema", generate_ccaa_fuzzing.load_backlog(self.root))
-
     def test_sin_fragmentos_devuelve_vacio(self) -> None:
-        vacio = self.root / "docs" / "wave2_backlog"
+        vacio = self.root / "contracts"
         for path in vacio.glob("*.json"):
             path.unlink()
-        self.assertEqual(generate_ccaa_fuzzing.load_backlog(self.root), {})
+        self.assertEqual(generate_ccaa_fuzzing.load_boundaries(self.root), {})
 
 
 class GenerationTest(unittest.TestCase):
@@ -683,15 +679,17 @@ class RepositorioActualTest(unittest.TestCase):
         )
         self.assertIn("LaRioja_scale.LaRiojaSavingsScale", contratos)
 
-    def test_los_esqueletos_de_la_oleada_2b_no_se_fuzzean(self) -> None:
-        # W5-ISD-MD-04 ya está implementado. Reconstruimos su esqueleto desde la spec
-        # congelada para probar la exclusión incluso cuando no quedan tickets pendientes.
-        fragment = wire_wave2.load_fragment(REPO_ROOT, "isd_donaciones_madrid")
-        ticket = next(t for t in fragment["tickets"] if t["id"] == "W5-ISD-MD-04")
+    def test_un_modulo_real_reducido_a_su_metadata_no_se_fuzzea(self) -> None:
+        relative = "src/ccaa/2026/madrid/isd_madrid_tariff_and_coefficient.catala_en.md"
+        text = (REPO_ROOT / relative).read_text(encoding="utf-8")
+        metadata = re.findall(r"^```catala-metadata\n.*?^```$", text, re.MULTILINE | re.DOTALL)
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / ticket["target_file"]
+            path = Path(tmp) / relative
             path.parent.mkdir(parents=True)
-            path.write_text(wire_wave2.module_skeleton(ticket, fragment, "madrid"), encoding="utf-8")
+            path.write_text(
+                "> Module Isd_madrid_tariff_and_coefficient\n\n" + "\n\n".join(metadata) + "\n",
+                encoding="utf-8",
+            )
             source, summary = generate_ccaa_fuzzing.generate(Path(tmp))
         self.assertIn("Isd_madrid_tariff_and_coefficient", summary["esqueletos"])
         self.assertNotIn("Isd_madrid_tariff_and_coefficient", summary["modulos"])
@@ -821,8 +819,8 @@ class FragmentoEstatalTest(unittest.TestCase):
             summary["omitidos"],
         )
 
-    def test_el_backlog_estatal_se_lee_con_el_mismo_parser(self) -> None:
-        boundaries = generate_ccaa_fuzzing.load_backlog(self.root)
+    def test_el_contrato_estatal_se_lee_con_el_mismo_parser(self) -> None:
+        boundaries = generate_ccaa_fuzzing.load_boundaries(self.root)
         self.assertEqual(boundaries["Lis_value_corrections"].money_cents, (0, 30_000))
         self.assertEqual(boundaries["Lis_value_corrections"].rates, ((11, 100),))
         self.assertIn("zero_divisor", boundaries["Lis_value_corrections"].edge_classes)
@@ -944,7 +942,7 @@ class EnumOfTest(unittest.TestCase):
 class FragmentoEstatalMixtoTest(unittest.TestCase):
     """Un fragmento estatal con tickets autonómicos: cada módulo va a su paquete.
 
-    `docs/wave5_backlog/isd_donaciones.json` mezcla los tickets estatales del ISD (`src/isd/2026/`)
+    `contracts/isd_donaciones.json` mezcla los tickets estatales del ISD (`src/isd/2026/`)
     con los autonómicos de Galicia (`src/ccaa/2026/galicia/`). Deducir el paquete del primer ticket
     del fragmento generaba `import isd_2026.Galicia_isd_tariff`, que no existe: el módulo está en el
     target `ccaa_2026` y el pytest del ticket moría con `ModuleNotFoundError` (W5-ISD-GA-01..06).

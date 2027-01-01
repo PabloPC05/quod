@@ -49,7 +49,7 @@ contribuyente. Por eso el total de cada alternativa es siempre `Absent` —tambi
 términos presentes están determinados— y el subtotal nunca se presenta como carga completa.
 
 Nada de esto es una declaración ante la AEAT: el perfil es sintético, ninguna cifra es de un cliente
-y ningún módulo de la ruta está en `validado_aeat`.
+y que un módulo esté en `validado_aeat` no valida el término: la cadena tiene módulos `auditado`.
 """
 
 from __future__ import annotations
@@ -160,7 +160,8 @@ TAX_PERIOD_START = date(EXERCISE, 1, 1)
 TAX_PERIOD_END = date(EXERCISE, 12, 31)
 
 LIMITS: tuple[str, ...] = (
-    "ningún módulo está en `validado_aeat`: el smoke publica el estado de `docs/COVERAGE.md` tal cual",
+    "ninguna cadena está completa en `validado_aeat`: el smoke publica el estado de cada módulo en "
+    "`docs/COVERAGE.md` tal cual",
     "la cuota íntegra del IS (art. 30.1) y la líquida ordinaria del art. 30.2 se publican solo en el "
     "caso acreditado nulo de bonificaciones y deducciones; las bonificaciones, las deducciones, la "
     "cuota líquida mínima del art. 30 bis quedan fuera. Sin hechos de pagos a cuenta el puerto "
@@ -805,8 +806,8 @@ def render_markdown(smoke: JointSmoke | None = None) -> str:
         "# Smoke conjunto de dos hechos sintéticos (IS-07 y donación gallega)",
         "",
         "Registro generado por `engine/vertical_joint_smoke.py`. **Nada de esto es evidencia fiscal ni",
-        "una declaración ante la AEAT**: el perfil es sintético, los módulos siguen en `pendiente` o",
-        "`auditado` y ningún término está en `validado_aeat`.",
+        "una declaración ante la AEAT**: el perfil es sintético y ningún término está en `validado_aeat`,",
+        "aunque lo estén algunos módulos de su cadena.",
         "",
         "## 1. Qué se ejecuta y con qué huella",
         "",

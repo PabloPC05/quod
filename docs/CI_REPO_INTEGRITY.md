@@ -1,7 +1,7 @@
 # La puerta `repo-integrity` de Quod CI
 
 El primer job de `.github/workflows/ci.yml` no compila Catala: comprueba la estructura del
-repositorio, el texto literal del BOE, las fronteras del backlog, los contratos entre tickets y los
+repositorio, el texto literal del BOE, las fronteras de los contratos, su coherencia entre módulos y los
 propios comprobadores. Es la puerta de la que cuelgan `catala-verify` y `fuzzing` (`needs`), así que
 si no arranca, el resto del workflow no se ejecuta nunca.
 
@@ -11,7 +11,7 @@ Son exactamente los pasos de `repo-integrity`, en ese orden, y no necesitan Nix 
 
 ```bash
 python3 scripts/check_legal_text.py                        # texto literal y ausencia de redacción 2027
-python3 scripts/check_boundaries.py                        # fronteras de los umbrales del backlog
+python3 scripts/check_boundaries.py                        # fronteras de los umbrales de los contratos
 python3 scripts/check_contracts.py                         # produces/consumes entre tickets
 python3 scripts/check_repo.py                              # estructura, huérfanos y duplicados
 python3 -m unittest discover -s scripts/tests -v           # tests de los propios comprobadores
@@ -61,18 +61,3 @@ Billing & plans* de la cuenta.
 Lo que **no** se hace ante este panorama, por `AGENTS.md` §1 y §«Política de verificación vigente»:
 poner `continue-on-error`, retirar pasos, relajar una comprobación o saltarse la puerta con permisos
 de administrador. Las puertas se ejecutan en local mientras el bloqueo dure.
-
-## 4. Estado verificado en `main` `6a076f2f` (18-12-2026)
-
-Los cinco comandos, con código de salida 0, en las dos réplicas del entorno del job:
-
-| Réplica | Intérprete | `check_*` | `unittest discover` |
-| :--- | :--- | :--- | :--- |
-| Árbol de trabajo | Python 3.13.15 | 4/4 en verde | `Ran 983 tests ... OK (skipped=6)` |
-| Clon `--depth 1` | Python 3.13.15 | 4/4 en verde | `Ran 983 tests ... OK (skipped=6)` |
-| Árbol de trabajo | Python 3.12.14 | 4/4 en verde | `Ran 983 tests ... OK (skipped=6)` |
-
-Es decir: la puerta estaba en verde en el commit que la CI no llegó a evaluar. La diferencia entre
-ese verde y el rojo del workflow es la plataforma, y por eso este documento separa las dos
-comprobaciones: qué comandos constituyen la puerta y cómo se distingue un fallo de contenido de un
-job que no arranca.

@@ -1,0 +1,90 @@
+{
+  "wave": "7",
+  "source_norm": "TRLRHL_2_2004",
+  "tickets": [
+    {
+      "id": "W7-PLV-01",
+      "wave": "7",
+      "module_name": "Iivtnu_real_increase",
+      "target_file": "src/iivtnu/2026/iivtnu_real_increase.catala_en.md",
+      "test_file": "src/iivtnu/tests/test_iivtnu_real_increase.catala_en.md",
+      "oracle_test_file": "src/iivtnu/tests/test_iivtnu_real_increase_oracle.catala_en.md",
+      "articles": ["TRLRHL 104", "TRLRHL 107.5"],
+      "boundary_thresholds": ["$0", "100 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_cadastral_value"],
+      "produces": [
+        {"scope": "IivtnuRealIncrease", "name": "land_share", "type": "optional of decimal"},
+        {"scope": "IivtnuRealIncrease", "name": "real_increase_exact", "type": "optional of decimal"},
+        {"scope": "IivtnuRealIncrease", "name": "real_increase", "type": "optional of money"},
+        {"scope": "IivtnuRealIncrease", "name": "evidence_complete", "type": "boolean"},
+        {"scope": "IivtnuRealIncrease", "name": "no_increase_established", "type": "boolean"},
+        {"scope": "IivtnuRealIncrease", "name": "subject_to_iivtnu", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IivtnuRealIncrease", "name": "urban_or_special_land", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Urbano o de características especiales a efectos del IBI con independencia de su alta catastral."},
+        {"scope": "IivtnuRealIncrease", "name": "ownership_or_enjoyment_transfer", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Transmisión de propiedad o constitución o transmisión de derecho real de goce limitativo del dominio."},
+        {"scope": "IivtnuRealIncrease", "name": "statutory_exclusion", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Exclusión acreditada de los apartados 3 o 4 del art. 104."},
+        {"scope": "IivtnuRealIncrease", "name": "acquisition_title_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe del título de adquisición sin gastos ni impuestos."},
+        {"scope": "IivtnuRealIncrease", "name": "acquisition_isd_value", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Declarado en ISD para adquisición lucrativa. Absent solo para adquisición onerosa."},
+        {"scope": "IivtnuRealIncrease", "name": "assessed_acquisition_value", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor comprobado por la Administración para la adquisición, si lo hay."},
+        {"scope": "IivtnuRealIncrease", "name": "transfer_title_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe del título de transmisión sin gastos ni impuestos."},
+        {"scope": "IivtnuRealIncrease", "name": "transfer_isd_value", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Declarado en ISD para transmisión lucrativa. Absent solo para transmisión onerosa."},
+        {"scope": "IivtnuRealIncrease", "name": "assessed_transfer_value", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor comprobado por la Administración para la transmisión, si lo hay."},
+        {"scope": "IivtnuRealIncrease", "name": "includes_building", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Hay suelo y construcción. Para solar sin construcción la proporción es uno."},
+        {"scope": "IivtnuRealIncrease", "name": "land_cadastral_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor catastral del suelo al devengo antes de reducciones de ordenanza."},
+        {"scope": "IivtnuRealIncrease", "name": "total_cadastral_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor catastral total al mismo devengo. Si es cero en finca edificada, método real indeterminado."},
+        {"scope": "IivtnuRealIncrease", "name": "transfer_declared", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "El interesado ha declarado la transmisión."},
+        {"scope": "IivtnuRealIncrease", "name": "titles_provided", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Aportados los títulos de adquisición y transmisión con valores acreditados."}
+      ]
+    },
+    {
+      "id": "W7-PLV-02",
+      "wave": "7",
+      "module_name": "Iivtnu_objective_base_and_tax",
+      "target_file": "src/iivtnu/2026/iivtnu_objective_base_and_tax.catala_en.md",
+      "test_file": "src/iivtnu/tests/test_iivtnu_objective_base_and_tax.catala_en.md",
+      "oracle_test_file": "src/iivtnu/tests/test_iivtnu_objective_base_and_tax_oracle.catala_en.md",
+      "articles": ["TRLRHL 107", "TRLRHL 108"],
+      "boundary_thresholds": ["$0", "0 meses", "1 mes", "11 meses", "<1 año", "1 año", "2 años", "3 años", "4 años", "5 años", "6 años", "7 años", "8 años", "9 años", "10 años", "11 años", "12 años", "13 años", "14 años", "15 años", "16 años", "17 años", "18 años", "19 años", "20 años o más", "15 %", "60 %", "2026-01-01", "2026-01-28", "2026-12-01", "2026-12-31", "30 %", "95 %", "0,09", "0,10", "0,11", "0,12", "0,13", "0,14", "0,15", "0,16", "0,17", "0,18", "0,19", "0,20", "0,21", "0,22", "0,23", "0,24", "0,25", "0,30", "0,35", "0,40"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "generation_years", "type": "integer"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "maximum_coefficient", "type": "decimal"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "applicable_coefficient", "type": "decimal"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "objective_base", "type": "money"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "minimum_base", "type": "money"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "real_method_applies", "type": "boolean"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "taxable_base", "type": "money"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "gross_tax", "type": "money"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "inheritance_rebate", "type": "money"},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "net_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "subject_to_iivtnu", "type": "boolean", "from": "W7-PLV-01", "from_scope": "IivtnuRealIncrease", "from_name": "subject_to_iivtnu", "status": null, "note": null},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "evidence_complete", "type": "boolean", "from": "W7-PLV-01", "from_scope": "IivtnuRealIncrease", "from_name": "evidence_complete", "status": null, "note": null},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "real_increase_exact", "type": "optional of decimal", "from": "W7-PLV-01", "from_scope": "IivtnuRealIncrease", "from_name": "real_increase_exact", "status": null, "note": null},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "real_method_requested", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Instancia del sujeto pasivo para aplicar el art. 107.5."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo del art. 109 dentro de 2026. Determina la versión de la tabla."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "completed_months", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Total de meses completos desde el inicio legal del período de generación, con la continuidad que proceda según arts. 104 y 107.4."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "land_cadastral_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor del suelo a efectos del IBI, determinado al devengo. El mismo de W7-PLV-01, sin reducciones."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "right_value_share", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Uno para pleno dominio íntegro o fracción que representa la cuota o el derecho valorado conforme al art. 107.2.b."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "municipal_cadastral_reduction", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Reductor facultativo de ordenanza del art. 107.2.a, entre cero y 0,15."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "previous_land_value", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor del suelo anterior a la valoración colectiva general, obligatorio si se aplica el art. 107.3."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "revaluation_year", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Año ordinal desde la eficacia de la revisión. Cero sin revisión."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "revaluation_reduction", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Reducción de ordenanza para ese año, entre cero y 0,60. Cero si no se ha establecido."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "municipal_coefficient", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Coeficiente anual de ordenanza para la fila pertinente antes de límite y prorrata."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "municipal_rate", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Tipo municipal para el período, entre cero y 0,30."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "mortis_causa_transfer", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Transmisión lucrativa por causa de muerte del art. 108.4."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "qualifying_relative", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Descendiente o adoptado, cónyuge, ascendiente o adoptante."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "habitual_home", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "La finca cumple el concepto de vivienda habitual de la ordenanza."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "ordinance_requires_habitual_home", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "La ordenanza exige vivienda habitual para el beneficio."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "ordinance_conditions_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cumplidos los demás requisitos sustantivos y formales locales."},
+        {"scope": "IivtnuObjectiveBaseAndTax", "name": "inheritance_rebate_rate", "type": "optional of decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Bonificación aprobada de cero a 0,95. Absent si no existe tal beneficio."}
+      ]
+    }
+  ]
+}

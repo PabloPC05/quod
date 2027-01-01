@@ -1,0 +1,884 @@
+{
+  "wave": "2",
+  "ccaa": "navarra",
+  "source_norm": "CCAA_NAVARRA",
+  "tickets": [
+    {
+      "id": "W2-NA-01",
+      "wave": 2,
+      "module_name": "Navarre_taxable_event",
+      "target_file": "src/ccaa/2026/navarra/navarre_taxable_event.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_taxable_event.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_taxable_event_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 5", "CCAA_NAVARRA 6"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreTaxableEvent", "name": "income_item_is_taxable", "type": "boolean"},
+        {"scope": "NavarreTaxableEvent", "name": "taxable_income_amount", "type": "money"},
+        {"scope": "NavarreTaxableEvent", "name": "non_subject_income_amount", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-02",
+      "wave": 2,
+      "module_name": "Navarre_exempt_income",
+      "target_file": "src/ccaa/2026/navarra/navarre_exempt_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_exempt_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_exempt_income_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 7"],
+      "boundary_thresholds": ["$180,000.00", "$60,000.00", "$30,000.00", "$20,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreCappedExemptions", "name": "exempt_dismissal_indemnity", "type": "money"},
+        {"scope": "NavarreCappedExemptions", "name": "exempt_foreign_work_income", "type": "money"},
+        {"scope": "NavarreCappedExemptions", "name": "exempt_invention_reward_income", "type": "money"},
+        {"scope": "NavarreCappedExemptions", "name": "exempt_share_purchase_income", "type": "money"},
+        {"scope": "NavarreCappedExemptions", "name": "exempt_agricultural_aids", "type": "money"},
+        {"scope": "NavarreExemptIncome", "name": "exempt_income_total", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-03",
+      "wave": 2,
+      "module_name": "Navarre_income_estimation",
+      "target_file": "src/ccaa/2026/navarra/navarre_income_estimation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_income_estimation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_income_estimation_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 8", "CCAA_NAVARRA 9"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreDeemedIncome", "name": "deemed_income", "type": "money"},
+        {"scope": "NavarreDeemedIncome", "name": "estimated_loan_interest", "type": "money"},
+        {"scope": "NavarreDeemedIncome", "name": "related_party_adjustment", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-04",
+      "wave": 2,
+      "module_name": "Navarre_personal_scope",
+      "target_file": "src/ccaa/2026/navarra/navarre_personal_scope.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_personal_scope.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_personal_scope_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 4", "CCAA_NAVARRA 10", "CCAA_NAVARRA 11"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["participation_share"],
+      "produces": [
+        {"scope": "NavarreResidenceCheck", "name": "navarra_regime_applies", "type": "boolean"},
+        {"scope": "NavarreTaxpayerStatus", "name": "is_taxpayer", "type": "boolean"},
+        {"scope": "NavarreIncomeAttribution", "name": "attributed_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-05",
+      "wave": 2,
+      "module_name": "Navarre_tax_bases",
+      "target_file": "src/ccaa/2026/navarra/navarre_tax_bases.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_tax_bases.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_tax_bases_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 12", "CCAA_NAVARRA 53", "CCAA_NAVARRA 54"],
+      "boundary_thresholds": ["$0.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreGeneralTaxBase", "name": "general_tax_base", "type": "money"},
+        {"scope": "NavarreGeneralTaxBase", "name": "pending_negative_capital_balance", "type": "money"},
+        {"scope": "NavarreSavingsTaxBase", "name": "savings_tax_base", "type": "money"},
+        {"scope": "NavarreSavingsTaxBase", "name": "pending_negative_savings_balance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreGeneralTaxBase", "name": "net_employment_income", "type": "money", "from": "W2-NA-08", "from_scope": "NavarreEmploymentNet", "from_name": "net_employment_income"},
+        {"scope": "NavarreGeneralTaxBase", "name": "net_real_estate_income", "type": "money", "from": "W2-NA-10", "from_scope": "NavarreRealEstateIncome", "from_name": "net_real_estate_income"},
+        {"scope": "NavarreGeneralTaxBase", "name": "net_movable_capital_income", "type": "money", "from": "W2-NA-12", "from_scope": "NavarreMovableCapitalIncome", "from_name": "net_movable_capital_income"},
+        {"scope": "NavarreGeneralTaxBase", "name": "net_business_income", "type": "money", "from": "W2-NA-15", "from_scope": "NavarreBusinessNetIncome", "from_name": "net_business_income"},
+        {"scope": "NavarreGeneralTaxBase", "name": "capital_gain_or_loss_balance", "type": "money", "from": "W2-NA-17", "from_scope": "NavarreCapitalGains", "from_name": "capital_gain_or_loss_balance"},
+        {"scope": "NavarreGeneralTaxBase", "name": "attributed_and_imputed_income", "type": "money", "from": "W2-NA-21", "from_scope": "NavarreAttributionRegime", "from_name": "attributable_income_per_member"}
+      ]
+    },
+    {
+      "id": "W2-NA-06",
+      "wave": 2,
+      "module_name": "Navarre_employment_gross",
+      "target_file": "src/ccaa/2026/navarra/navarre_employment_gross.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_employment_gross.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_employment_gross_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 13", "CCAA_NAVARRA 14"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreEmploymentGrossIncome", "name": "employment_income_gross", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreEmploymentGrossIncome", "name": "in_kind_income", "type": "money", "from": "W2-NA-07", "from_scope": "NavarreInKindValuation", "from_name": "in_kind_income_total"}
+      ]
+    },
+    {
+      "id": "W2-NA-07",
+      "wave": 2,
+      "module_name": "Navarre_in_kind_employment",
+      "target_file": "src/ccaa/2026/navarra/navarre_in_kind_employment.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_in_kind_employment.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_in_kind_employment_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 15", "CCAA_NAVARRA 16"],
+      "boundary_thresholds": ["$1,500.00", "$500.00", "$12,000.00", "$20,000.00", "$1,000.00", "$60,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["vehicle_use_years"],
+      "produces": [
+        {"scope": "NavarreInKindExemptions", "name": "exempt_in_kind_income", "type": "money"},
+        {"scope": "NavarreInKindValuation", "name": "housing_in_kind_valuation", "type": "money"},
+        {"scope": "NavarreInKindValuation", "name": "vehicle_in_kind_valuation", "type": "money"},
+        {"scope": "NavarreInKindValuation", "name": "discount_in_kind_valuation", "type": "money"},
+        {"scope": "NavarreInKindValuation", "name": "in_kind_income_total", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-08",
+      "wave": 2,
+      "module_name": "Navarre_employment_net",
+      "target_file": "src/ccaa/2026/navarra/navarre_employment_net.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_employment_net.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_employment_net_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 17", "CCAA_NAVARRA 18"],
+      "boundary_thresholds": ["$300,000.00", "$300.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreEmploymentNet", "name": "deductible_employment_expenses", "type": "money"},
+        {"scope": "NavarreEmploymentNet", "name": "employment_income_reduction", "type": "money"},
+        {"scope": "NavarreEmploymentNet", "name": "net_employment_income", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreEmploymentNet", "name": "employment_income_gross", "type": "money", "from": "W2-NA-06", "from_scope": "NavarreEmploymentGrossIncome", "from_name": "employment_income_gross"}
+      ]
+    },
+    {
+      "id": "W2-NA-09",
+      "wave": 2,
+      "module_name": "Navarre_capital_income",
+      "target_file": "src/ccaa/2026/navarra/navarre_capital_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_capital_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_capital_income_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 20", "CCAA_NAVARRA 21", "CCAA_NAVARRA 22"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreCapitalIncomeGross", "name": "capital_income_gross", "type": "money"},
+        {"scope": "NavarreCapitalIncomeGross", "name": "in_kind_capital_income", "type": "money"},
+        {"scope": "NavarreCapitalIncomeNet", "name": "net_capital_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-10",
+      "wave": 2,
+      "module_name": "Navarre_real_estate_income",
+      "target_file": "src/ccaa/2026/navarra/navarre_real_estate_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_real_estate_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_real_estate_income_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 24", "CCAA_NAVARRA 25", "CCAA_NAVARRA 26"],
+      "boundary_thresholds": ["$300,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreRealEstateIncome", "name": "gross_rental_income", "type": "money"},
+        {"scope": "NavarreRealEstateIncome", "name": "net_real_estate_income", "type": "money"},
+        {"scope": "NavarreRealEstateIncome", "name": "excess_expenses_to_carry_forward", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-11",
+      "wave": 2,
+      "module_name": "Navarre_movable_capital_gross",
+      "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_gross.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_movable_capital_gross.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_movable_capital_gross_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 27", "CCAA_NAVARRA 28", "CCAA_NAVARRA 29"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreMovableCapitalGross", "name": "movable_capital_income_gross", "type": "money"},
+        {"scope": "NavarreMovableCapitalGross", "name": "adjusted_acquisition_value", "type": "money"},
+        {"scope": "NavarreMovableCapitalGross", "name": "deferred_negative_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-12",
+      "wave": 2,
+      "module_name": "Navarre_movable_capital_net",
+      "target_file": "src/ccaa/2026/navarra/navarre_movable_capital_net.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_movable_capital_net.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_movable_capital_net_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 30", "CCAA_NAVARRA 31", "CCAA_NAVARRA 32"],
+      "boundary_thresholds": ["$300,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreMovableCapitalIncome", "name": "net_movable_capital_income", "type": "money"},
+        {"scope": "NavarreMovableCapitalIncome", "name": "deductible_expenses", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreMovableCapitalIncome", "name": "movable_capital_income_gross", "type": "money", "from": "W2-NA-11", "from_scope": "NavarreMovableCapitalGross", "from_name": "movable_capital_income_gross"}
+      ]
+    },
+    {
+      "id": "W2-NA-13",
+      "wave": 2,
+      "module_name": "Navarre_income_individualization",
+      "target_file": "src/ccaa/2026/navarra/navarre_income_individualization.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_income_individualization.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_income_individualization_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 19", "CCAA_NAVARRA 23", "CCAA_NAVARRA 46"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["ownership_share", "taxpayer_ownership_share"],
+      "produces": [
+        {"scope": "NavarreEmploymentIndividualization", "name": "individual_employment_income", "type": "money"},
+        {"scope": "NavarreCapitalIndividualization", "name": "individual_capital_income", "type": "money"},
+        {"scope": "NavarrePatrimonialIndividualization", "name": "individual_capital_variation", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-14",
+      "wave": 2,
+      "module_name": "Navarre_business_income",
+      "target_file": "src/ccaa/2026/navarra/navarre_business_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_business_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_business_income_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 33", "CCAA_NAVARRA 34"],
+      "boundary_thresholds": ["$300,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["generation_period_years"],
+      "produces": [
+        {"scope": "NavarreBusinessIncome", "name": "business_income_before_reduction", "type": "money"},
+        {"scope": "NavarreBusinessIncome", "name": "net_business_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-15",
+      "wave": 2,
+      "module_name": "Navarre_business_estimation",
+      "target_file": "src/ccaa/2026/navarra/navarre_business_estimation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_business_estimation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_business_estimation_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 35", "CCAA_NAVARRA 36"],
+      "boundary_thresholds": ["$4,500.00", "$600,000.00", "$350,000.00", "$250,000.00", "$500.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreBusinessNetIncome", "name": "deductible_business_expenses", "type": "money"},
+        {"scope": "NavarreBusinessNetIncome", "name": "reduction_rate", "type": "decimal"},
+        {"scope": "NavarreBusinessNetIncome", "name": "net_business_income", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreBusinessNetIncome", "name": "positive_net_income", "type": "money", "from": "W2-NA-14", "from_scope": "NavarreBusinessIncome", "from_name": "net_business_income"}
+      ]
+    },
+    {
+      "id": "W2-NA-16",
+      "wave": 2,
+      "module_name": "Navarre_business_assets",
+      "target_file": "src/ccaa/2026/navarra/navarre_business_assets.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_business_assets.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_business_assets_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 37", "CCAA_NAVARRA 38"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["share_really_used_in_activity"],
+      "produces": [
+        {"scope": "NavarreAffectedAssets", "name": "affected_asset_value", "type": "money"},
+        {"scope": "NavarreBusinessIndividualization", "name": "individual_business_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-17",
+      "wave": 2,
+      "module_name": "Navarre_capital_gains",
+      "target_file": "src/ccaa/2026/navarra/navarre_capital_gains.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_capital_gains.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_capital_gains_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 39", "CCAA_NAVARRA 40"],
+      "boundary_thresholds": ["$300,000.00", "$3,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreCapitalGains", "name": "capital_gain_or_loss_amount", "type": "money"},
+        {"scope": "NavarreCapitalGains", "name": "exempt_capital_gain", "type": "money"},
+        {"scope": "NavarreCapitalGains", "name": "capital_gain_or_loss_balance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreCapitalGains", "name": "transmission_value", "type": "money", "from": "W2-NA-18", "from_scope": "NavarreCapitalGainsValuation", "from_name": "transmission_value"},
+        {"scope": "NavarreCapitalGains", "name": "acquisition_value", "type": "money", "from": "W2-NA-18", "from_scope": "NavarreCapitalGainsValuation", "from_name": "acquisition_value"}
+      ]
+    },
+    {
+      "id": "W2-NA-18",
+      "wave": 2,
+      "module_name": "Navarre_capital_gains_valuation",
+      "target_file": "src/ccaa/2026/navarra/navarre_capital_gains_valuation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_capital_gains_valuation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_capital_gains_valuation_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 41", "CCAA_NAVARRA 42"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreCapitalGainsValuation", "name": "acquisition_value", "type": "money"},
+        {"scope": "NavarreCapitalGainsValuation", "name": "transmission_value", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-19",
+      "wave": 2,
+      "module_name": "Navarre_capital_gains_specifics",
+      "target_file": "src/ccaa/2026/navarra/navarre_capital_gains_specifics.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_capital_gains_specifics.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_capital_gains_specifics_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 43"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["years_of_real_right"],
+      "produces": [
+        {"scope": "NavarreCapitalGainsSpecificRules", "name": "specific_transmission_value", "type": "money"},
+        {"scope": "NavarreCapitalGainsSpecificRules", "name": "specific_capital_gain", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-20",
+      "wave": 2,
+      "module_name": "Navarre_capital_gains_exemptions",
+      "target_file": "src/ccaa/2026/navarra/navarre_capital_gains_exemptions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_capital_gains_exemptions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_capital_gains_exemptions_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 44", "CCAA_NAVARRA 45"],
+      "boundary_thresholds": ["$240,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreReinvestmentExemption", "name": "exempt_capital_gain", "type": "money"},
+        {"scope": "NavarreReinvestmentExemption", "name": "taxable_capital_gain", "type": "money"},
+        {"scope": "NavarreUnjustifiedIncreases", "name": "unjustified_increase_in_general_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreReinvestmentExemption", "name": "capital_gain_amount", "type": "money", "from": "W2-NA-17", "from_scope": "NavarreCapitalGains", "from_name": "capital_gain_or_loss_amount"}
+      ]
+    },
+    {
+      "id": "W2-NA-21",
+      "wave": 2,
+      "module_name": "Navarre_attribution_regime",
+      "target_file": "src/ccaa/2026/navarra/navarre_attribution_regime.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_attribution_regime.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_attribution_regime_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 47", "CCAA_NAVARRA 48", "CCAA_NAVARRA 49"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["members_count"],
+      "produces": [
+        {"scope": "NavarreAttributionRegime", "name": "attributable_income_per_member", "type": "money"},
+        {"scope": "NavarreAttributionRegime", "name": "pending_negative_income", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreAttributionRegime", "name": "attributed_income_amount", "type": "money", "from": "W2-NA-04", "from_scope": "NavarreIncomeAttribution", "from_name": "attributed_income"}
+      ]
+    },
+    {
+      "id": "W2-NA-22",
+      "wave": 2,
+      "module_name": "Navarre_transparency",
+      "target_file": "src/ccaa/2026/navarra/navarre_transparency.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_transparency.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_transparency_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 51"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_entity_taxable_income", "foreign_tax_under_spanish_rules"],
+      "produces": [
+        {"scope": "NavarreTransparencyImputation", "name": "imputed_income", "type": "money"},
+        {"scope": "NavarreTransparencyImputation", "name": "foreign_tax_deduction_limit", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-23",
+      "wave": 2,
+      "module_name": "Navarre_collective_investment_and_image_rights",
+      "target_file": "src/ccaa/2026/navarra/navarre_collective_investment_and_image_rights.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_collective_investment_and_image_rights.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_collective_investment_and_image_rights_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 52", "CCAA_NAVARRA 52 bis"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["number_of_shareholders"],
+      "produces": [
+        {"scope": "NavarreCollectiveInvestmentTaxation", "name": "collective_investment_gain", "type": "money"},
+        {"scope": "NavarreCollectiveInvestmentTaxation", "name": "imputed_income_in_general_base", "type": "money"},
+        {"scope": "NavarreImageRightsImputation", "name": "image_rights_imputed_income", "type": "money"},
+        {"scope": "NavarreImageRightsImputation", "name": "image_rights_deduction_limit", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-24",
+      "wave": 2,
+      "module_name": "Navarre_displaced_workers",
+      "target_file": "src/ccaa/2026/navarra/navarre_displaced_workers.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_displaced_workers.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_displaced_workers_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 52 ter"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_employment_compensation"],
+      "produces": [
+        {"scope": "NavarreDisplacedWorkersRegime", "name": "displaced_worker_regime_applies", "type": "boolean"},
+        {"scope": "NavarreDisplacedWorkersRegime", "name": "spouse_regime_applies", "type": "boolean"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-25",
+      "wave": 2,
+      "module_name": "Navarre_taxable_base_reductions",
+      "target_file": "src/ccaa/2026/navarra/navarre_taxable_base_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_taxable_base_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_taxable_base_reductions_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 55", "CCAA_NAVARRA 56", "CCAA_NAVARRA 57"],
+      "boundary_thresholds": ["$1,500.00", "$5,000.00", "$8,500.00", "$4,250.00", "$1,000.00", "$60,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreTaxBaseReductions", "name": "total_prevision_social_reduction", "type": "money"},
+        {"scope": "NavarreTaxBaseReductions", "name": "alimony_reduction", "type": "money"},
+        {"scope": "NavarreTaxBaseReductions", "name": "reductions_amount", "type": "money"},
+        {"scope": "NavarreTaxableBases", "name": "general_taxable_base", "type": "money"},
+        {"scope": "NavarreTaxableBases", "name": "savings_taxable_base", "type": "money"},
+        {"scope": "NavarreTaxableBases", "name": "pending_negative_taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreTaxableBases", "name": "general_tax_base", "type": "money", "from": "W2-NA-05", "from_scope": "NavarreGeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "NavarreTaxableBases", "name": "savings_tax_base", "type": "money", "from": "W2-NA-05", "from_scope": "NavarreSavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-NA-26",
+      "wave": 2,
+      "module_name": "Navarre_scale",
+      "target_file": "src/ccaa/2026/navarra/navarre_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_scale_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 58", "CCAA_NAVARRA 59", "CCAA_NAVARRA 60"],
+      "boundary_thresholds": ["$6,000.00", "$8,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreGeneralScale", "name": "general_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "NavarreGeneralScale", "name": "general_gross_tax", "type": "money"},
+        {"scope": "NavarreGeneralScale", "name": "general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "NavarreSavingsScale", "name": "savings_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "NavarreSavingsScale", "name": "savings_gross_tax", "type": "money"},
+        {"scope": "NavarreGrossTax", "name": "gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W2-NA-25", "from_scope": "NavarreTaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "NavarreSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W2-NA-25", "from_scope": "NavarreTaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-NA-27",
+      "wave": 2,
+      "module_name": "Navarre_housing_lease_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_housing_lease_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_housing_lease_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_housing_lease_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.2"],
+      "boundary_thresholds": ["$30,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreHousingLeaseDeduction", "name": "housing_lease_deduction", "type": "money"},
+        {"scope": "NavarreHousingLeaseDeduction", "name": "rent_over_income_requirement_met", "type": "boolean"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-28",
+      "wave": 2,
+      "module_name": "Navarre_work_and_activity_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_work_and_activity_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_work_and_activity_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_work_and_activity_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.5", "CCAA_NAVARRA 62.10"],
+      "boundary_thresholds": ["$12,500.00", "$17,500.00", "$35,000.00", "$50,000.00", "$4,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreWorkDeduction", "name": "work_deduction", "type": "money"},
+        {"scope": "NavarreBusinessActivityDeduction", "name": "business_activity_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreWorkDeduction", "name": "net_employment_income", "type": "money", "from": "W2-NA-08", "from_scope": "NavarreEmploymentNet", "from_name": "net_employment_income"},
+        {"scope": "NavarreWorkDeduction", "name": "general_scale_brackets", "type": "list of Fiscal_math.ScaleBracket", "from": "W2-NA-26", "from_scope": "NavarreGeneralScale", "from_name": "general_scale_brackets"}
+      ]
+    },
+    {
+      "id": "W2-NA-29",
+      "wave": 2,
+      "module_name": "Navarre_unions_and_parties_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_unions_and_parties_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_unions_and_parties_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_unions_and_parties_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.6", "CCAA_NAVARRA 62.8"],
+      "boundary_thresholds": ["$600.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreUnionAndPartyDeduction", "name": "union_dues_deduction", "type": "money"},
+        {"scope": "NavarreUnionAndPartyDeduction", "name": "political_party_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-30",
+      "wave": 2,
+      "module_name": "Navarre_personal_and_family_minimum_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_personal_and_family_minimum_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_personal_and_family_minimum_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.9.a", "CCAA_NAVARRA 62.9.b"],
+      "boundary_thresholds": ["$17,500.00", "$30,000.00", "$32,000.00", "$20,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction", "descendant_ordinal"],
+      "produces": [
+        {"scope": "NavarrePersonalMinimumDeduction", "name": "personal_minimum_deduction", "type": "money"},
+        {"scope": "NavarreFamilyMinimumDeduction", "name": "ascendants_deduction", "type": "money"},
+        {"scope": "NavarreFamilyMinimumDeduction", "name": "descendants_deduction", "type": "money"},
+        {"scope": "NavarreFamilyMinimumDeduction", "name": "disabled_relatives_deduction", "type": "money"},
+        {"scope": "NavarreFamilyMinimumDeduction", "name": "family_minimum_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-31",
+      "wave": 2,
+      "module_name": "Navarre_care_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_care_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_care_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_care_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.9.c"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreCareContributionsDeduction", "name": "care_deduction", "type": "money"},
+        {"scope": "NavarreCareContributionsDeduction", "name": "cared_person_qualifies", "type": "boolean"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-32",
+      "wave": 2,
+      "module_name": "Navarre_employee_shareholding_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_employee_shareholding_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_employee_shareholding_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_employee_shareholding_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.11"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreEmployeeShareholdingDeduction", "name": "employee_shareholding_deduction", "type": "money"},
+        {"scope": "NavarreEmployeeShareholdingDeduction", "name": "employee_shareholding_carryforward", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-33",
+      "wave": 2,
+      "module_name": "Navarre_energy_investment_deductions",
+      "target_file": "src/ccaa/2026/navarra/navarre_energy_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_energy_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_energy_investment_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 62.12", "CCAA_NAVARRA 62.13", "CCAA_NAVARRA 62.14"],
+      "boundary_thresholds": ["$30,000.00", "$60,000.00", "$35,000.00", "$5,000.00", "$10,000.00", "$15,000.00", "$25,000.00", "$200,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreRenewableEnergyDeduction", "name": "renewable_energy_deduction", "type": "money"},
+        {"scope": "NavarreElectricVehicleDeduction", "name": "electric_vehicle_deduction", "type": "money"},
+        {"scope": "NavarreChargingPointDeduction", "name": "charging_point_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-34",
+      "wave": 2,
+      "module_name": "Navarre_energy_efficiency_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_energy_efficiency_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_energy_efficiency_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_energy_efficiency_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA DA 65"],
+      "boundary_thresholds": ["$5,000.00", "$7,500.00", "$15,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreEnergyEfficiencyDeduction", "name": "energy_efficiency_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-35",
+      "wave": 2,
+      "module_name": "Navarre_primary_residence_investment_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_primary_residence_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_primary_residence_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_primary_residence_investment_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA DT 15", "CCAA_NAVARRA DA 33", "CCAA_NAVARRA DA 35"],
+      "boundary_thresholds": ["$7,000.00", "$15,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarrePrimaryResidenceInvestmentDeduction", "name": "primary_residence_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-36",
+      "wave": 2,
+      "module_name": "Navarre_assisted_relative_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_assisted_relative_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_assisted_relative_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_assisted_relative_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA DT 13"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreAssistedRelativeDeduction", "name": "assisted_relative_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreAssistedRelativeDeduction", "name": "prorating_share", "type": "decimal", "from": "W2-NA-45", "from_scope": "NavarreTaxPeriodAndImputation", "from_name": "prorating_share"}
+      ]
+    },
+    {
+      "id": "W2-NA-37",
+      "wave": 2,
+      "module_name": "Navarre_deductions_limits",
+      "target_file": "src/ccaa/2026/navarra/navarre_deductions_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_deductions_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_deductions_limits_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 64"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreDeductionBasesCap", "name": "deduction_bases_cap", "type": "money"},
+        {"scope": "NavarreDeductionBasesCap", "name": "applied_share_of_deduction_bases", "type": "decimal"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "total_deductions", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreDeductionBasesCap", "name": "general_taxable_base", "type": "money", "from": "W2-NA-25", "from_scope": "NavarreTaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "NavarreDeductionBasesCap", "name": "savings_taxable_base", "type": "money", "from": "W2-NA-25", "from_scope": "NavarreTaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "housing_lease_deduction", "type": "money", "from": "W2-NA-27", "from_scope": "NavarreHousingLeaseDeduction", "from_name": "housing_lease_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "work_deduction", "type": "money", "from": "W2-NA-28", "from_scope": "NavarreWorkDeduction", "from_name": "work_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "business_activity_deduction", "type": "money", "from": "W2-NA-28", "from_scope": "NavarreBusinessActivityDeduction", "from_name": "business_activity_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "union_dues_deduction", "type": "money", "from": "W2-NA-29", "from_scope": "NavarreUnionAndPartyDeduction", "from_name": "union_dues_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "political_party_deduction", "type": "money", "from": "W2-NA-29", "from_scope": "NavarreUnionAndPartyDeduction", "from_name": "political_party_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "personal_minimum_deduction", "type": "money", "from": "W2-NA-30", "from_scope": "NavarrePersonalMinimumDeduction", "from_name": "personal_minimum_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "family_minimum_deduction", "type": "money", "from": "W2-NA-30", "from_scope": "NavarreFamilyMinimumDeduction", "from_name": "family_minimum_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "care_deduction", "type": "money", "from": "W2-NA-31", "from_scope": "NavarreCareContributionsDeduction", "from_name": "care_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "employee_shareholding_deduction", "type": "money", "from": "W2-NA-32", "from_scope": "NavarreEmployeeShareholdingDeduction", "from_name": "employee_shareholding_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "renewable_energy_deduction", "type": "money", "from": "W2-NA-33", "from_scope": "NavarreRenewableEnergyDeduction", "from_name": "renewable_energy_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "electric_vehicle_deduction", "type": "money", "from": "W2-NA-33", "from_scope": "NavarreElectricVehicleDeduction", "from_name": "electric_vehicle_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "charging_point_deduction", "type": "money", "from": "W2-NA-33", "from_scope": "NavarreChargingPointDeduction", "from_name": "charging_point_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "energy_efficiency_deduction", "type": "money", "from": "W2-NA-34", "from_scope": "NavarreEnergyEfficiencyDeduction", "from_name": "energy_efficiency_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "primary_residence_investment_deduction", "type": "money", "from": "W2-NA-35", "from_scope": "NavarrePrimaryResidenceInvestmentDeduction", "from_name": "primary_residence_investment_deduction"},
+        {"scope": "NavarreDeductionsAgainstGrossTax", "name": "assisted_relative_deduction", "type": "money", "from": "W2-NA-36", "from_scope": "NavarreAssistedRelativeDeduction", "from_name": "assisted_relative_deduction"}
+      ]
+    },
+    {
+      "id": "W2-NA-38",
+      "wave": 2,
+      "module_name": "Navarre_tax_liability",
+      "target_file": "src/ccaa/2026/navarra/navarre_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_tax_liability_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 61", "CCAA_NAVARRA 66"],
+      "boundary_thresholds": ["$0.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreTaxLiability", "name": "net_tax_liability", "type": "money"},
+        {"scope": "NavarreTaxLiability", "name": "differential_tax_due", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "NavarreTaxLiability", "name": "gross_tax", "type": "money", "from": "W2-NA-26", "from_scope": "NavarreGrossTax", "from_name": "gross_tax"},
+        {"scope": "NavarreTaxLiability", "name": "total_deductions", "type": "money", "from": "W2-NA-37", "from_scope": "NavarreDeductionsAgainstGrossTax", "from_name": "total_deductions"},
+        {"scope": "NavarreTaxLiability", "name": "double_taxation_deduction", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 66.a) remite a la deducción del art. 67, que publica W2-NA-39 sobre `net_tax_liability`; el enlace se cierra en el llamador para no crear un ciclo entre los dos tickets."}
+      ]
+    },
+    {
+      "id": "W2-NA-39",
+      "wave": 2,
+      "module_name": "Navarre_double_taxation_deduction",
+      "target_file": "src/ccaa/2026/navarra/navarre_double_taxation_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_double_taxation_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_double_taxation_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 67"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["general_taxable_base", "savings_taxable_base"],
+      "produces": [
+        {"scope": "NavarreDoubleTaxationDeduction", "name": "double_taxation_deduction", "type": "money"},
+        {"scope": "NavarreDoubleTaxationDeduction", "name": "effective_average_tax_rate", "type": "optional of decimal"}
+      ],
+      "consumes": [
+        {"scope": "NavarreDoubleTaxationDeduction", "name": "general_net_tax_liability", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.2: cuota líquida atribuible a la parte general, anterior a esta deducción. La interfaz completa la aporta como componente separado; el total de W2-NA-38 no sustituye este importe."},
+        {"scope": "NavarreDoubleTaxationDeduction", "name": "general_taxable_base", "type": "money", "from": "W2-NA-25", "from_scope": "NavarreTaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "NavarreDoubleTaxationDeduction", "name": "savings_taxable_base", "type": "money", "from": "W2-NA-25", "from_scope": "NavarreTaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "NavarreDoubleTaxationDeduction", "name": "savings_net_tax_liability", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.2: cuota líquida atribuible a la parte especial del ahorro, anterior a esta deducción. La interfaz completa la aporta como componente separado; el total de W2-NA-38 no sustituye este importe."}
+      ]
+    },
+    {
+      "id": "W2-NA-40",
+      "wave": 2,
+      "module_name": "Navarre_pension_deductions",
+      "target_file": "src/ccaa/2026/navarra/navarre_pension_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_pension_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_pension_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 68"],
+      "boundary_thresholds": ["$15,400.00", "$21,619.59", "$30,800.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["days_entitled_to_pension", "days_in_tax_period"],
+      "produces": [
+        {"scope": "NavarrePensionDeductions", "name": "income_limit", "type": "money"},
+        {"scope": "NavarrePensionDeductions", "name": "pension_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-41",
+      "wave": 2,
+      "module_name": "Navarre_energy_and_birth_deductions",
+      "target_file": "src/ccaa/2026/navarra/navarre_energy_and_birth_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_energy_and_birth_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_energy_and_birth_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 68 ter", "CCAA_NAVARRA 68 quater"],
+      "boundary_thresholds": ["$30,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["co_ownership_share"],
+      "produces": [
+        {"scope": "NavarreIvpeeDeduction", "name": "ivpee_deduction", "type": "money"},
+        {"scope": "NavarreIvpeeDeduction", "name": "installation_eligible", "type": "boolean"},
+        {"scope": "NavarreBirthAndCareBenefitDeduction", "name": "birth_and_care_deduction", "type": "money"},
+        {"scope": "NavarreBirthAndCareBenefitDeduction", "name": "deduction_percentage", "type": "decimal"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-42",
+      "wave": 2,
+      "module_name": "Navarre_housing_access_deductions",
+      "target_file": "src/ccaa/2026/navarra/navarre_housing_access_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_housing_access_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_housing_access_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 68 quinquies"],
+      "boundary_thresholds": ["$22,000.00", "$33,000.00", "$3,000.00", "$60,000.00", "$5,000.00", "$90,000.00", "$700.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["contract_holders_count"],
+      "produces": [
+        {"scope": "NavarreHousingAccessDeductions", "name": "emancipation_deduction", "type": "money"},
+        {"scope": "NavarreHousingAccessDeductions", "name": "housing_access_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-43",
+      "wave": 2,
+      "module_name": "Navarre_family_unit",
+      "target_file": "src/ccaa/2026/navarra/navarre_family_unit.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_family_unit.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_family_unit_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 70", "CCAA_NAVARRA 71", "CCAA_NAVARRA 72"],
+      "boundary_thresholds": [],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreFamilyUnit", "name": "family_unit_type", "type": "NavarreFamilyUnitType"},
+        {"scope": "NavarreFamilyUnit", "name": "family_unit_member_count", "type": "integer"},
+        {"scope": "NavarreFamilyUnit", "name": "joint_filing_applies", "type": "boolean"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-44",
+      "wave": 2,
+      "module_name": "Navarre_joint_filing",
+      "target_file": "src/ccaa/2026/navarra/navarre_joint_filing.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_joint_filing.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_joint_filing_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 73", "CCAA_NAVARRA 74", "CCAA_NAVARRA 75"],
+      "boundary_thresholds": ["$60,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "NavarreJointFiling", "name": "family_unit_gross_tax", "type": "money"},
+        {"scope": "NavarreJointFiling", "name": "article_75_minimum_personal_increment", "type": "money"},
+        {"scope": "NavarreJointFiling", "name": "article_62_2_income_limit", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-NA-45",
+      "wave": 2,
+      "module_name": "Navarre_tax_period_and_imputation",
+      "target_file": "src/ccaa/2026/navarra/navarre_tax_period_and_imputation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_navarre_tax_period_and_imputation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_navarre_tax_period_and_imputation_oracle.catala_en.md",
+      "articles": ["CCAA_NAVARRA 76", "CCAA_NAVARRA 77", "CCAA_NAVARRA 78"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["days_in_tax_period", "days_in_tax_year"],
+      "produces": [
+        {"scope": "NavarreTaxPeriodAndImputation", "name": "prorating_share", "type": "decimal"},
+        {"scope": "NavarreTaxPeriodAndImputation", "name": "income_imputed_to_period", "type": "money"},
+        {"scope": "NavarreTaxPeriodAndImputation", "name": "pending_income_to_next_period", "type": "money"}
+      ],
+      "consumes": []
+    }
+  ]
+}

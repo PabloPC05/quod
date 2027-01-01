@@ -1,6 +1,6 @@
 # ADR 081 · Liquidación individual del IRPF foral de Álava en 2026
 
-**28 de diciembre de 2026 · Decisión del Planner.** El [fragmento de Álava](../wave2_backlog/alava.json)
+**28 de diciembre de 2026 · Decisión del Planner.** El [fragmento de Álava](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave2_backlog/alava.json)
 congela doce contratos para un contribuyente sujeto a la NF 33/2013. La identificación territorial,
 la modalidad individual y el devengo son hechos de entrada. La salida final es la cuota diferencial
 foral con signo. Quedan pendientes la implementación, los casos independientes, la auditoría y el

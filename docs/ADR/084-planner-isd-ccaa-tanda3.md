@@ -2,7 +2,7 @@
 
 **Decisión del Legal Planner · 28 de diciembre de 2026 · Perfil de patrimonio familiar**
 
-La [especificación congelada](../wave8_backlog/isd_ccaa_tanda3.json) define 94 tickets para
+La [especificación congelada](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/wave8_backlog/isd_ccaa_tanda3.json) define 94 tickets para
 herencias, seguros y donaciones. La unidad de liquidación es la adquisición de una persona.
 Este acuerdo complementa los ADR [079](079-planner-sucesiones-itpajd-iivtnu.md) y
 [080 §6](080-planner-ip-autonomico-y-forales-vi-ss.md). La tabla del §6 identifica cada módulo.

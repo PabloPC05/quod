@@ -1,0 +1,360 @@
+{
+  "wave": "2",
+  "ccaa": "la_rioja",
+  "source_norm": "CCAA_LA_RIOJA",
+  "tickets": [
+    {
+      "id": "W2-LR-01",
+      "wave": 2,
+      "module_name": "LaRioja_scale",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_scale_oracle.catala_en.md",
+      "articles": ["La Rioja 31", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$35,200.00", "$40,000.00", "$50,000.00", "$60,000.00", "$120,000.00", "8 %", "10,60 %", "13,60 %", "17,80 %", "18,30 %", "19 %", "24,50 %", "27 %", "$6,000.00", "$200,000.00", "$300,000.00", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "LaRiojaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "LaRiojaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "LaRiojaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "LaRiojaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "LaRiojaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "LaRiojaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "LaRiojaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "LaRiojaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "LaRiojaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "LaRiojaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "LaRiojaMinimumAllocation", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-LR-02", "from_scope": "LaRiojaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "LaRiojaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "LaRiojaGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-LR-02", "from_scope": "LaRiojaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "LaRiojaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "LaRiojaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 58, 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "LaRiojaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-LR-02",
+      "wave": 2,
+      "module_name": "LaRioja_minimum",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_minimum_oracle.catala_en.md",
+      "articles": ["La Rioja 31 bis", "LIRPF 60", "LIRPF 61"],
+      "boundary_thresholds": ["33 %", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_minimum"],
+      "produces": [
+        {"scope": "LaRiojaDescendantsDisabilityAllowance", "name": "regional_descendants_disability_allowance", "type": "money"},
+        {"scope": "LaRiojaPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaDescendantsDisabilityAllowance", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."},
+        {"scope": "LaRiojaDescendantsDisabilityAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 declara y usa la salida, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."},
+        {"scope": "LaRiojaPersonalAndFamilyAllowance", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "LaRiojaPersonalAndFamilyAllowance", "name": "state_descendants_disability_allowance", "type": "money", "from": "W1-11", "from_scope": "DisabilityAllowance", "from_name": "descendants_disability_allowance", "status": "mismatch", "note": "El módulo de W1-11 (Minimo_personal) declara y publica `DisabilityAllowance.descendants_disability_allowance`, pero docs/WAVE1_BACKLOG.json no la lista en el `produces` de W1-11: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."},
+        {"scope": "LaRiojaPersonalAndFamilyAllowance", "name": "regional_descendants_disability_allowance", "type": "money", "from": "W2-LR-02", "from_scope": "LaRiojaDescendantsDisabilityAllowance", "from_name": "regional_descendants_disability_allowance"}
+      ]
+    },
+    {
+      "id": "W2-LR-03",
+      "wave": 2,
+      "module_name": "LaRioja_deduction_limits",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_deduction_limits_oracle.catala_en.md",
+      "articles": ["La Rioja 32.3", "La Rioja 32.6", "La Rioja 32.12"],
+      "boundary_thresholds": ["$18,030.00", "$30,050.00", "$1,800.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaDeductionsIncomeLimits", "name": "income_limit_met", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaDeductionsIncomeLimits", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "LaRiojaDeductionsIncomeLimits", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "LaRiojaDeductionsIncomeLimits", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-LR-04",
+      "wave": 2,
+      "module_name": "LaRioja_birth_and_adoption_deduction",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_birth_and_adoption_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_birth_and_adoption_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_birth_and_adoption_deduction_oracle.catala_en.md",
+      "articles": ["La Rioja 32.1"],
+      "boundary_thresholds": ["tercero y sucesivos"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaBirthOrAdoptionDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-LR-05",
+      "wave": 2,
+      "module_name": "LaRioja_small_municipality_home_deduction",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_small_municipality_home_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_small_municipality_home_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_small_municipality_home_deduction_oracle.catala_en.md",
+      "articles": ["La Rioja 32.2"],
+      "boundary_thresholds": ["$9,040.00", "1 de enero de 2017"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaSmallMunicipalityHomeDeduction", "name": "small_municipality_home_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-LR-06",
+      "wave": 2,
+      "module_name": "LaRioja_childcare_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_childcare_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.3", "La Rioja 32.5", "La Rioja 32.6"],
+      "boundary_thresholds": ["tres años"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaSmallMunicipalityChildcareDeduction", "name": "small_municipality_childcare_deduction", "type": "money"},
+        {"scope": "LaRiojaUnderThreeMonthlyDeduction", "name": "under_three_monthly_deduction", "type": "money"},
+        {"scope": "LaRiojaChildcareDeduction", "name": "childcare_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaSmallMunicipalityChildcareDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaChildcareDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"}
+      ]
+    },
+    {
+      "id": "W2-LR-07",
+      "wave": 2,
+      "module_name": "LaRioja_foster_care_deduction",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_foster_care_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_foster_care_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_foster_care_deduction_oracle.catala_en.md",
+      "articles": ["La Rioja 32.4"],
+      "boundary_thresholds": ["90 días", "183 días"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaFosterCareDeduction", "name": "foster_care_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaFosterCareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-LR-08",
+      "wave": 2,
+      "module_name": "LaRioja_vehicle_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_vehicle_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_vehicle_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_vehicle_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.7", "La Rioja 32.13"],
+      "boundary_thresholds": ["$50,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["invoice_holders", "taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaElectricVehicleDeduction", "name": "electric_vehicle_deduction", "type": "money"},
+        {"scope": "LaRiojaBicycleDeduction", "name": "bicycle_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-LR-09",
+      "wave": 2,
+      "module_name": "LaRioja_emancipated_young_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_emancipated_young_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_emancipated_young_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_emancipated_young_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.9", "La Rioja 32.10"],
+      "boundary_thresholds": ["36 años", "6 meses"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaInternetAccessDeduction", "name": "internet_access_deduction", "type": "money"},
+        {"scope": "LaRiojaUtilitiesDeduction", "name": "utilities_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaInternetAccessDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaUtilitiesDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaInternetAccessDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."},
+        {"scope": "LaRiojaUtilitiesDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."}
+      ]
+    },
+    {
+      "id": "W2-LR-10",
+      "wave": 2,
+      "module_name": "LaRioja_young_home_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_young_home_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_young_home_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_young_home_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.11", "La Rioja 32.12"],
+      "boundary_thresholds": ["$9,000.00", "36 años"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaYoungHomeInvestmentDeduction", "name": "young_home_investment_deduction", "type": "money"},
+        {"scope": "LaRiojaYoungHomeRentDeduction", "name": "young_home_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaYoungHomeInvestmentDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaYoungHomeRentDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaYoungHomeInvestmentDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."},
+        {"scope": "LaRiojaYoungHomeRentDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."}
+      ]
+    },
+    {
+      "id": "W2-LR-11",
+      "wave": 2,
+      "module_name": "LaRioja_patronage_and_heritage_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_patronage_and_heritage_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_patronage_and_heritage_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_patronage_and_heritage_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.14", "La Rioja 32.15", "La Rioja 32.16"],
+      "boundary_thresholds": ["$300,000.00", "30 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaPatronageDonationsDeduction", "name": "promotion_donations_deduction", "type": "money"},
+        {"scope": "LaRiojaPatronageDonationsDeduction", "name": "heritage_patronage_donations_deduction", "type": "money"},
+        {"scope": "LaRiojaCulturalCompaniesDonationsDeduction", "name": "cultural_companies_donations_deduction", "type": "money"},
+        {"scope": "LaRiojaAuthorsCulturalGoodsDonationDeduction", "name": "authors_cultural_goods_donation_deduction", "type": "money"},
+        {"scope": "LaRiojaHeritageConservationDeduction", "name": "heritage_conservation_deduction", "type": "money"},
+        {"scope": "LaRiojaPatronageDeductionsLimit", "name": "section_14_deductions_total", "type": "money"},
+        {"scope": "LaRiojaPatronageDeductionsLimit", "name": "patronage_and_heritage_deductions_total", "type": "money"},
+        {"scope": "LaRiojaPatronageDeductionsLimit", "name": "patronage_deductions_limit", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaPatronageDeductionsLimit", "name": "regional_gross_tax", "type": "money", "from": "W2-LR-01", "from_scope": "LaRiojaGrossTax", "from_name": "regional_gross_tax"},
+        {"scope": "LaRiojaPatronageDeductionsLimit", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "El art. 77.1.a) LIRPF resta el 50 % del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 de la cuota íntegra autonómica. W1-16 (State_deductions) no publica ese agregado: hoy solo publica las deducciones una a una y la cuota líquida estatal, así que el Integrador debe declararlo o el llamador entregarlo."}
+      ]
+    },
+    {
+      "id": "W2-LR-12",
+      "wave": 2,
+      "module_name": "LaRioja_sport_and_ela_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_sport_and_ela_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_sport_and_ela_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_sport_and_ela_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.17", "La Rioja 32.18"],
+      "boundary_thresholds": ["65 años", "33 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaSportDeduction", "name": "sport_deduction", "type": "money"},
+        {"scope": "LaRiojaElaDeduction", "name": "ela_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaSportDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."}
+      ]
+    },
+    {
+      "id": "W2-LR-13",
+      "wave": 2,
+      "module_name": "LaRioja_agrarian_and_celiac_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_agrarian_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_agrarian_and_celiac_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja 32.19", "La Rioja 32.20"],
+      "boundary_thresholds": ["$100.00"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_deduction"],
+      "produces": [
+        {"scope": "LaRiojaAgrarianFeesDeduction", "name": "agrarian_fees_deduction", "type": "money"},
+        {"scope": "LaRiojaCeliacDeduction", "name": "celiac_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-LR-14",
+      "wave": 2,
+      "module_name": "LaRioja_transitional_home_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_transitional_home_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_transitional_home_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_transitional_home_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja DT 1.ª a)", "La Rioja DT 1.ª b)", "La Rioja DT 2.ª"],
+      "boundary_thresholds": ["$9,040.00", "$1,800.00"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaTransitionalRehabilitationDeduction", "name": "transitional_rehabilitation_deduction", "type": "money"},
+        {"scope": "LaRiojaTransitionalRehabilitationDeduction", "name": "transitional_rehabilitation_deduction_base", "type": "money"},
+        {"scope": "LaRiojaTransitionalAcquisitionDeduction", "name": "transitional_acquisition_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaTransitionalRehabilitationDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaTransitionalAcquisitionDeduction", "name": "income_limit_met", "type": "boolean", "from": "W2-LR-03", "from_scope": "LaRiojaDeductionsIncomeLimits", "from_name": "income_limit_met"},
+        {"scope": "LaRiojaTransitionalAcquisitionDeduction", "name": "state_home_investment_deduction_base", "type": "money", "from": "W1-16", "from_scope": "PrimaryResidenceTransitionalDeduction", "from_name": "primary_residence_transitional_deduction_base", "note": "Misma base estatal del régimen transitorio (DT 2.ª.2 de la Ley 10/2017)."},
+        {"scope": "LaRiojaTransitionalRehabilitationDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."},
+        {"scope": "LaRiojaTransitionalAcquisitionDeduction", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de devengo (arts. 12 y 13 LIRPF): la publica `Fiscal_types.TaxPeriod` del núcleo, que no es un ticket de la Oleada 1; el llamador la pasa (corregido por el Integrador)."}
+      ]
+    },
+    {
+      "id": "W2-LR-15",
+      "wave": 2,
+      "module_name": "LaRioja_rural_and_disability_works_deductions",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_rural_and_disability_works_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_rural_and_disability_works_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_rural_and_disability_works_deductions_oracle.catala_en.md",
+      "articles": ["La Rioja DT 1.ª c)", "La Rioja DT 1.ª d)", "La Rioja DT 2.ª"],
+      "boundary_thresholds": ["$9,040.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaRuralSecondHomeDeduction", "name": "rural_second_home_deduction", "type": "money"},
+        {"scope": "LaRiojaDisabilityHomeWorksDeduction", "name": "disability_home_works_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaRuralSecondHomeDeduction", "name": "state_home_investment_deduction_base", "type": "money", "from": "W1-16", "from_scope": "PrimaryResidenceTransitionalDeduction", "from_name": "primary_residence_transitional_deduction_base", "note": "Disposición transitoria segunda 2: la base de 9.040 euros se minora en la base de la deducción estatal de la DT 18.ª LIRPF."},
+        {"scope": "LaRiojaDisabilityHomeWorksDeduction", "name": "transitional_rehabilitation_deduction_base", "type": "money", "from": "W2-LR-14", "from_scope": "LaRiojaTransitionalRehabilitationDeduction", "from_name": "transitional_rehabilitation_deduction_base", "note": "Disposición transitoria segunda 3: «La base máxima anual conjunta de las deducciones por rehabilitación de vivienda habitual y por obras de adecuación de vivienda habitual para personas con discapacidad ... se establece en 9.040 euros»."}
+      ]
+    },
+    {
+      "id": "W2-LR-16",
+      "wave": 2,
+      "module_name": "LaRioja_tax_liability",
+      "target_file": "src/ccaa/2026/la_rioja/larioja_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_larioja_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_larioja_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LaRiojaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "LaRiojaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "LaRiojaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "LaRiojaTaxLiability", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "LaRiojaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LaRiojaTaxLiability", "name": "general_base_regional_gross_tax", "type": "money", "from": "W2-LR-01", "from_scope": "LaRiojaGrossTax", "from_name": "regional_general_gross_tax"},
+        {"scope": "LaRiojaTaxLiability", "name": "savings_base_regional_gross_tax", "type": "money", "from": "W2-LR-01", "from_scope": "LaRiojaGrossTax", "from_name": "regional_savings_gross_tax"},
+        {"scope": "LaRiojaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-LR-02", "from_scope": "LaRiojaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "LaRiojaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "LaRiojaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": "W1-16", "from_scope": "StateNetTaxLiability", "from_name": null, "status": "pending", "note": "El art. 77.1.a) LIRPF resta el 50 % del importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68. W1-16 no publica ese agregado (solo las deducciones una a una y la cuota líquida estatal): el Integrador debe declararlo o el llamador entregarlo."},
+        {"scope": "LaRiojaTaxLiability", "name": "patronage_and_heritage_deductions_total", "type": "money", "from": "W2-LR-11", "from_scope": "LaRiojaPatronageDeductionsLimit", "from_name": "patronage_and_heritage_deductions_total"}
+      ]
+    }
+  ]
+}

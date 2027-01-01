@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Texto literal del BOE y ausencia de redacción con efectos 2027
         run: python3 scripts/check_legal_text.py
-      - name: Fronteras de los umbrales del backlog
+      - name: Fronteras de los umbrales de los contratos
         run: python3 scripts/check_boundaries.py
       - name: Contratos produces/consumes entre tickets
         run: python3 scripts/check_contracts.py
@@ -81,11 +81,19 @@ jobs:
             clerk build
           '
 
+      # `clerk build` deja en `_target/c` las fuentes; el puente por C (`engine/bridge.py`) necesita
+      # las bibliotecas enlazadas. Las usan `tests/engine` y el shard `lirpf` del fuzzing, que
+      # contrasta los dos backends.
+      - name: Enlazar el backend C
+        run: |
+          LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c '
+            make -j"$(nproc)" -C _target/c LDFLAGS="${LDFLAGS:-} -Wl,-rpath,$PWD/_target/c"
+          '
+
       # Tests del motor (`engine/`: verificador de certificados, presupuesto de confianza, puente y
       # ruta vertical). Corren aquí, con `_target/python` recién generado por `clerk build`, para que un
-      # error del optimizador o del verificador no escape cuando el CI esté activo. Los tests que
-      # necesitan `_target/c` compilado con `make` (el puente por C) se saltan solos si no existe: no
-      # se compila aquí. Con `_target/python` la suite entera pasa (185 pasados, 12 saltados).
+      # error del optimizador o del verificador no escape cuando el CI esté activo. El paso anterior
+      # enlaza `_target/c`: sin él, los tests del puente por C se saltaban solos.
       - name: Tests del motor (tests/engine)
         run: |
           LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c '
@@ -93,13 +101,17 @@ jobs:
           '
 
       # El fuzzing importa el backend Python que acaba de generar `clerk build`
-      # (`_bridge.py` en `_target/python`). Se publica una vez y cada shard lo
-      # descarga, en lugar de recompilar los 55 módulos una vez por shard.
-      - name: Publicar el backend Python de `clerk build`
+      # (`_bridge.py` en `_target/python`) y contrasta IRPF 2025 con el de C, que
+      # lee las bibliotecas y las cabeceras. Se publican una vez y cada shard los
+      # descarga, en lugar de recompilar todos los módulos una vez por shard.
+      - name: Publicar los backends Python y C
         uses: actions/upload-artifact@v4
         with:
-          name: catala-python-target
-          path: _target/python
+          name: catala-targets
+          path: |
+            _target/python
+            _target/c/*.so
+            _target/c/**/*.h
           if-no-files-found: error
           retention-days: 1
 
@@ -151,11 +163,11 @@ jobs:
           restore-prefixes-first-match: nix-${{ runner.os }}-
           gc-max-store-size-linux: 5G
 
-      - name: Descargar el backend Python de `clerk build`
+      - name: Descargar los backends Python y C
         uses: actions/download-artifact@v4
         with:
-          name: catala-python-target
-          path: _target/python
+          name: catala-targets
+          path: _target
 
       # Hypothesis reparte los tests entre los núcleos de la máquina (4 en
       # `ubuntu-latest`) con `-n auto`; la base de ejemplos va con `flock` entre

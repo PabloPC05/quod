@@ -1,0 +1,504 @@
+{
+  "wave": "7",
+  "source_norm": "IP_19_1991",
+  "tickets": [
+    {
+      "id": "W7-IPC-01",
+      "wave": 7,
+      "source_norm": "CCAA_ANDALUCIA",
+      "module_name": "Ip_andalucia",
+      "target_file": "src/ip/2026/ip_andalucia.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_andalucia.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_andalucia_oracle.catala_en.md",
+      "articles": ["CCAA_ANDALUCIA 24", "CCAA_ANDALUCIA DT 5"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "33 %", "65 %", "$1,250,000.00", "$1,500,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpAndaluciaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpAndaluciaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpAndaluciaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpAndaluciaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpAndaluciaRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpAndaluciaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpAndaluciaParameters", "name": "disability_level", "type": "Fiscal_types.DisabilityLevel", "from": null, "status": "pending", "note": "Grado acreditado al devengo, con las tres categorías de Fiscal_types."},
+        {"scope": "IpAndaluciaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpAndaluciaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpAndaluciaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpAndaluciaRelief", "name": "itsgf_net_gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpAndaluciaRelief", "name": "claims_difference_bonus", "type": "boolean", "from": null, "status": "pending", "note": "Opción ejercitada para la bonificación sustitutiva."}
+      ]
+    },
+    {
+      "id": "W7-IPC-02",
+      "wave": 7,
+      "source_norm": "CCAA_ARAGON",
+      "module_name": "Ip_aragon",
+      "target_file": "src/ip/2026/ip_aragon.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_aragon.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_aragon_oracle.catala_en.md",
+      "articles": ["CCAA_ARAGON 150-1", "CCAA_ARAGON 150-2"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "99 %", "$300,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["net_wealth"],
+      "produces": [
+        {"scope": "IpAragonParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpAragonParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpAragonParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpAragonParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpAragonRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpAragonRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpAragonRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpAragonRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpAragonRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpAragonRelief", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpAragonRelief", "name": "protected_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto computado, elegible y solicitado del patrimonio protegido."}
+      ]
+    },
+    {
+      "id": "W7-IPC-03",
+      "wave": 7,
+      "source_norm": "CCAA_ASTURIAS",
+      "module_name": "Ip_asturias",
+      "target_file": "src/ip/2026/ip_asturias.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_asturias.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_asturias_oracle.catala_en.md",
+      "articles": ["CCAA_ASTURIAS 15", "CCAA_ASTURIAS 16"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.51", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "99 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["net_wealth"],
+      "produces": [
+        {"scope": "IpAsturiasParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpAsturiasParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpAsturiasParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpAsturiasParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpAsturiasRegionalGrossTax", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "IpAsturiasRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpAsturiasRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpAsturiasRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpAsturiasRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpAsturiasRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpAsturiasRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpAsturiasRelief", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpAsturiasRelief", "name": "protected_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto computado, elegible y solicitado del patrimonio protegido."}
+      ]
+    },
+    {
+      "id": "W7-IPC-04",
+      "wave": 7,
+      "source_norm": "CCAA_ILLES_BALEARS",
+      "module_name": "Ip_illes_balears",
+      "target_file": "src/ip/2026/ip_illes_balears.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_illes_balears.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_illes_balears_oracle.catala_en.md",
+      "articles": ["CCAA_ILLES_BALEARS 8", "CCAA_ILLES_BALEARS 9", "CCAA_ILLES_BALEARS 9 bis"],
+      "boundary_thresholds": ["$0.00", "$3,000,000.00", "$170,472.04", "$340,937.04", "$681,869.75", "$1,336,739.51", "$2,727,479.00", "$5,454,958.00", "$10,909,915.99", "90 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["net_wealth"],
+      "produces": [
+        {"scope": "IpIllesBalearsParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpIllesBalearsParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpIllesBalearsParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpIllesBalearsParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpIllesBalearsRegionalGrossTax", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "IpIllesBalearsRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpIllesBalearsRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpIllesBalearsRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpIllesBalearsRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpIllesBalearsRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpIllesBalearsRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpIllesBalearsRelief", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpIllesBalearsRelief", "name": "cultural_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible en pleno dominio del art. 9 bis."}
+      ]
+    },
+    {
+      "id": "W7-IPC-05",
+      "wave": 7,
+      "source_norm": "CCAA_CANARIAS",
+      "module_name": "Ip_canarias",
+      "target_file": "src/ip/2026/ip_canarias.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_canarias.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_canarias_oracle.catala_en.md",
+      "articles": ["CCAA_CANARIAS 28", "CCAA_CANARIAS 29", "CCAA_CANARIAS 29 bis"],
+      "boundary_thresholds": ["$0.00", "$700,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpCanariasParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpCanariasParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpCanariasParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpCanariasParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpCanariasProtectedAssets", "name": "regional_exempt_assets_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCanariasProtectedAssets", "name": "protected_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor computable aún no exento de bienes y derechos que integran el patrimonio protegido acreditado."}
+      ]
+    },
+    {
+      "id": "W7-IPC-06",
+      "wave": 7,
+      "source_norm": "CCAA_CANTABRIA",
+      "module_name": "Ip_cantabria",
+      "target_file": "src/ip/2026/ip_cantabria.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_cantabria.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_cantabria_oracle.catala_en.md",
+      "articles": ["CCAA_CANTABRIA 3", "CCAA_CANTABRIA 4"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.51", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpCantabriaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpCantabriaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpCantabriaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpCantabriaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpCantabriaRegionalGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCantabriaRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"}
+      ]
+    },
+    {
+      "id": "W7-IPC-07",
+      "wave": 7,
+      "source_norm": "IP_19_1991",
+      "module_name": "Ip_castilla_la_mancha",
+      "target_file": "src/ip/2026/ip_castilla_la_mancha.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_castilla_la_mancha.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_castilla_la_mancha_oracle.catala_en.md",
+      "articles": ["IP 28", "IP 30", "IP 33.2"],
+      "boundary_thresholds": ["$0.00", "$700,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpCastillaLaManchaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpCastillaLaManchaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpCastillaLaManchaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpCastillaLaManchaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpCastillaLaManchaStateRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCastillaLaManchaStateRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpCastillaLaManchaStateRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpCastillaLaManchaStateRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"}
+      ]
+    },
+    {
+      "id": "W7-IPC-08",
+      "wave": 7,
+      "source_norm": "CCAA_CASTILLA_Y_LEON",
+      "module_name": "Ip_castilla_y_leon",
+      "target_file": "src/ip/2026/ip_castilla_y_leon.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_castilla_y_leon.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_castilla_y_leon_oracle.catala_en.md",
+      "articles": ["CCAA_CASTILLA_Y_LEON 11"],
+      "boundary_thresholds": ["$0.00", "$700,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpCastillaYLeonParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpCastillaYLeonParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpCastillaYLeonParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpCastillaYLeonParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpCastillaYLeonProtectedAssets", "name": "regional_exempt_assets_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCastillaYLeonProtectedAssets", "name": "protected_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor computable aún no exento de bienes y derechos que integran el patrimonio protegido acreditado."}
+      ]
+    },
+    {
+      "id": "W7-IPC-09",
+      "wave": 7,
+      "source_norm": "CCAA_CATALUNA_PRE2027_A",
+      "module_name": "Ip_cataluna",
+      "target_file": "src/ip/2026/ip_cataluna.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_cataluna.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_cataluna_oracle.catala_en.md",
+      "articles": ["CCAA_CATALUNA_PRE2027_A 621-1", "CCAA_CATALUNA_PRE2027_A 621-2", "CCAA_CATALUNA_PRE2027_A DT 1"],
+      "boundary_thresholds": ["$0.00", "$500,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.75", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "$20,000,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpCatalunaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpCatalunaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpCatalunaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpCatalunaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpCatalunaRegionalGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCatalunaRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"}
+      ]
+    },
+    {
+      "id": "W7-IPC-10",
+      "wave": 7,
+      "source_norm": "CCAA_COMUNITAT_VALENCIANA",
+      "module_name": "Ip_comunitat_valenciana",
+      "target_file": "src/ip/2026/ip_comunitat_valenciana.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_comunitat_valenciana.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_comunitat_valenciana_oracle.catala_en.md",
+      "articles": ["CCAA_COMUNITAT_VALENCIANA 8", "CCAA_COMUNITAT_VALENCIANA 9", "CCAA_COMUNITAT_VALENCIANA 9 bis"],
+      "boundary_thresholds": ["$0.00", "$2,000,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.51", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "100 %", "3 años", "40 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["net_wealth"],
+      "produces": [
+        {"scope": "IpComunitatValencianaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpComunitatValencianaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpComunitatValencianaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpComunitatValencianaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpComunitatValencianaRegionalGrossTax", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "IpComunitatValencianaStartupInvestment", "name": "eligible_investment_value", "type": "money"},
+        {"scope": "IpComunitatValencianaRelief", "name": "regional_deduction_amount", "type": "money"},
+        {"scope": "IpComunitatValencianaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpComunitatValencianaRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpComunitatValencianaStartupInvestment", "name": "investment_value", "type": "money", "from": null, "status": "pending", "note": "Valor computable por operación en empresa emergente valenciana."},
+        {"scope": "IpComunitatValencianaStartupInvestment", "name": "is_loan", "type": "boolean", "from": null, "status": "pending", "note": "Préstamo si es verdadero, acciones o participaciones en otro caso."},
+        {"scope": "IpComunitatValencianaStartupInvestment", "name": "term_in_years", "type": "integer", "from": null, "status": "pending", "note": "Años completos de permanencia o de plazo de vencimiento, según el instrumento."},
+        {"scope": "IpComunitatValencianaStartupInvestment", "name": "maximum_annual_principal_repayment_rate", "type": "decimal", "from": null, "status": "pending", "note": "Máxima fracción anual del principal amortizada, en [0,1]."},
+        {"scope": "IpComunitatValencianaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpComunitatValencianaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpComunitatValencianaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpComunitatValencianaRelief", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpComunitatValencianaRelief", "name": "eligible_startup_shares_value", "type": "money", "from": null, "status": "pending", "note": "Valor de acciones o participaciones de empresas emergentes valencianas con permanencia acreditada de al menos tres años."},
+        {"scope": "IpComunitatValencianaRelief", "name": "eligible_startup_loans_value", "type": "money", "from": null, "status": "pending", "note": "Valor de préstamos a estas empresas con vencimiento de al menos tres años y amortización anual del principal de hasta el 40 %."}
+      ]
+    },
+    {
+      "id": "W7-IPC-11",
+      "wave": 7,
+      "source_norm": "CCAA_EXTREMADURA",
+      "module_name": "Ip_extremadura",
+      "target_file": "src/ip/2026/ip_extremadura.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_extremadura.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_extremadura_oracle.catala_en.md",
+      "articles": ["CCAA_EXTREMADURA 14", "CCAA_EXTREMADURA 15", "CCAA_EXTREMADURA 15 bis"],
+      "boundary_thresholds": ["$0.00", "$500,000.00", "33 %", "50 %", "65 %", "$600,000.00", "$700,000.00", "$800,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.01", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "$1,336,999.51", "$2,673,998.51", "100 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpExtremaduraParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpExtremaduraParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpExtremaduraParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpExtremaduraParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpExtremaduraRegionalGrossTax", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "IpExtremaduraRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpExtremaduraRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpExtremaduraParameters", "name": "disability_percentage", "type": "decimal", "from": null, "status": "pending", "note": "Fracción [0,1] acreditada al devengo conforme al art. 14.3, con equivalencia resuelta documentalmente cuando proceda."},
+        {"scope": "IpExtremaduraRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpExtremaduraRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpExtremaduraRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpExtremaduraRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"}
+      ]
+    },
+    {
+      "id": "W7-IPC-12",
+      "wave": 7,
+      "source_norm": "CCAA_GALICIA",
+      "module_name": "Ip_galicia",
+      "target_file": "src/ip/2026/ip_galicia.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_galicia.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_galicia_oracle.catala_en.md",
+      "articles": ["CCAA_GALICIA 13", "CCAA_GALICIA 13 ter", "CCAA_GALICIA DT 3"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.51", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "50 %", "75 %", "$4,000.00", "100 %", "5 años", "20 %", "mitad del año natural"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["net_wealth"],
+      "produces": [
+        {"scope": "IpGaliciaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpGaliciaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpGaliciaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpGaliciaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpGaliciaRegionalGrossTax", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "IpGaliciaRelief", "name": "provisional_ip_tax_due", "type": "money"},
+        {"scope": "IpGaliciaRelief", "name": "provisional_itsgf_tax_due", "type": "money"},
+        {"scope": "IpGaliciaRelief", "name": "regional_deduction_amount", "type": "money"},
+        {"scope": "IpGaliciaRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpGaliciaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpGaliciaRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpGaliciaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpGaliciaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpGaliciaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpGaliciaRelief", "name": "itsgf_quota_after_deductions", "type": "money", "from": "W5-IP-25", "from_scope": "ItsgfTaxDue", "from_name": "quota_after_deductions"},
+        {"scope": "IpGaliciaRelief", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpGaliciaRelief", "name": "new_company_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible del art. 13 ter.Uno, empresas con deducción IRPF consolidada, incluidos los bienes declarados en company_overlaps, antes de resolver la incompatibilidad de Uno con Dos y Cinco."},
+        {"scope": "IpGaliciaRelief", "name": "agricultural_investment_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible del art. 13 ter.Dos, inversiones agrarias, incluidos los bienes declarados en company_overlaps, antes de resolver la incompatibilidad de Uno con Dos y Cinco."},
+        {"scope": "IpGaliciaRelief", "name": "rural_land_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible del art. 13 ter.Tres, terrenos agrarios afectos o arrendados, tras verificar condiciones e incompatibilidades."},
+        {"scope": "IpGaliciaRelief", "name": "historic_building_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible del art. 13 ter.Cuatro, inmuebles de centros históricos, tras verificar condiciones e incompatibilidades."},
+        {"scope": "IpGaliciaRelief", "name": "historic_company_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible del art. 13 ter.Cinco, participación afectada a dichos inmuebles, incluidos los bienes declarados en company_overlaps, antes de resolver la incompatibilidad de Uno con Dos y Cinco."},
+        {"scope": "IpGaliciaRelief", "name": "land_recovery_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible del art. 13 ter.Seis, movilización o recuperación de tierras, tras verificar condiciones e incompatibilidades."},
+        {"scope": "IpGaliciaRelief", "name": "company_overlaps", "type": "list of IpGaliciaCompanyOverlap", "from": null, "status": "pending", "note": "Una entrada por bien o derecho incluido en Uno y en Dos o Cinco. Indicar el valor neto incluido en cada total (cero si no procede) y la elección del contribuyente. Lista vacía si los bienes son distintos."}
+      ]
+    },
+    {
+      "id": "W7-IPC-13",
+      "wave": 7,
+      "source_norm": "CCAA_LA_RIOJA",
+      "module_name": "Ip_la_rioja",
+      "target_file": "src/ip/2026/ip_la_rioja.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_la_rioja.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_la_rioja_oracle.catala_en.md",
+      "articles": ["CCAA_LA_RIOJA 33", "CCAA_LA_RIOJA 33 bis", "CCAA_LA_RIOJA DA 4"],
+      "boundary_thresholds": ["$0.00", "$700,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpLaRiojaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpLaRiojaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpLaRiojaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpLaRiojaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpLaRiojaRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpLaRiojaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpLaRiojaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpLaRiojaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpLaRiojaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpLaRiojaRelief", "name": "itsgf_net_gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpLaRiojaRelief", "name": "claims_difference_bonus", "type": "boolean", "from": null, "status": "pending", "note": "Opción ejercitada para la bonificación sustitutiva."}
+      ]
+    },
+    {
+      "id": "W7-IPC-14",
+      "wave": 7,
+      "source_norm": "CCAA_MADRID",
+      "module_name": "Ip_madrid",
+      "target_file": "src/ip/2026/ip_madrid.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_madrid.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_madrid_oracle.catala_en.md",
+      "articles": ["CCAA_MADRID 19", "CCAA_MADRID 20", "CCAA_MADRID DT 7"],
+      "boundary_thresholds": ["$0.00", "$700,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpMadridParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpMadridParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpMadridParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpMadridParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpMadridRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpMadridRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpMadridRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpMadridRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpMadridRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpMadridRelief", "name": "itsgf_net_gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpMadridRelief", "name": "claims_difference_bonus", "type": "boolean", "from": null, "status": "pending", "note": "Opción ejercitada para la bonificación sustitutiva."}
+      ]
+    },
+    {
+      "id": "W7-IPC-15",
+      "wave": 7,
+      "source_norm": "CCAA_MURCIA",
+      "module_name": "Ip_murcia",
+      "target_file": "src/ip/2026/ip_murcia.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_murcia.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_murcia_oracle.catala_en.md",
+      "articles": ["CCAA_MURCIA 13", "CCAA_MURCIA 13 Bis", "CCAA_MURCIA DT 2"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.51", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "100 %", "2027-01-01", "2027-12-31"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpMurciaParameters", "name": "regional_minimum_approved", "type": "boolean"},
+        {"scope": "IpMurciaParameters", "name": "regional_minimum_amount", "type": "money"},
+        {"scope": "IpMurciaParameters", "name": "regional_scale_approved", "type": "boolean"},
+        {"scope": "IpMurciaParameters", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpMurciaRegionalGrossTax", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "IpMurciaProjectContribution", "name": "eligible_project_contribution", "type": "money"},
+        {"scope": "IpMurciaRelief", "name": "regional_deduction_amount", "type": "money"},
+        {"scope": "IpMurciaRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpMurciaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpMurciaRegionalGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpMurciaProjectContribution", "name": "project_contribution", "type": "money", "from": null, "status": "pending", "note": "Aportaciones dinerarias a un proyecto aprobado y vigente, acreditadas por certificado. Una fecha por lote."},
+        {"scope": "IpMurciaProjectContribution", "name": "contribution_date", "type": "date", "from": null, "status": "pending", "note": "Fecha de la aportación acreditada."},
+        {"scope": "IpMurciaProjectContribution", "name": "accrual_date", "type": "date", "from": "W5-IP-17", "from_scope": "IpAccrual", "from_name": "accrual_date"},
+        {"scope": "IpMurciaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpMurciaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpMurciaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpMurciaRelief", "name": "itsgf_net_gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpMurciaRelief", "name": "claims_difference_bonus", "type": "boolean", "from": null, "status": "pending", "note": "Opción ejercitada para la bonificación sustitutiva."},
+        {"scope": "IpMurciaRelief", "name": "project_contributions", "type": "money", "from": null, "status": "pending", "note": "Suma anual de eligible_project_contribution de IpMurciaProjectContribution, antes del tope de cuota."}
+      ]
+    },
+    {
+      "id": "W7-IPC-16",
+      "wave": 7,
+      "source_norm": "CCAA_CANTABRIA",
+      "module_name": "Ip_cantabria_bonuses",
+      "target_file": "src/ip/2026/ip_cantabria_bonuses.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_cantabria_bonuses.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_cantabria_bonuses_oracle.catala_en.md",
+      "articles": ["CCAA_CANTABRIA 4 bis", "CCAA_CANTABRIA DA 3"],
+      "boundary_thresholds": ["$0.00", "$700,000.00", "$3,000,000.00", "$3,700,000.00", "100 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpCantabriaRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpCantabriaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCantabriaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpCantabriaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpCantabriaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpCantabriaRelief", "name": "itsgf_net_gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpCantabriaRelief", "name": "claims_difference_bonus", "type": "boolean", "from": null, "status": "pending", "note": "Opción ejercitada para la bonificación sustitutiva."},
+        {"scope": "IpCantabriaRelief", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"}
+      ]
+    },
+    {
+      "id": "W7-IPC-17",
+      "wave": 7,
+      "source_norm": "CCAA_CATALUNA_PRE2027_A",
+      "module_name": "Ip_cataluna_bonuses",
+      "target_file": "src/ip/2026/ip_cataluna_bonuses.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_cataluna_bonuses.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_cataluna_bonuses_oracle.catala_en.md",
+      "articles": ["CCAA_CATALUNA_PRE2027_A 622-1", "CCAA_CATALUNA_PRE2027_A 622-2"],
+      "boundary_thresholds": ["$0.00", "99 %", "95 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["net_wealth"],
+      "produces": [
+        {"scope": "IpCatalunaRelief", "name": "regional_bonus_amount", "type": "money"},
+        {"scope": "IpCatalunaRelief", "name": "deductions_and_bonuses_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpCatalunaRelief", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpCatalunaRelief", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-18", "from_scope": "IpForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "IpCatalunaRelief", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-18", "from_scope": "IpCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "IpCatalunaRelief", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpCatalunaRelief", "name": "protected_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto computado, elegible y solicitado del patrimonio protegido."},
+        {"scope": "IpCatalunaRelief", "name": "forest_assets_value", "type": "money", "from": null, "status": "pending", "note": "Valor neto elegible solicitado de las fincas del art. 622-2."}
+      ]
+    }
+  ]
+}

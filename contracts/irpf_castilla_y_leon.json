@@ -1,0 +1,358 @@
+{
+  "wave": "2",
+  "ccaa": "castilla_y_leon",
+  "source_norm": "CCAA_CASTILLA_Y_LEON",
+  "tickets": [
+    {
+      "id": "W2-CL-01",
+      "wave": 2,
+      "module_name": "CastileAndLeon_scale",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_scale_oracle.catala_en.md",
+      "articles": ["Castilla y León 1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$35,200.00", "$53,407.20", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "9,0 %", "12 %", "14 %", "18,5 %", "21,5 %", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "CastileAndLeonMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "CastileAndLeonGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CastileAndLeonGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CastileAndLeonGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "CastileAndLeonSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CastileAndLeonSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CastileAndLeonGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CastileAndLeonGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CastileAndLeonGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileAndLeonMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileAndLeonMinimumAllocation", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CL-02", "from_scope": "CastileAndLeonPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance", "status": "pending", "note": "Lo publica W2-CL-02; en la tanda paralela entra del llamador y el Integrador lo cablea al fusionar."},
+        {"scope": "CastileAndLeonGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "CastileAndLeonGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20)."}
+      ]
+    },
+    {
+      "id": "W2-CL-02",
+      "wave": 2,
+      "module_name": "CastileAndLeon_minimum",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_minimum_oracle.catala_en.md",
+      "articles": ["Castilla y León 1 bis"],
+      "boundary_thresholds": ["65 años", "75 años", "tres años", "33 %", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonTaxpayerAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "CastileAndLeonDescendantsAllowance", "name": "regional_descendants_allowance", "type": "money"},
+        {"scope": "CastileAndLeonAscendantsAllowance", "name": "regional_ascendants_allowance", "type": "money"},
+        {"scope": "CastileAndLeonDisabilityAllowance", "name": "regional_contributor_disability_allowance", "type": "money"},
+        {"scope": "CastileAndLeonDisabilityAllowance", "name": "regional_descendants_disability_allowance", "type": "money"},
+        {"scope": "CastileAndLeonDisabilityAllowance", "name": "regional_ascendants_disability_allowance", "type": "money"},
+        {"scope": "CastileAndLeonDisabilityAllowance", "name": "regional_disability_allowance", "type": "money"},
+        {"scope": "CastileAndLeonPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 (Minimo_personal) declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."},
+        {"scope": "CastileAndLeonDisabilityAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 (Minimo_personal) declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."},
+        {"scope": "CastileAndLeonDisabilityAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "El módulo de W1-11 (Minimo_personal) declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."}
+      ]
+    },
+    {
+      "id": "W2-CL-03",
+      "wave": 2,
+      "module_name": "CastileAndLeon_large_family_deduction",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_large_family_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_large_family_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_large_family_deduction_oracle.catala_en.md",
+      "articles": ["Castilla y León 3", "Castilla y León 10"],
+      "boundary_thresholds": ["cuatro descendientes", "cinco descendientes", "sexto descendiente", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonLargeFamilyDeduction", "name": "large_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonLargeFamilyDeduction", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 (Minimo_personal) declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."}
+      ]
+    },
+    {
+      "id": "W2-CL-04",
+      "wave": 2,
+      "module_name": "CastileAndLeon_birth_and_adoption_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_birth_and_adoption_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 4.1", "Castilla y León 4.2", "Castilla y León 4.3"],
+      "boundary_thresholds": ["5.000 habitantes", "33 %", "cinco años"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "CastileAndLeonBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction_per_child", "type": "list of money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CL-05",
+      "wave": 2,
+      "module_name": "CastileAndLeon_multiple_birth_and_adoption_expenses_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_multiple_birth_and_adoption_expenses_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_multiple_birth_and_adoption_expenses_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 4.4", "Castilla y León 4.5"],
+      "boundary_thresholds": ["dos hijos", "tres hijos", "doce meses", "dos años", "50 %", "100 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonMultipleBirthDeduction", "name": "multiple_birth_deduction", "type": "money"},
+        {"scope": "CastileAndLeonAdoptionExpensesDeduction", "name": "adoption_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonMultipleBirthDeduction", "name": "birth_or_adoption_deduction_amounts", "type": "list of money", "from": "W2-CL-04", "from_scope": "CastileAndLeonBirthOrAdoptionDeduction", "from_name": "birth_or_adoption_deduction_per_child", "status": "pending", "note": "Cada importe es el que el art. 4.1 a 4.3 concede por ese hijo; el llamador entrega solo los de los hijos que forman el parto o la adopción múltiple."}
+      ]
+    },
+    {
+      "id": "W2-CL-06",
+      "wave": 2,
+      "module_name": "CastileAndLeon_childcare_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_childcare_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 5.1"],
+      "boundary_thresholds": ["$18,900.00", "$31,500.00", "cuatro años", "30 %", "100 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonHouseholdEmployeeChildcareDeduction", "name": "household_employee_childcare_deduction", "type": "money"},
+        {"scope": "CastileAndLeonNurseryChildcareDeduction", "name": "nursery_childcare_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonHouseholdEmployeeChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonHouseholdEmployeeChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonHouseholdEmployeeChildcareDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonHouseholdEmployeeChildcareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."},
+        {"scope": "CastileAndLeonNurseryChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonNurseryChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonNurseryChildcareDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonNurseryChildcareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-07",
+      "wave": 2,
+      "module_name": "CastileAndLeon_household_employee_contributions_deduction",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_household_employee_contributions_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_household_employee_contributions_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_household_employee_contributions_deduction_oracle.catala_en.md",
+      "articles": ["Castilla y León 5.2"],
+      "boundary_thresholds": ["$18,900.00", "$31,500.00", "cuatro años", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonHouseholdEmployeeContributionsDeduction", "name": "household_employee_contributions_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonHouseholdEmployeeContributionsDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonHouseholdEmployeeContributionsDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonHouseholdEmployeeContributionsDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonHouseholdEmployeeContributionsDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-08",
+      "wave": 2,
+      "module_name": "CastileAndLeon_disability_deduction",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_disability_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_disability_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_disability_deduction_oracle.catala_en.md",
+      "articles": ["Castilla y León 6"],
+      "boundary_thresholds": ["$18,900.00", "$31,500.00", "65 años", "33 %", "65 %"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonDisabilityDeduction", "name": "disability_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonDisabilityDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonDisabilityDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonDisabilityDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-09",
+      "wave": 2,
+      "module_name": "CastileAndLeon_housing_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_housing_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 7.1", "Castilla y León 7.2", "Castilla y León 7.3"],
+      "boundary_thresholds": ["$10,000.00", "$20,000.00", "$150,000.00", "$300.00", "10.000 habitantes", "3.000 habitantes", "30 kilómetros", "36 años", "1 de enero de 2023", "15 %"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonRuralYouthHousingAcquisitionDeduction", "name": "rural_youth_housing_acquisition_deduction", "type": "money"},
+        {"scope": "CastileAndLeonSubsidisedRehabilitationDeduction", "name": "subsidised_rehabilitation_deduction", "type": "money"},
+        {"scope": "CastileAndLeonRuralHousingRehabilitationForLeaseDeduction", "name": "rural_housing_rehabilitation_for_lease_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonRuralYouthHousingAcquisitionDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonRuralYouthHousingAcquisitionDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonRuralYouthHousingAcquisitionDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonRuralYouthHousingAcquisitionDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-10",
+      "wave": 2,
+      "module_name": "CastileAndLeon_young_tenant_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_young_tenant_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_young_tenant_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_young_tenant_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 7.4", "Castilla y León 7.5"],
+      "boundary_thresholds": ["10.000 habitantes", "3.000 habitantes", "30 kilómetros", "$18,900.00", "$31,500.00", "36 años", "20 %", "25 %"],
+      "edge_classes": ["boundary_dates", "empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonYoungTenantDeduction", "name": "young_tenant_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonYoungTenantDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonYoungTenantDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonYoungTenantDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonYoungTenantDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-11",
+      "wave": 2,
+      "module_name": "CastileAndLeon_entrepreneurship_deduction",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_entrepreneurship_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_entrepreneurship_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_entrepreneurship_deduction_oracle.catala_en.md",
+      "articles": ["Castilla y León 8"],
+      "boundary_thresholds": ["0,5 %", "45 %", "tres años", "20 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonEntrepreneurshipDeduction", "name": "entrepreneurship_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CL-12",
+      "wave": 2,
+      "module_name": "CastileAndLeon_heritage_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_heritage_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_heritage_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_heritage_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 9.a)", "Castilla y León 9.b)", "Castilla y León 9.c)"],
+      "boundary_thresholds": ["$18,900.00", "$31,500.00", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonHeritageInvestmentDeduction", "name": "heritage_investment_deduction", "type": "money"},
+        {"scope": "CastileAndLeonHeritageDonationDeduction", "name": "heritage_donation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonHeritageInvestmentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonHeritageInvestmentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonHeritageInvestmentDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonHeritageInvestmentDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."},
+        {"scope": "CastileAndLeonHeritageDonationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonHeritageDonationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonHeritageDonationDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonHeritageDonationDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-13",
+      "wave": 2,
+      "module_name": "CastileAndLeon_donations_deductions",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_donations_deductions_oracle.catala_en.md",
+      "articles": ["Castilla y León 9.d)", "Castilla y León 9.e)", "Castilla y León 9.f)"],
+      "boundary_thresholds": ["$18,900.00", "$31,500.00", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonNaturalSpaceDonationDeduction", "name": "natural_space_donation_deduction", "type": "money"},
+        {"scope": "CastileAndLeonFoundationDonationDeduction", "name": "foundation_donation_deduction", "type": "money"},
+        {"scope": "CastileAndLeonResearchDonationDeduction", "name": "research_donation_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonNaturalSpaceDonationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonNaturalSpaceDonationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonNaturalSpaceDonationDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonNaturalSpaceDonationDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."},
+        {"scope": "CastileAndLeonFoundationDonationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CastileAndLeonFoundationDonationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "CastileAndLeonFoundationDonationDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonFoundationDonationDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la modalidad de tributación es una opción del contribuyente (arts. 83 y 84 LIRPF); `JointFilingReduction` (W1-12) la recibe como `input` y no la publica."}
+      ]
+    },
+    {
+      "id": "W2-CL-14",
+      "wave": 2,
+      "module_name": "CastileAndLeon_electric_vehicle_deduction",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_electric_vehicle_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_electric_vehicle_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_electric_vehicle_deduction_oracle.catala_en.md",
+      "articles": ["Castilla y León 9.g)"],
+      "boundary_thresholds": ["$40,000.00", "cuatro años", "40 kilómetros", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonElectricVehicleDeduction", "name": "electric_vehicle_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CL-15",
+      "wave": 2,
+      "module_name": "CastileAndLeon_tax_liability",
+      "target_file": "src/ccaa/2026/castilla_y_leon/castileandleon_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_castileandleon_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_castileandleon_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CastileAndLeonTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CastileAndLeonTaxLiability", "name": "gross_tax_scope", "type": "scope CastileAndLeon_scale.CastileAndLeonGrossTax", "from": "W2-CL-01", "from_scope": "CastileAndLeonGrossTax", "via": "subscope", "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."},
+        {"scope": "CastileAndLeonTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CL-02", "from_scope": "CastileAndLeonPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CastileAndLeonTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."},
+        {"scope": "CastileAndLeonTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."}
+      ]
+    }
+  ]
+}

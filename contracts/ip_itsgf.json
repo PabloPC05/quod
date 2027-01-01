@@ -1,0 +1,729 @@
+{
+  "wave": "5",
+  "source_norm": "IP_19_1991",
+  "tickets": [
+    {
+      "id": "W5-IP-01",
+      "wave": 5,
+      "module_name": "Ip_taxable_event",
+      "target_file": "src/ip/2026/ip_taxable_event.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_taxable_event.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_taxable_event_oracle.catala_en.md",
+      "articles": ["IP 1", "IP 3"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpTaxableEvent", "name": "presumption_of_continuity", "type": "boolean"},
+        {"scope": "IpTaxableEvent", "name": "presumed_assets_value", "type": "money"},
+        {"scope": "IpTaxableEvent", "name": "taxable_net_wealth", "type": "money"},
+        {"scope": "IpTaxableEvent", "name": "subject_to_ip", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IpTaxableEvent", "name": "subject_is_natural_person", "type": "boolean", "from": null, "status": "pending", "note": "Art. 1.1 LIP: el impuesto grava «el patrimonio neto de las personas físicas»."},
+        {"scope": "IpTaxableEvent", "name": "net_wealth", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpTaxableEvent", "name": "prior_accrual_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 3, párr. 2 LIP: «los bienes y derechos que hubieran pertenecido al sujeto pasivo en el momento del anterior devengo». Exige el histórico del ejercicio anterior, que ningún módulo de la oleada guarda."},
+        {"scope": "IpTaxableEvent", "name": "transmission_or_loss_proven", "type": "boolean", "from": null, "status": "pending", "note": "Art. 3, párr. 2 LIP: «salvo prueba de transmisión o pérdida patrimonial». La prueba es un hecho y no se presume (ADR 003 §4.2)."}
+      ]
+    },
+    {
+      "id": "W5-IP-02",
+      "wave": 5,
+      "module_name": "Ip_taxpayer",
+      "target_file": "src/ip/2026/ip_taxpayer.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_taxpayer.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_taxpayer_oracle.catala_en.md",
+      "articles": ["IP 2", "IP 5"],
+      "boundary_thresholds": ["50 %"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpTaxpayerObligation", "name": "obligation_type", "type": "IpObligationType"},
+        {"scope": "IpTaxpayerObligation", "name": "taxes_worldwide_wealth", "type": "boolean"},
+        {"scope": "IpTaxpayerObligation", "name": "shares_located_in_spain", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IpTaxpayerObligation", "name": "residence_territory", "type": "Fiscal_types.ResidenceTerritory", "from": null, "status": "pending", "note": "Art. 5.2 LIP: la residencia habitual se determina con «los criterios establecidos en las normas del Impuesto sobre la Renta de las Personas Físicas». La Oleada 1 publica `Fiscal_types.ResidenceTerritory`; la residencia efectiva del art. 9 LIRPF entra como hecho del llamador (ADR 001 §2)."},
+        {"scope": "IpTaxpayerObligation", "name": "opt_to_keep_personal_obligation", "type": "boolean", "from": null, "status": "pending", "note": "Art. 5.1.a), párr. 2 LIP: el residente que pasa a residir en otro país «podrá optar por seguir tributando por obligación personal», ejercitando la opción en la primera declaración."},
+        {"scope": "IpTaxpayerObligation", "name": "holds_assets_situated_in_spain", "type": "boolean", "from": null, "status": "pending", "note": "Art. 5.1.b) LIP: la obligación real alcanza a los bienes «situados, pudieran ejercitarse o hubieran de cumplirse en territorio español»."},
+        {"scope": "IpTaxpayerObligation", "name": "shares_spanish_real_estate_ratio", "type": "decimal", "from": null, "status": "pending", "note": "Art. 5.1.b), párr. 2 LIP: los valores no negociados cuyo activo esté constituido en al menos el 50 % por inmuebles españoles se consideran situados en España, con los valores de mercado del devengo."},
+        {"scope": "IpTaxpayerObligation", "name": "is_state_representative_abroad", "type": "boolean", "from": null, "status": "pending", "note": "Art. 5.3 LIP: representantes y funcionarios del Estado español en el extranjero quedan sujetos «por obligación personal o real, atendiendo a las mismas circunstancias y condiciones» del IRPF."}
+      ]
+    },
+    {
+      "id": "W5-IP-03",
+      "wave": 5,
+      "module_name": "Ip_exempt_assets",
+      "target_file": "src/ip/2026/ip_exempt_assets.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_exempt_assets.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_exempt_assets_oracle.catala_en.md",
+      "articles": ["IP 4.1", "IP 4.3", "IP 4.5"],
+      "boundary_thresholds": ["50 años", "3 años"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpExemptAssets", "name": "exempt_assets_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpExemptAssets", "name": "historical_heritage_asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.1 LIP: bienes del Patrimonio Histórico Español valorados por el capítulo IV."},
+        {"scope": "IpExemptAssets", "name": "historical_heritage_registered", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.1 LIP: «inscritos en el Registro General de Bienes de Interés Cultural o en el Inventario General de Bienes Muebles», o comprendidos en la disposición adicional segunda de la Ley 16/1985 y calificados de interés cultural."},
+        {"scope": "IpExemptAssets", "name": "within_archaeological_zone", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.1, párr. 2 LIP: en Zonas Arqueológicas la exención exige inclusión como objeto de especial protección en el planeamiento urbanístico o catálogo."},
+        {"scope": "IpExemptAssets", "name": "within_historic_site_or_ensemble", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.1, párr. 2 LIP: en Sitios o Conjuntos Históricos la exención exige antigüedad igual o superior a cincuenta años e inclusión en el catálogo."},
+        {"scope": "IpExemptAssets", "name": "protected_by_urban_planning_or_catalogue", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.1, párr. 3 LIP: los incluidos como objeto de especial protección en el planeamiento urbanístico (art. 20 de la Ley 16/1985) o en el Catálogo del art. 86 del Reglamento de Planeamiento Urbanístico."},
+        {"scope": "IpExemptAssets", "name": "site_asset_age_years", "type": "integer", "from": null, "status": "pending", "note": "Art. 4.1, párr. 4 LIP: la antigüedad de cincuenta años se computa a la fecha del devengo."},
+        {"scope": "IpExemptAssets", "name": "regional_historical_heritage_asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.2 LIP: bienes del Patrimonio Histórico de las Comunidades Autónomas."},
+        {"scope": "IpExemptAssets", "name": "regional_historical_heritage_registered", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.2 LIP: la calificación e inscripción autonómica es un hecho que acredita el llamador."},
+        {"scope": "IpExemptAssets", "name": "art_objects_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.3 LIP: objetos de arte y antigüedades del art. 19, por su valor de mercado."},
+        {"scope": "IpExemptAssets", "name": "art_objects_below_ley_16_1985_26_4_threshold", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.3 LIP: la exención alcanza a los objetos «cuyo valor sea inferior a las cantidades que se establezcan a efectos de lo previsto en el artículo 26.4 de la Ley 16/1985». La cuantía no está en la LIP ni en la norma fijada: entra como hecho del llamador (duda A-3)."},
+        {"scope": "IpExemptAssets", "name": "art_objects_deposited_in_museum", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.3.a) LIP: cedidos en depósito permanente a Museos o Instituciones Culturales sin fin de lucro para su exhibición pública."},
+        {"scope": "IpExemptAssets", "name": "deposit_years", "type": "integer", "from": null, "status": "pending", "note": "Art. 4.3.a) LIP: «un período no inferior a tres años», mientras se encuentren depositados."},
+        {"scope": "IpExemptAssets", "name": "artwork_owned_by_author", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.3.b) LIP: «La obra propia de los artistas mientras permanezca en el patrimonio del autor»."},
+        {"scope": "IpExemptAssets", "name": "household_goods_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.4 LIP: ajuar doméstico, «excepto los bienes a los que se refieren los artículos 18 y 19»."},
+        {"scope": "IpExemptAssets", "name": "pension_plan_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.5.a) LIP: derechos consolidados de los partícipes y derechos económicos de los beneficiarios de un plan de pensiones."},
+        {"scope": "IpExemptAssets", "name": "insured_prevision_plan_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.5.b) LIP: planes de previsión asegurados del art. 51.3 LIRPF."},
+        {"scope": "IpExemptAssets", "name": "company_prevision_plan_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.5.c) LIP: planes de previsión social empresarial del art. 51.4 LIRPF, incluidas las contribuciones del tomador."},
+        {"scope": "IpExemptAssets", "name": "collective_insurance_pension_commitments_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.5.d) LIP: seguros colectivos que instrumenten compromisos por pensiones, incluidos los derivados de primas del empresario."},
+        {"scope": "IpExemptAssets", "name": "dependency_insurance_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.5.e) LIP: seguros privados que cubran la dependencia del art. 51.5 LIRPF."},
+        {"scope": "IpExemptAssets", "name": "pan_european_pension_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.5.f) LIP: productos paneuropeos de pensiones individuales del Reglamento (UE) 2019/1238."},
+        {"scope": "IpExemptAssets", "name": "intellectual_property_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.6 LIP: derechos de propiedad intelectual «mientras permanezcan en el patrimonio del autor»."},
+        {"scope": "IpExemptAssets", "name": "industrial_property_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.6 LIP: derechos de propiedad industrial del autor."},
+        {"scope": "IpExemptAssets", "name": "industrial_property_affected_to_business", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.6 LIP: la exención de la propiedad industrial exige que «no estén afectos a actividades empresariales». Entra como hecho positivo, sin negación artificial (AGENTS §1.2)."},
+        {"scope": "IpExemptAssets", "name": "non_resident_exempt_securities_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.7 LIP: valores cuyos rendimientos estén exentos por el art. 13 de la Ley del Impuesto sobre la Renta de no Residentes."}
+      ]
+    },
+    {
+      "id": "W5-IP-04",
+      "wave": 5,
+      "module_name": "Ip_business_and_shareholding_exemption",
+      "target_file": "src/ip/2026/ip_business_and_shareholding_exemption.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_business_and_shareholding_exemption.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_business_and_shareholding_exemption_oracle.catala_en.md",
+      "articles": ["IP 4.8"],
+      "boundary_thresholds": ["5 %", "20 %", "50 %", "90 días", "10 años", "90 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["entity_net_equity_value", "business_and_professional_income"],
+      "produces": [
+        {"scope": "IpBusinessAssetsExemption", "name": "business_assets_exempt_value", "type": "money"},
+        {"scope": "IpBusinessAssetsExemption", "name": "activity_is_main_income_source", "type": "boolean"},
+        {"scope": "IpShareholdingExemption", "name": "shareholding_exempt_value", "type": "money"},
+        {"scope": "IpShareholdingExemption", "name": "exempt_proportion", "type": "decimal"},
+        {"scope": "IpShareholdingExemption", "name": "shareholding_conditions_met", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IpBusinessAssetsExemption", "name": "business_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Uno LIP: bienes y derechos «necesarios para el desarrollo de su actividad empresarial o profesional», valorados por W5-IP-08."},
+        {"scope": "IpBusinessAssetsExemption", "name": "activity_exercised_habitually_personally_and_directly", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.8.Uno LIP: la actividad debe ejercerse «de forma habitual, personal y directa por el sujeto pasivo»."},
+        {"scope": "IpBusinessAssetsExemption", "name": "activity_income", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Uno LIP: rentas de la actividad para el test de «principal fuente de renta»."},
+        {"scope": "IpBusinessAssetsExemption", "name": "other_income_excluding_participation_remuneration", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Uno, párr. 2 LIP: «no se computarán ni las remuneraciones de las funciones de dirección [...] ni cualesquiera otras remuneraciones que traigan su causa de la participación en dichas entidades». El llamador las excluye de la suma."},
+        {"scope": "IpBusinessAssetsExemption", "name": "spouse_common_assets_used_in_activity", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.8.Uno, párr. 2 LIP: también están exentos «los bienes y derechos comunes a ambos miembros del matrimonio, cuando se utilicen en el desarrollo de la actividad»."},
+        {"scope": "IpShareholdingExemption", "name": "shareholding_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Dos LIP: «La plena propiedad, la nuda propiedad y el derecho de usufructo vitalicio sobre las participaciones en entidades»."},
+        {"scope": "IpShareholdingExemption", "name": "entity_is_asset_management_company", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.8.Dos.a) LIP: la entidad «no tenga por actividad principal la gestión de un patrimonio mobiliario o inmobiliario». Las dos condiciones alternativas y sus exclusiones exigen contabilidad y valores de mercado: entra calificado (duda A-4)."},
+        {"scope": "IpShareholdingExemption", "name": "asset_management_days", "type": "integer", "from": null, "status": "pending", "note": "Art. 4.8.Dos.a) LIP: las condiciones se aprecian «durante más de 90 días del ejercicio social»."},
+        {"scope": "IpShareholdingExemption", "name": "taxpayer_individual_stake", "type": "decimal", "from": null, "status": "pending", "note": "Art. 4.8.Dos.b) LIP: participación individual en el capital."},
+        {"scope": "IpShareholdingExemption", "name": "family_group_stake", "type": "decimal", "from": null, "status": "pending", "note": "Art. 4.8.Dos.b) LIP: participación conjunta con cónyuge, ascendientes, descendientes o colaterales de segundo grado."},
+        {"scope": "IpShareholdingExemption", "name": "taxpayer_directs_entity", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.8.Dos.c) LIP: «ejerza efectivamente funciones de dirección en la entidad»."},
+        {"scope": "IpShareholdingExemption", "name": "director_remuneration", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Dos.c) LIP: remuneración por las funciones de dirección."},
+        {"scope": "IpShareholdingExemption", "name": "business_and_professional_income", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Dos.c) LIP: totalidad de los rendimientos empresariales, profesionales y de trabajo personal, sin los de la actividad del art. 4.8.Uno. Es divisor del test del 50 %."},
+        {"scope": "IpShareholdingExemption", "name": "business_assets_net_of_debts_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Dos, párr. 5 LIP: «los activos necesarios para el ejercicio de la actividad empresarial o profesional, minorados en el importe de las deudas derivadas de la misma»."},
+        {"scope": "IpShareholdingExemption", "name": "entity_net_equity_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Dos, párr. 5 LIP: «el valor del patrimonio neto de la entidad». Es divisor de la proporción exenta."},
+        {"scope": "IpShareholdingExemption", "name": "family_group_member_directs_and_is_remunerated", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.8.Dos.c), párr. 3 LIP: con participación conjunta, las funciones de dirección y las remuneraciones deben cumplirse «al menos en una de las personas del grupo de parentesco»."},
+        {"scope": "IpShareholdingExemption", "name": "shares_valued_per_article_16_1", "type": "money", "from": null, "status": "pending", "note": "Art. 4.8.Dos, párr. 5 LIP: la exención alcanza al valor de las participaciones «determinado conforme a las reglas que se establecen en el artículo 16.uno», que publica W5-IP-10."}
+      ]
+    },
+    {
+      "id": "W5-IP-05",
+      "wave": 5,
+      "module_name": "Ip_primary_residence_exemption",
+      "target_file": "src/ip/2026/ip_primary_residence_exemption.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_primary_residence_exemption.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_primary_residence_exemption_oracle.catala_en.md",
+      "articles": ["IP 4.9"],
+      "boundary_thresholds": ["$0", "$300,000.00"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpPrimaryResidenceExemption", "name": "exempt_value", "type": "money"},
+        {"scope": "IpPrimaryResidenceExemption", "name": "taxable_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpPrimaryResidenceExemption", "name": "primary_residence_value", "type": "money", "from": null, "status": "pending", "note": "Art. 4.9 LIP: valor de la vivienda habitual determinado por las reglas del capítulo IV (art. 10)."},
+        {"scope": "IpPrimaryResidenceExemption", "name": "qualifies_as_primary_residence", "type": "boolean", "from": null, "status": "pending", "note": "Art. 4.9 LIP: la vivienda habitual «según se define en el artículo 68.1.3.º de la Ley 35/2006»; la calificación es un hecho del llamador."}
+      ]
+    },
+    {
+      "id": "W5-IP-06",
+      "wave": 5,
+      "module_name": "Ip_asset_attribution",
+      "target_file": "src/ip/2026/ip_asset_attribution.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_asset_attribution.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_asset_attribution_oracle.catala_en.md",
+      "articles": ["IP 7", "IP 8"],
+      "boundary_thresholds": ["50 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["proven_marriage_share"],
+      "produces": [
+        {"scope": "IpAssetAttribution", "name": "attributed_share", "type": "decimal"},
+        {"scope": "IpAssetAttribution", "name": "attributed_value", "type": "money"},
+        {"scope": "IpDeferredPriceAllocation", "name": "buyer_asset_value", "type": "money"},
+        {"scope": "IpDeferredPriceAllocation", "name": "buyer_debt_value", "type": "money"},
+        {"scope": "IpDeferredPriceAllocation", "name": "seller_right_value", "type": "money"},
+        {"scope": "IpDeferredPriceAllocation", "name": "seller_asset_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpAssetAttribution", "name": "asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 7, párr. 1 LIP: el valor del bien o derecho, determinado por las reglas del capítulo IV."},
+        {"scope": "IpAssetAttribution", "name": "asset_is_common_to_spouses", "type": "boolean", "from": null, "status": "pending", "note": "Art. 7, párr. 3 LIP: «La titularidad de los bienes y derechos que conforme a las disposiciones o pactos reguladores del correspondiente régimen económico matrimonial, sean comunes a ambos cónyuges»."},
+        {"scope": "IpAssetAttribution", "name": "proven_marriage_share", "type": "decimal", "from": null, "status": "pending", "note": "Art. 7, párr. 3 LIP: «salvo que se justifique otra cuota de participación». Entra como hecho y el módulo protege el divisor."},
+        {"scope": "IpAssetAttribution", "name": "registral_title_holder_is_taxpayer", "type": "boolean", "from": null, "status": "pending", "note": "Art. 7, párr. 4 LIP: cuando no se acredita la titularidad, la Administración puede considerar titular «a quien figure como tal en un registro fiscal u otros de carácter público»."},
+        {"scope": "IpDeferredPriceAllocation", "name": "asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 8.1 LIP: «el valor del elemento patrimonial que resulte de las normas del Impuesto»."},
+        {"scope": "IpDeferredPriceAllocation", "name": "deferred_consideration_value", "type": "money", "from": null, "status": "pending", "note": "Art. 8.1 LIP: «la parte de la contraprestación aplazada», que el adquirente incluye entre sus deudas y el vendedor entre sus derechos."},
+        {"scope": "IpDeferredPriceAllocation", "name": "sale_with_reserved_domain", "type": "boolean", "from": null, "status": "pending", "note": "Art. 8.2 LIP: la venta con reserva de dominio imputa el bien al vendedor mientras no se transmita la propiedad."},
+        {"scope": "IpDeferredPriceAllocation", "name": "amounts_paid_by_buyer_before_accrual", "type": "money", "from": null, "status": "pending", "note": "Art. 8.2 LIP: «el derecho de éste se computará por la totalidad de las cantidades que hubiera entregado hasta la fecha del devengo»."}
+      ]
+    },
+    {
+      "id": "W5-IP-07",
+      "wave": 5,
+      "module_name": "Ip_taxable_base",
+      "target_file": "src/ip/2026/ip_taxable_base.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_taxable_base.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_taxable_base_oracle.catala_en.md",
+      "articles": ["IP 9", "IP 25"],
+      "boundary_thresholds": [],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_asset_value"],
+      "produces": [
+        {"scope": "IpDeductibleDebts", "name": "deductible_debts_value", "type": "money"},
+        {"scope": "IpDeductibleDebts", "name": "exempt_asset_debt_proportion", "type": "decimal"},
+        {"scope": "IpNetTaxableBase", "name": "net_wealth", "type": "money"},
+        {"scope": "IpNetTaxableBase", "name": "charges_and_debts_value", "type": "money"},
+        {"scope": "IpDeductibleDebts", "name": "deferred_price_or_secured_debt_is_justified", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IpDeductibleDebts", "name": "debt_nominal_value", "type": "money", "from": null, "status": "pending", "note": "Art. 25.1 LIP: «Las deudas se valorarán por su nominal en la fecha del devengo»."},
+        {"scope": "IpDeductibleDebts", "name": "debt_duly_justified", "type": "boolean", "from": null, "status": "pending", "note": "Art. 25.1 LIP: «sólo serán deducibles siempre que estén debidamente justificadas»."},
+        {"scope": "IpDeductibleDebts", "name": "guaranteed_amount_value", "type": "money", "from": null, "status": "pending", "note": "Art. 25.2.a) LIP: «Las cantidades avaladas, hasta que el avalista esté obligado a pagar la deuda»."},
+        {"scope": "IpDeductibleDebts", "name": "guarantor_obliged_to_pay", "type": "boolean", "from": null, "status": "pending", "note": "Art. 25.2.a) LIP: la deuda avalada solo se deduce «por haberse ejercitado el derecho contra el deudor principal y resultar este fallido», o contra el avalista si la obligación es solidaria."},
+        {"scope": "IpDeductibleDebts", "name": "mortgage_secures_deferred_price", "type": "boolean", "from": null, "status": "pending", "note": "Art. 25.2.b) LIP: «La hipoteca que garantice el precio aplazado [...] sin perjuicio de que sí lo sea el precio aplazado o deuda garantizada»."},
+        {"scope": "IpDeductibleDebts", "name": "debt_funds_exempt_assets", "type": "boolean", "from": null, "status": "pending", "note": "Art. 25.3 LIP: «En ningún caso serán objeto de deducción las deudas contraídas para la adquisición de bienes o derechos exentos»."},
+        {"scope": "IpDeductibleDebts", "name": "exempt_asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 25.3 LIP: valor de los bienes exentos, suma de W5-IP-03, W5-IP-04 y W5-IP-05."},
+        {"scope": "IpDeductibleDebts", "name": "total_asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 25.3 LIP: «Cuando la exención sea parcial, será deducible, en su caso, la parte proporcional de las deudas». El total del patrimonio es el divisor (duda A-9)."},
+        {"scope": "IpNetTaxableBase", "name": "assets_and_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 9.2.a) LIP: «El valor de los bienes y derechos de que sea titular el sujeto pasivo», suma de los tickets de valoración (W5-IP-08 a W5-IP-14)."},
+        {"scope": "IpNetTaxableBase", "name": "real_charges_value", "type": "money", "from": null, "status": "pending", "note": "Art. 9.2.b) LIP: suma de cargas y gravámenes de naturaleza real y deudas u obligaciones personales ya depuradas por los arts. 9.3 y 25; la fuente concreta agrega los importes de los tickets correspondientes."},
+        {"scope": "IpNetTaxableBase", "name": "taxes_under_real_obligation", "type": "boolean", "from": null, "status": "pending", "note": "Art. 9.4 LIP: con obligación real «sólo serán deducibles las cargas y gravámenes que afecten a los bienes y derechos que radiquen en territorio español». El hecho llega de W5-IP-02 (`obligation_type`), que publica la enumeración."},
+        {"scope": "IpNetTaxableBase", "name": "charges_and_debts_excluded_under_real_obligation_value", "type": "money", "from": null, "status": "pending", "note": "Art. 9.4 LIP: subtotal, contenido en real_charges_value, de cargas, gravámenes y deudas que no afectan a bienes/derechos radicados, ejercitables o exigibles en España ni corresponden a capitales invertidos en ellos; se resta únicamente bajo obligación real."}
+      ]
+    },
+    {
+      "id": "W5-IP-08",
+      "wave": 5,
+      "module_name": "Ip_real_estate_and_business_valuation",
+      "target_file": "src/ip/2026/ip_real_estate_and_business_valuation.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_real_estate_and_business_valuation.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_real_estate_and_business_valuation_oracle.catala_en.md",
+      "articles": ["IP 10", "IP 11"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpRealEstateValue", "name": "real_estate_value", "type": "money"},
+        {"scope": "IpBusinessAssetsValue", "name": "business_assets_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpRealEstateValue", "name": "cadastral_value", "type": "money", "from": null, "status": "pending", "note": "Art. 10.1 LIP: «el valor catastral»."},
+        {"scope": "IpRealEstateValue", "name": "administrative_checked_value", "type": "money", "from": null, "status": "pending", "note": "Art. 10.1 LIP: «el determinado o comprobado por la Administración a efectos de otros tributos»."},
+        {"scope": "IpRealEstateValue", "name": "acquisition_price_value", "type": "money", "from": null, "status": "pending", "note": "Art. 10.1 LIP: «el precio, contraprestación o valor de la adquisición»."},
+        {"scope": "IpRealEstateValue", "name": "under_construction", "type": "boolean", "from": null, "status": "pending", "note": "Art. 10.2 LIP: en fase de construcción se computan «las cantidades que efectivamente se hubieran invertido» más el valor del solar."},
+        {"scope": "IpRealEstateValue", "name": "construction_investment_value", "type": "money", "from": null, "status": "pending", "note": "Art. 10.2 LIP: cantidades invertidas hasta el devengo."},
+        {"scope": "IpRealEstateValue", "name": "land_value", "type": "money", "from": null, "status": "pending", "note": "Art. 10.2 LIP: «además del correspondiente valor patrimonial del solar», con la parte proporcional del título en propiedad horizontal."},
+        {"scope": "IpRealEstateValue", "name": "timeshare_gives_partial_ownership", "type": "boolean", "from": null, "status": "pending", "note": "Art. 10.3.a) LIP: los derechos de multipropiedad que suponen titularidad parcial se valoran por las reglas del apartado uno."},
+        {"scope": "IpRealEstateValue", "name": "timeshare_acquisition_price", "type": "money", "from": null, "status": "pending", "note": "Art. 10.3.b) LIP: «por el precio de adquisición de los certificados u otros títulos representativos»."},
+        {"scope": "IpBusinessAssetsValue", "name": "accounting_net_equity_value", "type": "money", "from": null, "status": "pending", "note": "Art. 11, párr. 1 LIP: «el valor que resulte de su contabilidad, por diferencia entre el activo real y el pasivo exigible, siempre que aquélla se ajuste a lo dispuesto en el Código de Comercio»."},
+        {"scope": "IpBusinessAssetsValue", "name": "has_accounting_records", "type": "boolean", "from": null, "status": "pending", "note": "Art. 11, párr. 3 LIP: «En defecto de contabilidad la valoración será la que resulte de la aplicación de las demás normas de este Impuesto»."},
+        {"scope": "IpBusinessAssetsValue", "name": "business_real_estate_value", "type": "money", "from": null, "status": "pending", "note": "Art. 11, párr. 2 LIP: los inmuebles afectos «se valorarán en todo caso conforme a lo previsto en el artículo anterior»."},
+        {"scope": "IpBusinessAssetsValue", "name": "real_estate_is_current_assets_of_developer", "type": "boolean", "from": null, "status": "pending", "note": "Art. 11, párr. 2 LIP: la excepción exige que «formen parte del activo circulante y el objeto de aquéllas consista exclusivamente en el desarrollo de actividades empresariales de construcción o promoción inmobiliaria»."},
+        {"scope": "IpBusinessAssetsValue", "name": "other_rules_value", "type": "money", "from": null, "status": "pending", "note": "Art. 11, párr. 3 LIP: valoración por las demás normas del impuesto cuando falta la contabilidad."}
+      ]
+    },
+    {
+      "id": "W5-IP-09",
+      "wave": 5,
+      "module_name": "Ip_deposits_and_fixed_income",
+      "target_file": "src/ip/2026/ip_deposits_and_fixed_income.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_deposits_and_fixed_income.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_deposits_and_fixed_income_oracle.catala_en.md",
+      "articles": ["IP 12", "IP 13", "IP 14"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpDepositsValue", "name": "deposits_value", "type": "money"},
+        {"scope": "IpDepositsValue", "name": "average_balance_applied", "type": "boolean"},
+        {"scope": "IpFixedIncomeSecuritiesValue", "name": "fixed_income_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpDepositsValue", "name": "accrual_balance", "type": "money", "from": null, "status": "pending", "note": "Art. 12, párr. 1 LIP: «el saldo que arrojen en la fecha del devengo del Impuesto»."},
+        {"scope": "IpDepositsValue", "name": "last_quarter_average_balance", "type": "money", "from": null, "status": "pending", "note": "Art. 12, párr. 1 LIP: «el saldo medio correspondiente al último trimestre del año». El texto no fija cómo se calcula ese saldo medio: entra calculado por el llamador (duda A-8)."},
+        {"scope": "IpDepositsValue", "name": "funds_withdrawn_for_assets_or_debt_repayment", "type": "money", "from": null, "status": "pending", "note": "Art. 12, párr. 2 LIP: «no se computarán los fondos retirados para la adquisición de bienes y derechos que figuren en el patrimonio o para la cancelación o reducción de deudas»."},
+        {"scope": "IpDepositsValue", "name": "loan_proceeds_deposited_in_last_quarter", "type": "money", "from": null, "status": "pending", "note": "Art. 12, párr. 3 LIP: el importe del préstamo ingresado en el último trimestre «no se computará para determinar el saldo medio y tampoco se deducirá como tal deuda»."},
+        {"scope": "IpFixedIncomeSecuritiesValue", "name": "traded_in_organised_market", "type": "boolean", "from": null, "status": "pending", "note": "Arts. 13 y 14 LIP: la frontera entre el valor de negociación media del cuarto trimestre y el nominal."},
+        {"scope": "IpFixedIncomeSecuritiesValue", "name": "fourth_quarter_average_market_price", "type": "money", "from": null, "status": "pending", "note": "Art. 13 LIP: «su valor de negociación media del cuarto trimestre de cada año», publicado por el Ministerio."},
+        {"scope": "IpFixedIncomeSecuritiesValue", "name": "nominal_value", "type": "money", "from": null, "status": "pending", "note": "Art. 14 LIP: «se valorarán por su nominal, incluidas, en su caso, las primas de amortización o reembolso»."},
+        {"scope": "IpFixedIncomeSecuritiesValue", "name": "redemption_premium_value", "type": "money", "from": null, "status": "pending", "note": "Art. 14 LIP: primas de amortización o reembolso que se suman al nominal."}
+      ]
+    },
+    {
+      "id": "W5-IP-10",
+      "wave": 5,
+      "module_name": "Ip_shares_valuation",
+      "target_file": "src/ip/2026/ip_shares_valuation.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_shares_valuation.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_shares_valuation_oracle.catala_en.md",
+      "articles": ["IP 15", "IP 16"],
+      "boundary_thresholds": ["20 %"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpListedSharesValue", "name": "listed_shares_value", "type": "money"},
+        {"scope": "IpListedSharesValue", "name": "pending_payment_debt_value", "type": "money"},
+        {"scope": "IpUnlistedSharesValue", "name": "unlisted_shares_value", "type": "money"},
+        {"scope": "IpUnlistedSharesValue", "name": "capitalized_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpListedSharesValue", "name": "fourth_quarter_average_market_price", "type": "money", "from": null, "status": "pending", "note": "Art. 15.1 LIP: «según su valor de negociación media del cuarto trimestre de cada año»."},
+        {"scope": "IpListedSharesValue", "name": "new_shares_not_yet_listed", "type": "boolean", "from": null, "status": "pending", "note": "Art. 15.2 LIP: en la suscripción de nuevas acciones «se tomará como valor de estas acciones el de la última negociación de los títulos antiguos dentro del período de suscripción»."},
+        {"scope": "IpListedSharesValue", "name": "old_shares_last_trade_price", "type": "money", "from": null, "status": "pending", "note": "Art. 15.2 LIP: última negociación de los títulos antiguos."},
+        {"scope": "IpListedSharesValue", "name": "part_pending_payment_value", "type": "money", "from": null, "status": "pending", "note": "Art. 15.3 LIP: en las ampliaciones pendientes de desembolso se incluye «la parte pendiente de desembolso como deuda del sujeto pasivo»."},
+        {"scope": "IpUnlistedSharesValue", "name": "theoretical_value_last_balance", "type": "money", "from": null, "status": "pending", "note": "Art. 16.uno, párr. 1 LIP: «por el valor teórico resultante del último balance aprobado», con revisión y verificación e informe favorable."},
+        {"scope": "IpUnlistedSharesValue", "name": "balance_audited_with_favourable_report", "type": "boolean", "from": null, "status": "pending", "note": "Art. 16.uno, párr. 2 LIP: si «el balance no haya sido auditado o el informe de auditoría no resultase favorable» se aplica el mayor de los tres valores."},
+        {"scope": "IpUnlistedSharesValue", "name": "nominal_value", "type": "money", "from": null, "status": "pending", "note": "Art. 16.uno, párr. 2 LIP: «el valor nominal»."},
+        {"scope": "IpUnlistedSharesValue", "name": "three_year_average_profit", "type": "money", "from": null, "status": "pending", "note": "Art. 16.uno, párr. 2 LIP: «el promedio de los beneficios de los tres ejercicios sociales cerrados con anterioridad a la fecha del devengo», con dividendos y asignaciones a reservas y sin las de regularización o actualización (duda A-5)."},
+        {"scope": "IpUnlistedSharesValue", "name": "entity_is_collective_investment_institution", "type": "boolean", "from": null, "status": "pending", "note": "Art. 16.dos LIP: las acciones de Instituciones de Inversión Colectiva «se computarán por el valor liquidativo en la fecha del devengo»."},
+        {"scope": "IpUnlistedSharesValue", "name": "liquidation_value_at_accrual", "type": "money", "from": null, "status": "pending", "note": "Art. 16.dos LIP: valor liquidativo del devengo, con los activos valorados por su legislación específica y deducibles las obligaciones con terceros."},
+        {"scope": "IpUnlistedSharesValue", "name": "entity_is_cooperative", "type": "boolean", "from": null, "status": "pending", "note": "Art. 16.tres LIP: la participación de los socios en cooperativas se determina por las aportaciones desembolsadas del último balance, con deducción de las pérdidas no reintegradas."},
+        {"scope": "IpUnlistedSharesValue", "name": "paid_in_cooperative_contributions_value", "type": "money", "from": null, "status": "pending", "note": "Art. 16.tres LIP: «importe total de las aportaciones sociales desembolsadas, obligatorias o voluntarias»."},
+        {"scope": "IpUnlistedSharesValue", "name": "unpaid_losses_value", "type": "money", "from": null, "status": "pending", "note": "Art. 16.tres LIP: «con deducción, en su caso, de las pérdidas sociales no reintegradas»."}
+      ]
+    },
+    {
+      "id": "W5-IP-11",
+      "wave": 5,
+      "module_name": "Ip_insurance_and_market_assets",
+      "target_file": "src/ip/2026/ip_insurance_and_market_assets.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_insurance_and_market_assets.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_insurance_and_market_assets_oracle.catala_en.md",
+      "articles": ["IP 17", "IP 18"],
+      "boundary_thresholds": ["125 centímetros cúbicos"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "insurance_value", "type": "money"},
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "annuity_value", "type": "money"},
+        {"scope": "IpMarketValuedMovables", "name": "movables_value", "type": "money"},
+        {"scope": "IpMarketValuedMovables", "name": "official_tables_applied", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "surrender_value", "type": "money", "from": null, "status": "pending", "note": "Art. 17.uno LIP: «Los seguros de vida se computarán por su valor de rescate en el momento del devengo»."},
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "policyholder_can_exercise_full_surrender", "type": "boolean", "from": null, "status": "pending", "note": "Art. 17.uno, párr. 2 LIP: «en los supuestos en los que el tomador no tenga la facultad de ejercer el derecho de rescate total [...] el seguro se computará por el valor de la provisión matemática»."},
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "mathematical_provision_value", "type": "money", "from": null, "status": "pending", "note": "Art. 17.uno, párr. 2 LIP: valor de la provisión matemática a la fecha del devengo."},
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "temporary_policy_only_death_or_disability", "type": "boolean", "from": null, "status": "pending", "note": "Art. 17.uno, párr. 3 LIP: la regla no se aplica a «los contratos de seguro temporales que únicamente incluyan prestaciones en caso de fallecimiento o invalidez»."},
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "annuity_capitalization_value", "type": "money", "from": null, "status": "pending", "note": "Art. 17.dos LIP: las rentas temporales o vitalicias «por su valor de capitalización en la fecha del devengo [...] aplicando las mismas reglas que para la constitución de pensiones se establecen en el Impuesto sobre Transmisiones Patrimoniales»."},
+        {"scope": "IpInsuranceAndAnnuitiesValue", "name": "annuity_comes_from_life_insurance", "type": "boolean", "from": null, "status": "pending", "note": "Art. 17.dos, párr. 2 LIP: si la renta procede de un seguro de vida, «se computarán por el valor establecido en el apartado Uno»."},
+        {"scope": "IpMarketValuedMovables", "name": "market_value", "type": "money", "from": null, "status": "pending", "note": "Art. 18 LIP: joyas, pieles de carácter suntuario, automóviles, vehículos de dos o tres ruedas de 125 centímetros cúbicos o más, embarcaciones de recreo o deportes náuticos, aviones, avionetas, veleros y demás aeronaves «se computarán por el valor de mercado en la fecha de devengo»."},
+        {"scope": "IpMarketValuedMovables", "name": "uses_official_used_vehicle_tables", "type": "boolean", "from": null, "status": "pending", "note": "Art. 18, párr. 2 LIP: «Los sujetos pasivos podrán utilizar [...] las tablas de valoración de vehículos usados aprobadas por el Ministerio de Economía y Hacienda»."},
+        {"scope": "IpMarketValuedMovables", "name": "official_table_value", "type": "money", "from": null, "status": "pending", "note": "Art. 18, párr. 2 LIP: valor de las tablas vigentes a la fecha de devengo, que aporta el llamador."}
+      ]
+    },
+    {
+      "id": "W5-IP-12",
+      "wave": 5,
+      "module_name": "Ip_art_and_residual_assets",
+      "target_file": "src/ip/2026/ip_art_and_residual_assets.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_art_and_residual_assets.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_art_and_residual_assets_oracle.catala_en.md",
+      "articles": ["IP 19", "IP 24"],
+      "boundary_thresholds": ["100 años"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpArtAndAntiquesValue", "name": "art_and_antiques_value", "type": "money"},
+        {"scope": "IpArtAndAntiquesValue", "name": "qualifies_as_art_or_antique", "type": "boolean"},
+        {"scope": "IpResidualAssetsValue", "name": "residual_assets_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpArtAndAntiquesValue", "name": "market_value", "type": "money", "from": null, "status": "pending", "note": "Art. 19.uno LIP: «Los objetos de arte o antigüedades se computarán por el valor de mercado en la fecha de devengo»."},
+        {"scope": "IpArtAndAntiquesValue", "name": "is_original_work", "type": "boolean", "from": null, "status": "pending", "note": "Art. 19.dos.a) LIP: objetos de arte son «las pinturas, esculturas, dibujos, grabados, litografías u otros análogos, siempre que en todos los casos, se trate de obras originales»."},
+        {"scope": "IpArtAndAntiquesValue", "name": "age_years", "type": "integer", "from": null, "status": "pending", "note": "Art. 19.dos.b) LIP: antigüedades, los bienes muebles «que tengan más de cien años de antigüedad»."},
+        {"scope": "IpArtAndAntiquesValue", "name": "original_characteristics_unmodified", "type": "boolean", "from": null, "status": "pending", "note": "Art. 19.dos.b) LIP: «cuyas características originales fundamentales no hubieran sido alteradas por modificaciones o reparaciones efectuadas durante los cien últimos años»."},
+        {"scope": "IpResidualAssetsValue", "name": "market_price", "type": "money", "from": null, "status": "pending", "note": "Art. 24 LIP: «Los demás bienes y derechos de contenido económico, atribuibles al sujeto pasivo, se valorarán por su precio de mercado en la fecha del devengo»."}
+      ]
+    },
+    {
+      "id": "W5-IP-13",
+      "wave": 5,
+      "module_name": "Ip_rights_and_options",
+      "target_file": "src/ip/2026/ip_rights_and_options.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_rights_and_options.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_rights_and_options_oracle.catala_en.md",
+      "articles": ["IP 20", "IP 23"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpRightsAndOptionsValue", "name": "rights_value", "type": "money"},
+        {"scope": "IpRightsAndOptionsValue", "name": "options_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpRightsAndOptionsValue", "name": "usufruct_value_per_itp", "type": "money", "from": null, "status": "pending", "note": "Art. 20 LIP: «Los derechos reales de disfrute y la nuda propiedad se valorarán con arreglo a los criterios señalados en el Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados, tomando, en su caso, como referencia el valor asignado al correspondiente bien»."},
+        {"scope": "IpRightsAndOptionsValue", "name": "nude_property_value_per_itp", "type": "money", "from": null, "status": "pending", "note": "Art. 20 LIP: la nuda propiedad por los mismos criterios del ITP y AJD."},
+        {"scope": "IpRightsAndOptionsValue", "name": "underlying_asset_value", "type": "money", "from": null, "status": "pending", "note": "Art. 20 LIP: «tomando, en su caso, como referencia el valor asignado al correspondiente bien de acuerdo con las reglas contenidas en la presente Ley»."},
+        {"scope": "IpRightsAndOptionsValue", "name": "option_value_per_itp", "type": "money", "from": null, "status": "pending", "note": "Art. 23 LIP: «Las opciones de contratos se valorarán, de acuerdo con lo que establece el Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados»."}
+      ]
+    },
+    {
+      "id": "W5-IP-14",
+      "wave": 5,
+      "module_name": "Ip_concessions_and_intangible_rights",
+      "target_file": "src/ip/2026/ip_concessions_and_intangible_rights.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_concessions_and_intangible_rights.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_concessions_and_intangible_rights_oracle.catala_en.md",
+      "articles": ["IP 21", "IP 22"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpConcessionsValue", "name": "concessions_value", "type": "money"},
+        {"scope": "IpAcquiredIntangibleRightsValue", "name": "acquired_intangible_rights_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpConcessionsValue", "name": "concession_value_per_itp", "type": "money", "from": null, "status": "pending", "note": "Art. 21 LIP: las concesiones administrativas «se valorarán con arreglo a los criterios señalados en el Impuesto sobre Transmisiones Patrimoniales y Actos Jurídicos Documentados», cualquiera que sea su duración."},
+        {"scope": "IpAcquiredIntangibleRightsValue", "name": "acquisition_value", "type": "money", "from": null, "status": "pending", "note": "Art. 22 LIP: los derechos de propiedad intelectual e industrial «adquiridos de terceros, deberán incluirse en el patrimonio del adquirente por su valor de adquisición»."},
+        {"scope": "IpAcquiredIntangibleRightsValue", "name": "rights_affected_to_business", "type": "boolean", "from": null, "status": "pending", "note": "Art. 22 LIP: «sin perjuicio de lo previsto en el artículo 11 de esta Ley»; si están afectos a la actividad, se valoran por la regla del art. 11 y no por el valor de adquisición."}
+      ]
+    },
+    {
+      "id": "W5-IP-15",
+      "wave": 5,
+      "module_name": "Ip_assessment_regime",
+      "target_file": "src/ip/2026/ip_assessment_regime.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_assessment_regime.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_assessment_regime_oracle.catala_en.md",
+      "articles": ["IP 26", "IP 27"],
+      "boundary_thresholds": [],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpBaseAssessmentRegime", "name": "assessment_regime", "type": "IpAssessmentRegime"},
+        {"scope": "IpBaseAssessmentRegime", "name": "pericial_valuation_available", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IpBaseAssessmentRegime", "name": "article_50_lgt_circumstances_present", "type": "boolean", "from": null, "status": "pending", "note": "Art. 26, párr. 2 LIP: «Cuando concurran las circunstancias previstas en el artículo 50 de la Ley General Tributaria, será aplicable el régimen de estimación indirecta». Las circunstancias son un hecho del llamador (Oleada 6)."},
+        {"scope": "IpBaseAssessmentRegime", "name": "asset_class", "type": "IpAssetClass", "from": null, "status": "pending", "note": "Art. 27 LIP: la tasación pericial contradictoria «sólo será de aplicación a los bienes y derechos mencionados en los artículos 18, 19 y 24 de esta Ley». La clase del bien la aporta el llamador con la enumeración de este módulo."},
+        {"scope": "IpBaseAssessmentRegime", "name": "uses_official_tables_article_18", "type": "boolean", "from": null, "status": "pending", "note": "Art. 27 LIP: la tasación pericial no procede «cuando se haga uso de lo previsto en el párrafo segundo del artículo 18», es decir, de las tablas oficiales de vehículos usados."}
+      ]
+    },
+    {
+      "id": "W5-IP-16",
+      "wave": 5,
+      "module_name": "Ip_liquidable_base",
+      "target_file": "src/ip/2026/ip_liquidable_base.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_liquidable_base.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_liquidable_base_oracle.catala_en.md",
+      "articles": ["IP 28"],
+      "boundary_thresholds": ["$0", "$700,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpExemptMinimum", "name": "exempt_minimum", "type": "money"},
+        {"scope": "IpExemptMinimum", "name": "statutory_minimum_applied", "type": "boolean"},
+        {"scope": "IpLiquidableBase", "name": "liquidable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpExemptMinimum", "name": "regional_minimum_approved", "type": "boolean", "from": null, "status": "pending", "note": "Art. 28.uno LIP: la base imponible «se reducirá, en concepto de mínimo exento, en el importe que haya sido aprobado por la Comunidad Autónoma». La capa autonómica del IP no está en el fragmento (duda A-10)."},
+        {"scope": "IpExemptMinimum", "name": "regional_minimum_amount", "type": "money", "from": null, "status": "pending", "note": "Art. 28.uno LIP: importe del mínimo exento aprobado por la Comunidad Autónoma."},
+        {"scope": "IpExemptMinimum", "name": "taxes_under_real_obligation", "type": "boolean", "from": null, "status": "pending", "note": "Art. 28.tres LIP: el mínimo del apartado dos «será aplicable en el caso de sujetos pasivos no residentes que tributen por obligación personal [...] y a los sujetos pasivos sometidos a obligación real de contribuir»."},
+        {"scope": "IpLiquidableBase", "name": "taxable_base", "type": "money", "from": "W5-IP-07", "from_scope": "IpNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "IpLiquidableBase", "name": "exempt_minimum", "type": "money", "from": "W5-IP-16", "from_scope": "IpExemptMinimum", "from_name": "exempt_minimum"}
+      ]
+    },
+    {
+      "id": "W5-IP-17",
+      "wave": 5,
+      "module_name": "Ip_gross_tax",
+      "target_file": "src/ip/2026/ip_gross_tax.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_gross_tax.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_gross_tax_oracle.catala_en.md",
+      "articles": ["IP 29", "IP 30"],
+      "boundary_thresholds": ["$0", "$167,129.45", "$334,252.88", "$668,499.75", "$1,336,999.51", "$2,673,999.01", "$5,347,998.03", "$10,695,996.06", "0,2 %", "0,3 %", "0,5 %", "0,9 %", "1,3 %", "1,7 %", "2,1 %", "3,5 %"],
+      "edge_classes": ["empty_and_singleton_list", "boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpAccrual", "name": "accrual_date", "type": "date"},
+        {"scope": "IpStateScale", "name": "scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "IpStateScale", "name": "regional_scale_applied", "type": "boolean"},
+        {"scope": "IpGrossTax", "name": "gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpAccrual", "name": "tax_year", "type": "integer", "from": null, "status": "pending", "note": "Art. 29 LIP: «El Impuesto se devengará el 31 de diciembre de cada año»."},
+        {"scope": "IpStateScale", "name": "regional_scale_approved", "type": "boolean", "from": null, "status": "pending", "note": "Art. 30.1 LIP: «La base liquidable del impuesto será gravada a los tipos de la escala que haya sido aprobada por la Comunidad Autónoma»."},
+        {"scope": "IpStateScale", "name": "regional_scale_brackets", "type": "list of Fiscal_math.ScaleBracket", "from": null, "status": "pending", "note": "Art. 30.1 LIP: la escala autonómica entra como lista de tramos; el fragmento no la congela (duda A-10)."},
+        {"scope": "IpStateScale", "name": "taxes_under_real_obligation", "type": "boolean", "from": null, "status": "pending", "note": "Art. 30.3 LIP: «En el caso de obligación real de contribuir, la tarifa aplicable será la establecida en el apartado anterior», y lo mismo para los no residentes por obligación personal."},
+        {"scope": "IpGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpGrossTax", "name": "scale_brackets", "type": "list of Fiscal_math.ScaleBracket", "from": "W5-IP-17", "from_scope": "IpStateScale", "from_name": "scale_brackets"},
+        {"scope": "IpStateScale", "name": "taxpayer_is_non_resident_under_personal_obligation", "type": "boolean", "from": null, "status": "pending", "note": "Art. 30.3 LIP: «La misma tarifa será aplicable en el caso de sujetos pasivos no residentes que tributen por obligación personal de contribuir»."}
+      ]
+    },
+    {
+      "id": "W5-IP-18",
+      "wave": 5,
+      "module_name": "Ip_foreign_tax_and_ceuta_bonus",
+      "target_file": "src/ip/2026/ip_foreign_tax_and_ceuta_bonus.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_foreign_tax_and_ceuta_bonus.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_foreign_tax_and_ceuta_bonus_oracle.catala_en.md",
+      "articles": ["IP 32", "IP 33"],
+      "boundary_thresholds": ["$0", "75 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["liquidable_base", "total_computable_assets_value"],
+      "produces": [
+        {"scope": "IpForeignTaxDeduction", "name": "effective_average_rate", "type": "decimal"},
+        {"scope": "IpForeignTaxDeduction", "name": "deduction_amount", "type": "money"},
+        {"scope": "IpCeutaMelillaBonus", "name": "asset_share", "type": "decimal"},
+        {"scope": "IpCeutaMelillaBonus", "name": "bonus_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpForeignTaxDeduction", "name": "foreign_tax_paid", "type": "money", "from": null, "status": "pending", "note": "Art. 32.1.a) LIP: «El importe efectivo de lo satisfecho en el extranjero, por razón de gravamen de carácter personal que afecte a los elementos patrimoniales computados»."},
+        {"scope": "IpForeignTaxDeduction", "name": "gross_tax", "type": "money", "from": "W5-IP-17", "from_scope": "IpGrossTax", "from_name": "gross_tax"},
+        {"scope": "IpForeignTaxDeduction", "name": "liquidable_base", "type": "money", "from": "W5-IP-16", "from_scope": "IpLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "IpForeignTaxDeduction", "name": "foreign_taxed_liquidable_base", "type": "money", "from": null, "status": "pending", "note": "Art. 32.1.b) LIP: «El resultado de aplicar el tipo medio efectivo del Impuesto a la parte de base liquidable gravada en el extranjero»."},
+        {"scope": "IpForeignTaxDeduction", "name": "international_treaty_provides_otherwise", "type": "boolean", "from": null, "status": "pending", "note": "Art. 32.1 LIP: «sin perjuicio de lo que se disponga en los Tratados o Convenios Internacionales»."},
+        {"scope": "IpCeutaMelillaBonus", "name": "ceuta_melilla_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 33.uno LIP: «alguno situado o que debiera ejercitarse o cumplirse en Ceuta y Melilla y sus dependencias»."},
+        {"scope": "IpCeutaMelillaBonus", "name": "total_computable_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 33.uno LIP: la bonificación es de «la parte de la cuota que proporcionalmente corresponda»; el total computado es el divisor."},
+        {"scope": "IpCeutaMelillaBonus", "name": "gross_tax", "type": "money", "from": "W5-IP-17", "from_scope": "IpGrossTax", "from_name": "gross_tax"},
+        {"scope": "IpCeutaMelillaBonus", "name": "taxpayer_resides_in_city", "type": "boolean", "from": null, "status": "pending", "note": "Art. 33.uno, párr. 2 LIP: la bonificación no se aplica a los no residentes en dichas ciudades, salvo por valores de entidades domiciliadas con objeto social en ellas o establecimientos permanentes situados en las mismas."},
+        {"scope": "IpCeutaMelillaBonus", "name": "shares_or_permanent_establishment_in_city", "type": "boolean", "from": null, "status": "pending", "note": "Art. 33.uno, párr. 2 LIP: la excepción del no residente: valores del capital de entidades domiciliadas con objeto social en Ceuta o Melilla o establecimiento permanente situado en ellas."}
+      ]
+    },
+    {
+      "id": "W5-IP-19",
+      "wave": 5,
+      "module_name": "Ip_irpf_joint_limit",
+      "target_file": "src/ip/2026/ip_irpf_joint_limit.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_irpf_joint_limit.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_irpf_joint_limit_oracle.catala_en.md",
+      "articles": ["IP 31"],
+      "boundary_thresholds": ["60 %", "80 %", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpIrpfJointLimit", "name": "limit_amount", "type": "money"},
+        {"scope": "IpIrpfJointLimit", "name": "quotas_considered", "type": "money"},
+        {"scope": "IpIrpfJointLimit", "name": "excess_amount", "type": "money"},
+        {"scope": "IpIrpfJointLimit", "name": "reduction_amount", "type": "money"},
+        {"scope": "IpIrpfJointLimit", "name": "reduction_share", "type": "decimal"},
+        {"scope": "IpIrpfJointLimit", "name": "net_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpIrpfJointLimit", "name": "ip_gross_tax", "type": "money", "from": "W5-IP-17", "from_scope": "IpGrossTax", "from_name": "gross_tax"},
+        {"scope": "IpIrpfJointLimit", "name": "irpf_gross_tax", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "state_gross_tax", "note": "Art. 31.uno LIP: «las cuotas del Impuesto sobre la Renta de las Personas Físicas». La Oleada 1 publica la cuota íntegra estatal; la parte autonómica la compone el llamador con el cierre de la comunidad (W2) y por eso el enlace se declara incompleto."},
+        {"scope": "IpIrpfJointLimit", "name": "irpf_general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "IpIrpfJointLimit", "name": "irpf_savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "IpIrpfJointLimit", "name": "long_term_gains_in_savings_base", "type": "money", "from": null, "status": "pending", "note": "Art. 31.uno.a) LIP: «No se tendrá en cuenta la parte de la base imponible del ahorro derivada de ganancias y pérdidas patrimoniales que corresponda al saldo positivo de las obtenidas por las transmisiones de elementos patrimoniales adquiridos o de mejoras realizadas en los mismos con más de un año de antelación». El desglose por antigüedad lo aporta el llamador desde W1-08."},
+        {"scope": "IpIrpfJointLimit", "name": "irpf_gross_tax_on_long_term_gains", "type": "money", "from": null, "status": "pending", "note": "Art. 31.uno.a), segunda parte LIP: «ni la parte de las cuotas íntegras del Impuesto sobre la Renta de las Personas Físicas correspondientes a dicha parte de la base imponible del ahorro»."},
+        {"scope": "IpIrpfJointLimit", "name": "assets_not_producing_irpf_income_value", "type": "money", "from": null, "status": "pending", "note": "Art. 31.uno.b) LIP: «la parte del Impuesto sobre el Patrimonio que corresponda a elementos patrimoniales que, por su naturaleza o destino, no sean susceptibles de producir los rendimientos gravados por la Ley del Impuesto sobre la Renta de las Personas Físicas». El llamador clasifica los bienes por su rendimiento."},
+        {"scope": "IpIrpfJointLimit", "name": "ip_gross_tax_on_assets_not_producing_irpf_income", "type": "money", "from": null, "status": "pending", "note": "Art. 31.uno.b) LIP: la parte de la cuota del IP que se excluye de la suma por corresponder a esos bienes."},
+        {"scope": "IpIrpfJointLimit", "name": "joint_filing_in_family_unit", "type": "boolean", "from": null, "status": "pending", "note": "Art. 31.dos LIP: «Cuando los componentes de una unidad familiar hayan optado por la tributación conjunta en el Impuesto sobre la Renta de las Personas Físicas»."},
+        {"scope": "IpIrpfJointLimit", "name": "family_unit_ip_gross_tax", "type": "list of money", "from": null, "status": "pending", "note": "Art. 31.dos LIP: las cuotas íntegras de cada miembro en el IP, para acumular el límite y prorratear la reducción «en proporción a sus respectivas cuotas íntegras»."},
+        {"scope": "IpIrpfJointLimit", "name": "family_unit_ip_gross_tax_on_assets_not_producing_irpf_income", "type": "money", "from": null, "status": "pending", "note": "Art. 31.uno.b) y dos LIP: parte agregada de las cuotas familiares del IP correspondiente a elementos que no producen rendimientos gravados por IRPF."}
+      ]
+    },
+    {
+      "id": "W5-IP-20",
+      "wave": 5,
+      "module_name": "Ip_filing_obligation",
+      "target_file": "src/ip/2026/ip_filing_obligation.catala_en.md",
+      "test_file": "src/ip/tests/test_ip_filing_obligation.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_ip_filing_obligation_oracle.catala_en.md",
+      "articles": ["IP 36", "IP 37"],
+      "boundary_thresholds": ["$0", "$2,000,000.00"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IpFilingObligation", "name": "filing_obligation", "type": "boolean"},
+        {"scope": "IpFilingObligation", "name": "tax_due", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IpFilingObligation", "name": "net_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "IpFilingObligation", "name": "deductions_and_bonuses_amount", "type": "money", "from": null, "status": "pending", "note": "Art. 37 LIP: la cuota tributaria se determina «una vez aplicadas las deducciones o bonificaciones que procedieren» (arts. 32 y 33, y las autonómicas fuera de alcance)."},
+        {"scope": "IpFilingObligation", "name": "assets_and_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 37 LIP: «el valor de sus bienes o derechos, determinado de acuerdo con las normas reguladoras del impuesto»."}
+      ]
+    },
+    {
+      "id": "W5-IP-21",
+      "wave": 5,
+      "module_name": "Itsgf_taxable_event",
+      "target_file": "src/ip/2026/itsgf_taxable_event.catala_en.md",
+      "test_file": "src/ip/tests/test_itsgf_taxable_event.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_itsgf_taxable_event_oracle.catala_en.md",
+      "articles": ["L38/2022 3.1", "L38/2022 3.3", "L38/2022 3.4"],
+      "boundary_thresholds": ["$3,000,000.00", "$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ItsgfTaxableEvent", "name": "meets_wealth_threshold", "type": "boolean"},
+        {"scope": "ItsgfTaxableEvent", "name": "subject_to_itsgf", "type": "boolean"},
+        {"scope": "ItsgfTaxableEvent", "name": "presumed_assets_value", "type": "money"},
+        {"scope": "ItsgfTaxableEvent", "name": "taxable_net_wealth", "type": "money"},
+        {"scope": "ItsgfExemptAssets", "name": "exempt_assets_value", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ItsgfTaxableEvent", "name": "subject_is_natural_person", "type": "boolean", "from": null, "status": "pending", "note": "Art. 3.Uno L38/2022: el impuesto «grava el patrimonio neto de las personas físicas de cuantía superior a 3.000.000 de euros»."},
+        {"scope": "ItsgfTaxableEvent", "name": "net_wealth", "type": "money", "from": "W5-IP-22", "from_scope": "ItsgfNetTaxableBase", "from_name": "net_wealth"},
+        {"scope": "ItsgfTaxableEvent", "name": "ip_obligation_type", "type": "Ip_taxpayer.IpObligationType", "from": "W5-IP-02", "from_scope": "IpTaxpayerObligation", "from_name": "obligation_type", "note": "Art. 3.Cinco L38/2022: «Son sujetos pasivos de este impuesto, y en los mismos términos, los que lo sean del Impuesto sobre el Patrimonio». La enumeración es la de `Ip_taxpayer` y no se duplica (AGENTS §1.3)."},
+        {"scope": "ItsgfTaxableEvent", "name": "prior_accrual_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Tres, párr. 2 L38/2022: la presunción de continuidad del art. 3 LIP se reproduce en el mismo texto."},
+        {"scope": "ItsgfTaxableEvent", "name": "transmission_or_loss_proven", "type": "boolean", "from": null, "status": "pending", "note": "Art. 3.Tres, párr. 2 L38/2022: «salvo prueba de transmisión o pérdida patrimonial»."},
+        {"scope": "ItsgfExemptAssets", "name": "ip_exempt_assets_value", "type": "money", "from": "W5-IP-03", "from_scope": "IpExemptAssets", "from_name": "exempt_assets_value", "note": "Art. 3.Cuatro L38/2022: «Estarán exentos de este impuesto los bienes y derechos exentos del Impuesto sobre el Patrimonio conforme a lo dispuesto en la Ley 19/1991». La remisión comprende los apartados 4.8 y 4.9 de la LIP (W5-IP-04 y W5-IP-05), que el llamador suma."}
+      ]
+    },
+    {
+      "id": "W5-IP-22",
+      "wave": 5,
+      "module_name": "Itsgf_taxable_base",
+      "target_file": "src/ip/2026/itsgf_taxable_base.catala_en.md",
+      "test_file": "src/ip/tests/test_itsgf_taxable_base.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_itsgf_taxable_base_oracle.catala_en.md",
+      "articles": ["L38/2022 3.7", "L38/2022 3.8"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ItsgfNetTaxableBase", "name": "net_wealth", "type": "money"},
+        {"scope": "ItsgfNetTaxableBase", "name": "taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ItsgfNetTaxableBase", "name": "assets_and_rights_value", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Ocho.3 L38/2022: «resultarán aplicables las reglas contenidas en el capítulo IV de la Ley 19/1991» (arts. 10 a 24), que publican W5-IP-08 a W5-IP-14."},
+        {"scope": "ItsgfNetTaxableBase", "name": "real_charges_value", "type": "money", "from": "W5-IP-07", "from_scope": "IpDeductibleDebts", "from_name": "deductible_debts_value"},
+        {"scope": "ItsgfNetTaxableBase", "name": "deductible_debts_value", "type": "money", "from": "W5-IP-07", "from_scope": "IpDeductibleDebts", "from_name": "deductible_debts_value", "note": "Art. 3.Ocho.2 L38/2022: el patrimonio neto se determina «por diferencia entre el valor de los bienes y derechos [...] y las cargas y gravámenes de naturaleza real [...] y las deudas u obligaciones personales». Las reglas de deducibilidad son las del art. 25 LIP."},
+        {"scope": "ItsgfNetTaxableBase", "name": "attributed_share", "type": "decimal", "from": "W5-IP-06", "from_scope": "IpAssetAttribution", "from_name": "attributed_share", "note": "Art. 3.Siete L38/2022: «resultarán de aplicación las reglas sobre titularidad de los elementos patrimoniales y sobre bienes o derechos adquiridos con precio aplazado o reserva de dominio establecidas en la Ley 19/1991» (arts. 7 y 8)."}
+      ]
+    },
+    {
+      "id": "W5-IP-23",
+      "wave": 5,
+      "module_name": "Itsgf_gross_tax",
+      "target_file": "src/ip/2026/itsgf_gross_tax.catala_en.md",
+      "test_file": "src/ip/tests/test_itsgf_gross_tax.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_itsgf_gross_tax_oracle.catala_en.md",
+      "articles": ["L38/2022 3.9", "L38/2022 3.10", "L38/2022 3.11"],
+      "boundary_thresholds": ["$0", "$700,000.00", "$3,000,000.00", "$5,347,998.03", "$10,695,996.06", "0,0 %", "1,7 %", "2,1 %", "3,5 %"],
+      "edge_classes": ["empty_and_singleton_list", "boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ItsgfAccrual", "name": "accrual_date", "type": "date"},
+        {"scope": "ItsgfLiquidableBase", "name": "liquidable_base", "type": "money"},
+        {"scope": "ItsgfStateScale", "name": "scale_brackets", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "ItsgfGrossTax", "name": "gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ItsgfAccrual", "name": "tax_year", "type": "integer", "from": null, "status": "pending", "note": "Art. 3.Diez L38/2022: «El impuesto se devengará el 31 de diciembre de cada año»."},
+        {"scope": "ItsgfLiquidableBase", "name": "taxable_base", "type": "money", "from": "W5-IP-22", "from_scope": "ItsgfNetTaxableBase", "from_name": "taxable_base"},
+        {"scope": "ItsgfGrossTax", "name": "liquidable_base", "type": "money", "from": "W5-IP-23", "from_scope": "ItsgfLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "ItsgfGrossTax", "name": "scale_brackets", "type": "list of Fiscal_math.ScaleBracket", "from": "W5-IP-23", "from_scope": "ItsgfStateScale", "from_name": "scale_brackets"}
+      ]
+    },
+    {
+      "id": "W5-IP-24",
+      "wave": 5,
+      "module_name": "Itsgf_joint_limit",
+      "target_file": "src/ip/2026/itsgf_joint_limit.catala_en.md",
+      "test_file": "src/ip/tests/test_itsgf_joint_limit.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_itsgf_joint_limit_oracle.catala_en.md",
+      "articles": ["L38/2022 3.12", "L38/2022 3.13", "L38/2022 3.14"],
+      "boundary_thresholds": ["60 %", "80 %", "$0"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["liquidable_base", "total_computable_assets_value"],
+      "produces": [
+        {"scope": "ItsgfJointLimit", "name": "limit_amount", "type": "money"},
+        {"scope": "ItsgfJointLimit", "name": "excess_amount", "type": "money"},
+        {"scope": "ItsgfJointLimit", "name": "reduction_amount", "type": "money"},
+        {"scope": "ItsgfJointLimit", "name": "net_gross_tax", "type": "money"},
+        {"scope": "ItsgfForeignTaxDeduction", "name": "effective_average_rate", "type": "decimal"},
+        {"scope": "ItsgfForeignTaxDeduction", "name": "deduction_amount", "type": "money"},
+        {"scope": "ItsgfCeutaMelillaBonus", "name": "asset_share", "type": "decimal"},
+        {"scope": "ItsgfCeutaMelillaBonus", "name": "bonus_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "ItsgfJointLimit", "name": "itsgf_gross_tax", "type": "money", "from": "W5-IP-23", "from_scope": "ItsgfGrossTax", "from_name": "gross_tax"},
+        {"scope": "ItsgfJointLimit", "name": "ip_gross_tax", "type": "money", "from": "W5-IP-19", "from_scope": "IpIrpfJointLimit", "from_name": "net_gross_tax", "note": "Art. 3.Doce.1 L38/2022: la suma incluye «las cuotas del Impuesto sobre la Renta de las Personas Físicas y del Impuesto sobre el Patrimonio». Entra la cuota del IP ya reducida por el art. 31 LIP, que es la que el sujeto pasivo satisface (duda A-2)."},
+        {"scope": "ItsgfJointLimit", "name": "irpf_gross_tax", "type": "money", "from": "W1-15", "from_scope": "StateGrossTax", "from_name": "state_gross_tax"},
+        {"scope": "ItsgfJointLimit", "name": "irpf_general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "ItsgfJointLimit", "name": "irpf_savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "ItsgfJointLimit", "name": "long_term_gains_in_savings_base", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Doce.1 L38/2022: «resultarán aplicables las reglas sobre el límite de la cuota íntegra del Impuesto sobre el Patrimonio, establecidas en la Ley 19/1991», incluida la exclusión del art. 31.1.a)."},
+        {"scope": "ItsgfJointLimit", "name": "irpf_gross_tax_on_long_term_gains", "type": "money", "from": null, "status": "pending", "note": "Art. 31.1.a), segunda parte LIP por remisión del art. 3.Doce.1 L38/2022."},
+        {"scope": "ItsgfJointLimit", "name": "itsgf_gross_tax_on_assets_not_producing_irpf_income", "type": "money", "from": null, "status": "pending", "note": "Art. 31.1.b) LIP por remisión del art. 3.Doce.1 L38/2022: la parte de la cuota del ITSGF que corresponde a bienes que no producen rendimientos gravados por el IRPF."},
+        {"scope": "ItsgfJointLimit", "name": "joint_filing_in_family_unit", "type": "boolean", "from": null, "status": "pending", "note": "Art. 3.Doce.2 L38/2022: con tributación conjunta se acumulan las cuotas del IP y del ITSGF y la reducción «se prorrateará entre los sujetos pasivos en proporción a sus respectivas cuotas íntegras en este impuesto»."},
+        {"scope": "ItsgfJointLimit", "name": "family_unit_itsgf_gross_tax", "type": "list of money", "from": null, "status": "pending", "note": "Art. 3.Doce.2 L38/2022: cuotas íntegras de cada miembro en el ITSGF, base del prorrateo."},
+        {"scope": "ItsgfForeignTaxDeduction", "name": "foreign_tax_paid", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Trece L38/2022: «resultará aplicable en este impuesto la deducción por impuestos satisfechos en el extranjero en los términos establecidos en la Ley 19/1991», es decir, el art. 32 LIP."},
+        {"scope": "ItsgfForeignTaxDeduction", "name": "gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "ItsgfForeignTaxDeduction", "name": "liquidable_base", "type": "money", "from": "W5-IP-23", "from_scope": "ItsgfLiquidableBase", "from_name": "liquidable_base"},
+        {"scope": "ItsgfForeignTaxDeduction", "name": "foreign_taxed_liquidable_base", "type": "money", "from": null, "status": "pending", "note": "Art. 32.1.b) LIP por remisión: base liquidable gravada en el extranjero."},
+        {"scope": "ItsgfCeutaMelillaBonus", "name": "ceuta_melilla_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Catorce L38/2022: «a la parte de la cuota que proporcionalmente corresponda a los mencionados bienes o derechos le resultará aplicable la bonificación [...] regulada en la Ley 19/1991»."},
+        {"scope": "ItsgfCeutaMelillaBonus", "name": "total_computable_assets_value", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Catorce L38/2022: total computado, divisor de la parte proporcional de la cuota."},
+        {"scope": "ItsgfCeutaMelillaBonus", "name": "gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "ItsgfJointLimit", "name": "ip_gross_tax_on_assets_not_producing_irpf_income", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Doce.1 L38/2022 por remisión al art. 31.uno.b) LIP: parte de la cuota IP no considerada por bienes que no producen rendimientos gravados por IRPF."},
+        {"scope": "ItsgfJointLimit", "name": "family_unit_ip_gross_tax", "type": "list of money", "from": null, "status": "pending", "note": "Art. 3.Doce.2 L38/2022: cuotas íntegras devengadas por los miembros de la unidad familiar en IP."},
+        {"scope": "ItsgfJointLimit", "name": "family_unit_ip_gross_tax_on_assets_not_producing_irpf_income", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Doce.1 y 3.Doce.2 L38/2022, por remisión al art. 31.uno.b) LIP: parte agregada de las cuotas familiares de IP excluida por bienes no productores."},
+        {"scope": "ItsgfJointLimit", "name": "family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Doce.1 y 3.Doce.2 L38/2022, por remisión al art. 31.uno.b) LIP: parte agregada de las cuotas familiares de ITSGF excluida por bienes no productores."}
+      ]
+    },
+    {
+      "id": "W5-IP-25",
+      "wave": 5,
+      "module_name": "Itsgf_tax_due",
+      "target_file": "src/ip/2026/itsgf_tax_due.catala_en.md",
+      "test_file": "src/ip/tests/test_itsgf_tax_due.catala_en.md",
+      "oracle_test_file": "src/ip/tests/test_itsgf_tax_due_oracle.catala_en.md",
+      "articles": ["L38/2022 3.15", "L38/2022 3.19", "L38/2022 3.20"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "ItsgfTaxDue", "name": "quota_after_deductions", "type": "money"},
+        {"scope": "ItsgfTaxDue", "name": "ip_quota_deductible", "type": "money"},
+        {"scope": "ItsgfTaxDue", "name": "tax_due", "type": "money"},
+        {"scope": "ItsgfFilingObligation", "name": "filing_obligation", "type": "boolean"},
+        {"scope": "ItsgfFilingObligation", "name": "exempt_from_filing", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "ItsgfTaxDue", "name": "net_gross_tax", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfJointLimit", "from_name": "net_gross_tax"},
+        {"scope": "ItsgfTaxDue", "name": "foreign_tax_deduction", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfForeignTaxDeduction", "from_name": "deduction_amount"},
+        {"scope": "ItsgfTaxDue", "name": "ceuta_melilla_bonus", "type": "money", "from": "W5-IP-24", "from_scope": "ItsgfCeutaMelillaBonus", "from_name": "bonus_amount"},
+        {"scope": "ItsgfTaxDue", "name": "ip_tax_actually_paid", "type": "money", "from": null, "status": "pending", "note": "Art. 3.Quince L38/2022: «De la cuota resultante de la aplicación de los apartados anteriores el sujeto pasivo podrá deducir la cuota del Impuesto sobre el Patrimonio del ejercicio efectivamente satisfecha». El importe incluye la bonificación autonómica del IP, que no está en este fragmento (duda A-2)."},
+        {"scope": "ItsgfFilingObligation", "name": "tax_due", "type": "money", "from": "W5-IP-25", "from_scope": "ItsgfTaxDue", "from_name": "tax_due"},
+        {"scope": "ItsgfFilingObligation", "name": "ip_revenue_ceded_to_community", "type": "boolean", "from": null, "status": "pending", "note": "Art. 3.Diecinueve, párr. 2 L38/2022: no están obligados a declarar «los sujetos pasivos que tributen directamente al Estado, por no estar cedido el rendimiento del Impuesto sobre el Patrimonio a ninguna Comunidad Autónoma, conforme a lo dispuesto en el artículo 31 de la Ley 22/2009», salvo que la cuota resulte a ingresar."}
+      ]
+    }
+  ]
+}

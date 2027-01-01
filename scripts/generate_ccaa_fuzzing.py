@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Generador automático del fuzzing de la capa autonómica (`AGENTS.md` §5).
 
-Escribir a mano las estrategias y los invariantes de `Hypothesis` de los ~150 módulos de
-la Oleada 2B no escala: cada ticket nuevo añade un `test_*` y una estrategia por *scope* en
+Escribir a mano las estrategias y los invariantes de `Hypothesis` de los módulos autonómicos
+no escala: cada módulo nuevo añade un `test_*` y una estrategia por *scope* en
 `tests/fuzzing/test_invariants.py` y `tests/fuzzing/strategies.py`. Este script genera el
 mismo tipo de test a partir de la **única fuente de verdad** que ya existe:
 
 - las declaraciones `scope`, `structure` y `enumeration` de los bloques `catala-metadata`
   de cada módulo implementado de `src/ccaa/2026/<ccaa>/` (se leen con el mismo analizador
   que `scripts/generate_symbol_index.py`, sin depender del compilador de Catala), y
-- los umbrales de frontera (`boundary_thresholds`) y las `edge_classes` que el Planner
-  congeló en `docs/wave2_backlog/<ccaa>.json`.
+- los umbrales de frontera (`boundary_thresholds`) y las `edge_classes` de su
+  contrato en `contracts/irpf_<ccaa>.json`.
 
 Para cada *scope* con entradas emite un test `@given(...)` que construye la estructura
 `<Scope>In` del paquete `ccaa_2026` con `_bridge.ccaa_module(...)` y comprueba los
@@ -49,18 +49,17 @@ acota es la **entrada**, nunca la aserción: cada test generado lista las precon
 respeta y conserva las mismas aserciones que los demás. `--list-contracts` las enumera.
 
 Solo se generan los *scope* **implementados**: un módulo que únicamente tiene la
-`catala-metadata` congelada (el esqueleto que crea `scripts/wire_wave2.py`) no se fuzzea,
+`catala-metadata` (un esqueleto) no se fuzzea,
 porque su backend solo lanza `NoValue` —no hay ley que comprobar— y se informa como omitido.
 `--include-skeletons` los incluye igualmente.
 
-Desde el ADR 013 las specs estatales se implementan con la misma cola, así que `--ccaa` acepta
-también el nombre de un fragmento estatal (`docs/wave4_backlog/sociedades.json` → `sociedades`,
-`docs/wave5_backlog/isd_donaciones.json` → `isd_donaciones`). Ahí el módulo se localiza por el
+`--ccaa` acepta también el nombre de un contrato estatal (`contracts/sociedades.json` →
+`sociedades`, `contracts/isd_donaciones.json` → `isd_donaciones`). Ahí el módulo se localiza por el
 `target_file` de su ticket y el fichero generado importa el paquete del área de cada módulo
 (`src/lis/2026/…` → `lis_2026`, `src/ccaa/…` → `ccaa_2026`) en vez de `ccaa_2026` por defecto.
 
 El paquete y el perfil —estatal o autonómico— los decide el **área del módulo**, nunca el
-fragmento del que cuelga su ticket: un fragmento estatal lleva a veces tickets de la capa
+fragmento del que cuelga su ticket: un contrato estatal lleva a veces tickets de la capa
 territorial (`isd_donaciones` mezcla los `W5-ISD-*` de `src/isd/` con los `W5-ISD-GA-*` de
 `src/ccaa/2026/galicia/`), y esos módulos son autonómicos, con sus fronteras y su invariante de
 `Conflict`. En los módulos estatales, lo que es intrínsecamente autonómico —la escala regional y
@@ -99,15 +98,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
 import generate_symbol_index  # noqa: E402  (hermano del script, no un paquete)
+import module_contracts  # noqa: E402  (hermano del script, no un paquete)
 
 ROOT = Path(__file__).resolve().parents[1]
 CCAA_DIR = "src/ccaa/2026/"
 CCAA_PACKAGE = "ccaa_2026"
-BACKLOG_SCHEMA = "schema.json"
 
-# Piezas intrínsecamente autonómicas de este generador. En un fragmento estatal se saltan con
+# Piezas intrínsecamente autonómicas de este generador. En un contrato estatal se saltan con
 # mensaje: la escala regional y sus fronteras no existen fuera de la capa territorial.
 REGIONAL_SCOPE_HINTS = ("regional", "autonomic", "autonoma", "comunidad")
 
@@ -281,7 +279,7 @@ class Unsupported(Exception):
 
 @dataclass(frozen=True)
 class Boundaries:
-    """Fronteras congeladas por el Planner para un módulo (`docs/wave2_backlog`)."""
+    """Fronteras declaradas en el contrato de un módulo."""
 
     money_cents: tuple[int, ...] = ()
     rates: tuple[tuple[int, int], ...] = ()
@@ -333,7 +331,7 @@ def _symbols(module: generate_symbol_index.Module, kind: str) -> dict[str, objec
 
 
 # --------------------------------------------------------------------------- #
-# Metadatos del Planner (`docs/wave2_backlog/<ccaa>.json`)
+# Metadatos de los contratos (`contracts/*.json`)
 # --------------------------------------------------------------------------- #
 
 MONEY_THRESHOLD_RE = re.compile(r"^\$\s*(?P<amount>[\d.,]+)$")
@@ -343,7 +341,7 @@ RATE_THRESHOLD_RE = re.compile(r"^(?P<amount>\d+(?:[.,]\d+)?)\s*%$")
 def _split_amount(text: str, *, decimal_point: bool) -> tuple[str, str]:
     """Separa parte entera y decimales de un importe escrito en cualquiera de los dos formatos.
 
-    El backlog mezcla los dos: los importes van en formato inglés (`$12,985.35`, con `,` de
+    Los contratos mezclan los dos: los importes van en formato inglés (`$12,985.35`, con `,` de
     millar y `.` decimal) y los tipos en formato español (`11,65 %`, con `,` decimal). Se
     decide por el último separador que aparece; con un solo `.` y sin `,`, `decimal_point`
     dice si es decimal (`9.5 %`) o separador de millar (`12.985 €`).
@@ -385,18 +383,12 @@ def parse_rate_threshold(text: str) -> tuple[int, int] | None:
     return numerator, 100 * 10 ** len(fraction)
 
 
-def load_backlog(root: Path) -> dict[str, Boundaries]:
-    """Fronteras y `edge_classes` por módulo, leídas de los fragmentos del Planner.
-
-    Los fragmentos los localiza `scripts/backlog_fragments.py`, así que entran los de la Oleada 2 y
-    los estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, …) con el mismo código.
-    """
+def load_boundaries(root: Path) -> dict[str, Boundaries]:
+    """Fronteras y `edge_classes` por módulo, leídas de los contratos."""
     money: dict[str, set[int]] = {}
     rates: dict[str, set[tuple[int, int]]] = {}
     edges: dict[str, set[str]] = {}
-    for path in backlog_fragments.fragment_paths(root):
-        if path.name == BACKLOG_SCHEMA:
-            continue
+    for path in module_contracts.contract_paths(root):
         data = json.loads(path.read_text(encoding="utf-8"))
         for ticket in data.get("tickets") or []:
             module_name = ticket.get("module_name")
@@ -423,21 +415,18 @@ def load_backlog(root: Path) -> dict[str, Boundaries]:
 
 
 # --------------------------------------------------------------------------- #
-# Fragmentos estatales (`docs/wave4_backlog/`, `docs/wave5_backlog/`, …)
+# Contratos estatales (`contracts/sociedades.json`, `contracts/isd_donaciones.json`, …)
 # --------------------------------------------------------------------------- #
 
 
 def state_fragment(root: Path, slug: str) -> dict | None:
-    """Fragmento estatal con ese nombre, o `None` si `slug` no es uno de ellos.
+    """Contrato estatal con ese nombre, o `None` si `slug` no es uno de ellos.
 
-    Un fragmento estatal es un fragmento (no la fusión) de una oleada posterior a la 2: no declara
-    `ccaa` y su nombre es su `identifier` (`sociedades`, `isd_donaciones`). La Oleada 2 se sigue
-    resolviendo por el directorio `src/ccaa/2026/<slug>/`, como siempre.
+    Un contrato estatal no declara `ccaa` y su nombre es el del fichero (`sociedades`,
+    `isd_donaciones`). Las comunidades se resuelven por el directorio `src/ccaa/2026/<slug>/`.
     """
-    path = backlog_fragments.find_fragment(root, slug)
+    path = module_contracts.find_contract(root, slug)
     if path is None:
-        return None
-    if backlog_fragments.wave_of_dir(path) in ("", "2"):
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("ccaa"):
@@ -448,12 +437,12 @@ def state_fragment(root: Path, slug: str) -> dict | None:
 def module_package(module) -> str:
     """Paquete de `clerk` del que sale un módulo, por el área de su `target_file`.
 
-    No lo dicta el fragmento, sino el módulo: un fragmento estatal puede llevar tickets de la
+    No lo dicta el fragmento, sino el módulo: un contrato estatal puede llevar tickets de la
     capa autonómica (W5-ISD-GA-01..06 viven en `src/ccaa/2026/galicia/` aunque su fragmento sea
     el del ISD estatal) y esos módulos se importan de `ccaa_2026`, con sus propias copias de los
     módulos compartidos. `src/lis/2026/…` → `lis_2026`, `src/ccaa/…` → `ccaa_2026`.
     """
-    return backlog_fragments.clerk_target_for(module.path)
+    return module_contracts.clerk_target_for(module.path)
 
 
 def file_package(modules: list, slug: str = "") -> str:
@@ -478,7 +467,7 @@ def file_package(modules: list, slug: str = "") -> str:
 
 
 def state_modules(registry: Registry, fragment: dict) -> list:
-    """Módulos del fragmento estatal, localizados por el `target_file` de cada ticket.
+    """Módulos del contrato estatal, localizados por el `target_file` de cada ticket.
 
     `src/` todavía puede no tener el módulo (el ticket no ha llegado a la cola): se omite sin ruido,
     igual que un módulo de comunidad que aún no existe.
@@ -785,7 +774,7 @@ class Generator:
             # Las `boundary_thresholds` de un ticket estatal no son fronteras de la capa
             # autonómica: el perfil estatal genera solo los invariantes genéricos.
             self.skipped.append(
-                f"{module.name}: fronteras del ticket omitidas (fragmento estatal: "
+                f"{module.name}: fronteras del ticket omitidas (contrato estatal: "
                 "`boundary_thresholds` no son fronteras de la capa autonómica)"
             )
             boundaries = Boundaries(edge_classes=boundaries.edge_classes)
@@ -812,7 +801,7 @@ class Generator:
                 continue
             if self.state and regional_scope(scope.name):
                 self.skipped.append(
-                    f"{module.name}.{scope.name}: omitido en un fragmento estatal (escala o regla "
+                    f"{module.name}.{scope.name}: omitido en un contrato estatal (escala o regla "
                     "intrínsecamente autonómica)"
                 )
                 continue
@@ -892,7 +881,7 @@ class Generator:
                 f'    """`{scope.name}`: invariantes genéricos del ticket estatal.\n\n'
                 f"    El *scope* se evalúa con las estrategias de siempre y sus salidas monetarias no\n"
                 f"    son negativas. Las fronteras del ticket y la invariante «cero `ConflictError`»\n"
-                f'    son de la capa autonómica y no se generan en un fragmento estatal.\n    """\n'
+                f'    son de la capa autonómica y no se generan en un contrato estatal.\n    """\n'
             )
         elif assertions:
             docstring = (
@@ -995,7 +984,7 @@ def _tuple_of_dates(dates: tuple[tuple[int, int, int], ...]) -> str:
     return _wrap([f"Date(({year}, {month}, {day}))" for year, month, day in dates])
 
 
-# Se emite solo en un fichero de un fragmento estatal: `_bridge` no conoce esos paquetes.
+# Se emite solo en un fichero de un contrato estatal: `_bridge` no conoce esos paquetes.
 STATE_MODULE_HELPER = '''def _state_module(package, name):
     """Módulo de un paquete de `clerk` distinto de `ccaa_2026` (`lis_2026`, `isd_2026`, …).
 
@@ -1013,7 +1002,7 @@ STATE_MODULE_HELPER = '''def _state_module(package, name):
 HEADER = '''"""Fuzzing automático de la capa autonómica de Quod — **generado, no editar a mano**.
 
 Generado con `python3 scripts/generate_ccaa_fuzzing.py` a partir de las declaraciones
-`catala-metadata` de `src/ccaa/2026/` y de los umbrales de `docs/wave2_backlog/*.json`.
+`catala-metadata` de `src/ccaa/2026/` y de los umbrales de `contracts/*.json`.
 Regenerar tras cualquier cambio de interfaz; el fichero no se versiona como test fijo.
 
 Estrategias (una sola fuente para todos los módulos):
@@ -1224,8 +1213,7 @@ def ccaa_modules(root: Path, registry: Registry) -> list:
 def implemented_scopes(root: Path, module) -> set[str]:
     """*Scope* que tienen implementación en un bloque ```catala (no solo la declaración).
 
-    `scripts/wire_wave2.py` crea el esqueleto de cada ticket con la `catala-metadata`
-    congelada, y `clerk build` genera para esos *scope* una función que solo lanza `NoValue`.
+    Un esqueleto solo lleva la `catala-metadata` congelada, y `clerk build` genera para esos *scope* una función que solo lanza `NoValue`.
     Fuzzear un esqueleto no mide la ley: mide que no está implementado. Un *scope* cuenta
     como implementado cuando un bloque ```catala (nunca `catala-metadata`) declara
     `scope X:` con al menos un `definition`, `rule`, `exception` o `label` dentro.
@@ -1241,10 +1229,10 @@ def implemented_scopes(root: Path, module) -> set[str]:
 
 
 def requested_fragments(root: Path, ccaa: list[str] | None) -> tuple[list[str], list[dict]]:
-    """Separa los slugs pedidos en comunidades de la Oleada 2 y fragmentos estatales.
+    """Separa los slugs pedidos en comunidades y contratos estatales.
 
-    Devuelve `(slugs de comunidad, fragmentos estatales)`. Un slug que no es ni una comunidad ni un
-    fragmento estatal se queda como comunidad a propósito: el filtro por directorio no encuentra
+    Devuelve `(slugs de comunidad, contratos estatales)`. Un slug que no es ni una comunidad ni un
+    contrato estatal se queda como comunidad a propósito: el filtro por directorio no encuentra
     nada y el CLI informa de que no hay módulos, que es lo que ya hacía.
     """
     territories: list[str] = []
@@ -1267,21 +1255,21 @@ def generate(
 ):
     """Devuelve (fuente del fichero de tests, resumen) para las comunidades pedidas.
 
-    Los módulos que solo tienen la `catala-metadata` congelada (esqueleto de
-    `wire_wave2.py`) se omiten salvo que `include_skeletons` sea cierto: fuzzearlos solo
+    Los módulos que solo tienen la `catala-metadata` congelada (un
+    esqueleto) se omiten salvo que `include_skeletons` sea cierto: fuzzearlos solo
     reporta `NoValue` porque no hay implementación que comprobar.
 
-    Un `ccaa` puede ser también el nombre de un fragmento estatal (`sociedades`,
+    Un `ccaa` puede ser también el nombre de un contrato estatal (`sociedades`,
     `isd_donaciones`): entonces los módulos salen del `target_file` de sus tickets y el fichero
-    generado importa el paquete de su área. Mezclar comunidades y fragmentos estatales en un mismo
+    generado importa el paquete de su área. Mezclar comunidades y contratos estatales en un mismo
     fichero no tiene sentido (cada uno tiene su paquete), así que es un `ValueError`.
     """
     registry = Registry.build(root)
-    boundaries = load_backlog(root)
+    boundaries = load_boundaries(root)
     territories, fragments = requested_fragments(root, ccaa)
     if territories and fragments:
         raise ValueError(
-            "no se pueden mezclar comunidades de la Oleada 2 y fragmentos estatales en un mismo "
+            "no se pueden mezclar comunidades y contratos estatales en un mismo "
             f"fichero ({', '.join(territories)} + {', '.join(f['slug'] for f in fragments)}): "
             "cada uno va a su paquete de `clerk`"
         )
@@ -1387,7 +1375,7 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         metavar="SLUG",
         help=(
-            "comunidad a generar o nombre de un fragmento estatal (`sociedades`, `isd_donaciones`); "
+            "comunidad a generar o nombre de un contrato estatal (`sociedades`, `isd_donaciones`); "
             "repetible, y por defecto todas las implementadas"
         ),
     )

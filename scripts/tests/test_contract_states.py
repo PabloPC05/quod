@@ -9,7 +9,6 @@ declarado bloqueado, si un scope bloqueado no publica salidas y si el módulo no
 from __future__ import annotations
 
 import copy
-import json
 import sys
 import tempfile
 import unittest
@@ -19,9 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_contracts  # noqa: E402
 import check_repo  # noqa: E402
-import collect_reports  # noqa: E402
-
-SCHEMA = Path(__file__).resolve().parents[2] / "scripts" / ".." / "docs" / "wave_backlog_schema.json"
 
 
 def question(
@@ -372,55 +368,6 @@ class ContractStateProblemsTest(unittest.TestCase):
         )
 
 
-class DiscriminatedOutcomeContractTest(unittest.TestCase):
-    """Un `produces` cita el `output` del scope, no el bloque `optional` que lleva dentro."""
-
-    def metadata(self) -> str:
-        return (
-            "declaration structure LisDeferredRentAmounts:\n"
-            "  data period_rent content money\n"
-            "\ndeclaration structure LisDeferredRentOutcome:\n"
-            "  data outcome_status content LisDeferredRentStatus\n"
-            "  data amounts content optional of LisDeferredRentAmounts\n"
-            "\ndeclaration scope LisDeferredPriceOperation:\n"
-            "  input total_consideration content money\n"
-            "  output outcome content LisDeferredRentOutcome\n"
-        )
-
-    def fragment(self, produced_name: str) -> dict:
-        ticket = {
-            "id": "W4-IS-07",
-            "catala_metadata": self.metadata(),
-            "produces": [
-                {
-                    "scope": "LisDeferredPriceOperation",
-                    "name": produced_name,
-                    "type": "LisDeferredRentOutcome",
-                }
-            ],
-            "consumes": [],
-        }
-        return {"wave": "4", "identifier": "sociedades", "tickets": [ticket]}
-
-    def test_el_output_del_scope_se_acepta(self) -> None:
-        errors: list[str] = []
-        warnings: list[str] = []
-        check_repo.check_fragment_contract_names(
-            "sociedades.json", self.fragment("outcome"), errors, warnings
-        )
-        self.assertEqual(errors, [])
-
-    def test_publicar_el_bloque_opcional_es_un_error(self) -> None:
-        errors: list[str] = []
-        warnings: list[str] = []
-        check_repo.check_fragment_contract_names(
-            "sociedades.json", self.fragment("amounts"), errors, warnings
-        )
-        self.assertTrue(
-            any("no declara ese nombre en el scope" in error for error in errors), errors
-        )
-
-
 class CoverageRowTest(unittest.TestCase):
     def test_un_ticket_con_estado_de_contrato_necesita_fila(self) -> None:
         payload = fragment()
@@ -512,37 +459,23 @@ class CoverageBlockerTest(unittest.TestCase):
         self.assertEqual(statuses, {"W4-IS-07": "pendiente"})
 
 
-class OpenDoubtsSchemaTest(unittest.TestCase):
-    def setUp(self) -> None:
-        self.schema = json.loads(
-            (Path(__file__).resolve().parents[2] / "docs" / "wave_backlog_schema.json").read_text(
-                encoding="utf-8"
-            )
-        )
+class OpenDoubtsShapeTest(unittest.TestCase):
+    """Una duda con `severity` o `needs_adr` mal escritos no bloquearía nada: es un error."""
 
-    def validate(self, payload: dict) -> list[str]:
-        wrapper = {
-            "type": "object",
-            "properties": {"open_doubts": self.schema["properties"]["open_doubts"]},
-        }
-        return collect_reports.validate(
-            {"open_doubts": payload["open_doubts"]}, wrapper
-        )
+    def shape_errors(self, doubt: dict) -> list[str]:
+        payload = fragment()
+        payload["open_doubts"] = [doubt]
+        errors, _ = check_repo.contract_state_problems(payload)
+        return [error for error in errors if "'severity' debe ser" in error]
 
     def test_una_severidad_con_mayuscula_se_rechaza(self) -> None:
-        payload = fragment()
-        payload["open_doubts"] = [question("D-7", severity="Alta")]
-        self.assertTrue(self.validate(payload))
+        self.assertTrue(self.shape_errors(question("D-7", severity="Alta")))
 
     def test_un_needs_adr_de_texto_se_rechaza(self) -> None:
-        payload = fragment()
-        entry = question("D-7")
-        entry["needs_adr"] = "true"
-        payload["open_doubts"] = [entry]
-        self.assertTrue(self.validate(payload))
+        self.assertTrue(self.shape_errors({**question("D-7"), "needs_adr": "true"}))
 
-    def test_el_fragmento_valido_pasa(self) -> None:
-        self.assertEqual(self.validate(fragment()), [])
+    def test_la_duda_valida_pasa(self) -> None:
+        self.assertEqual(self.shape_errors(question("D-7")), [])
 
 
 if __name__ == "__main__":

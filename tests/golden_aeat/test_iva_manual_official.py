@@ -21,8 +21,10 @@ import pytest
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
 import bridge
+import module_contracts
 import vertical_catala as vc
 import vertical_iva_303 as iva
 
@@ -501,28 +503,21 @@ def test_modelo_303(backend, name):
 ])
 def test_cierres(ticket, module):
     assert len(set(MANUAL["case_ids_by_module"][module])) >= 2
+    # Comprobaciones que los cierres históricos aplazaron al cruce de ramas. No se admiten nuevas
+    # omisiones ni ningún fallo.
+    skipped = {
+        ("W4-IVR-04", "auditor"): 1,
+        ("W4-IVR-04", "oracle"): 1,
+        ("W4-IVR-06", "oracle"): 1,
+        ("W4-IVR-09", "coder"): 4,
+    }
+    closures = module_contracts.load_registry(ROOT)[ticket]
     for role in ("planner", "coder", "oracle", "auditor"):
-        path = ROOT / "docs/ticket_reports" / f"{ticket}__{role}.json"
-        report = json.loads(path.read_bytes())
-        assert (report["ticket_id"], report["module"], report["role"]) == (ticket, module, role)
-        # Los informes históricos conservan las comprobaciones aplazadas al
-        # cruce de ramas. No permitir nuevas omisiones ni ningún fallo.
-        skipped = {
-            ("W4-IVR-04", "auditor"): ("clerk test --backend all (",),
-            ("W4-IVR-04", "oracle"): ("python3 scripts/check_legal_text.py --file src/iva/tests/",),
-            ("W4-IVR-06", "oracle"): ("clerk test (no ejecutado: el brief del Oracle",),
-            ("W4-IVR-09", "coder"): (
-                "LD_LIBRARY_PATH= nix develop --command scripts/clerk_slot.sh clerk test --backend ",
-                "python3 scripts/collect_reports.py --strict",
-            ),
-        }.get((ticket, role), ())
-        assert any(c["status"] == "ok" for c in report["checks_run"])
-        for check in report["checks_run"]:
-            if check["status"] == "skipped":
-                assert check["command"].startswith(skipped)
-            else:
-                assert check["status"] == "ok"
-        assert not any(d["needs_adr"] or d["severity"] == "alta" for d in report["open_doubts"])
+        closure = closures[role]
+        assert closure["module"] == module
+        assert closure["checks"] > closure["skipped_checks"]
+        assert closure["skipped_checks"] <= skipped.get((ticket, role), 0)
+        assert closure["failed_checks"] == closure["blocking_doubts"] == 0
 
 
 def _probe(b, amount, cap, percentage, last_year, paid):

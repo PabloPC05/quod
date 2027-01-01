@@ -2,14 +2,14 @@
 
 Estados: `pendiente` | `en_curso` | `contrastado` | `auditado` | `validado_aeat` | `no_computacional`
 
-- `contrastado`: Coder y Oracle ciegos cruzados y fusionados (`integrate_wave2.py`); **sin** cierre del Blind Auditor todavía.
-- `auditado`: además, existe `docs/ticket_reports/<ticket>__auditor.json` válido y aprobado (`integrate_wave2.py --audited`). `integrate_wave2.py --sync-coverage` lista las filas `auditado` heredadas que no lo cumplen.
+- `contrastado`: Coder y Oracle ciegos cruzados y fusionados; **sin** cierre del Blind Auditor todavía.
+- `auditado`: además, el cierre del Blind Auditor consta en `docs/AUDIT_REGISTRY.json`. `check_repo.py` lista las filas `auditado` heredadas que no lo cumplen.
 - `validado_aeat`: solo la Wave Gate (`AGENTS.md` §3); ningún paso automático lo escribe ni lo rebaja.
 
 <!-- BEGIN:NORMATIVE_COVERAGE_PROGRESS -->
 ## Progreso normativo verificable (`legalize-es` → Catala)
 
-Sección generada de forma determinista por `scripts/build_coverage.py` a partir de `sources/MANIFEST.json`, `docs/NORMATIVE_COVERAGE_MAP.json`, los backlogs, `docs/ticket_reports/` y las tablas de este documento. **No editar a mano:** regenerar con `python3 scripts/build_coverage.py` y verificar con `python3 scripts/build_coverage.py --check`. Artefacto máquina-legible e índice inverso (`legalize_path` + precepto → módulos Catala): `docs/NORMATIVE_COVERAGE.json`.
+Sección generada de forma determinista por `scripts/build_coverage.py` a partir de `sources/MANIFEST.json`, `docs/NORMATIVE_COVERAGE_MAP.json`, `contracts/`, `docs/AUDIT_REGISTRY.json` y las tablas de este documento. **No editar a mano:** regenerar con `python3 scripts/build_coverage.py` y verificar con `python3 scripts/build_coverage.py --check`. Artefacto máquina-legible e índice inverso (`legalize_path` + precepto → módulos Catala): `docs/NORMATIVE_COVERAGE.json`.
 
 Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditado` + `contrastado`), `▓` en progreso (`en_curso` + `pendiente` con código Catala efectivo en `src/`), `░` pendiente sin formalizar. Las 7 instantáneas (`snapshot_of`/`historical_of`) se enlazan a su norma primaria sin duplicar el denominador; las normas sin índice Markdown (`CCAA_ALAVA`, `CCAA_ALAVA_NF_28_2026`, `CCAA_BIZKAIA`) se reportan explícitamente sin fingir un índice vacío.
 
@@ -19,7 +19,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | :--- | :--- | ---: | ---: | ---: | :--- |
 | Preceptos **computacionales** (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7259 (13.9%) | 1006/7259 (13.9%) | 7259 | `validado_aeat`: 38 · `auditado`: 968 · `contrastado`: 0 · `en_curso`: 0 · `pendiente`: 6253 (0 en `src/`, 0 planif.) |
 | Universo **total** `legalize-es` (43 normas indexadas) | `███░░░░░░░░░░░░░░░░░` | 1006/7718 (13.0%) | 1006/7718 (13.0%) | 7718 | `computacionales`: 7259 · `no_computacional`: 459 (5.9%; 434 auto, 25 expl.) |
-| Módulos Catala (`src/` + backlog planificado) | `████████████████████` | 725/725 (100.0%) | 725/725 (100.0%) | 725 | `validado_aeat`: 55 · `auditado`: 670 (622 con `__auditor.json`, 48 heredados) · `pendiente`: 0 (0 con código, 0 esqueletos) · planif. sin `src/`: 0 |
+| Módulos Catala (`src/` + contratos planificados) | `████████████████████` | 725/725 (100.0%) | 725/725 (100.0%) | 725 | `validado_aeat`: 55 · `auditado`: 670 (622 con `__auditor.json`, 48 heredados) · `pendiente`: 0 (0 con código, 0 esqueletos) · planif. sin `src/`: 0 |
 
 Índice inverso determinista: **1006 preceptos** vinculados a módulos/tickets en **33 ficheros `legalize-es`**.
 
@@ -137,7 +137,7 @@ Leyenda de barras (ancho fijo 20): `█` verificados (`validado_aeat` + `auditad
 | LIRPF / RIRPF | Art. 93 LIRPF; 113–120 RIRPF | Régimen de impatriados (W1-19) | `src/lirpf/2026/beckham_regime.catala_en.md` | `auditado` | 0 | |
 | LIRPF / RIRPF | Art. 96 LIRPF; 61 RIRPF; Modelo 100 | Obligación de declarar e integrador estatal (W1-20) | `src/lirpf/2026/filing_obligation_and_modelo100.catala_en.md` | `auditado` | 2 | |
 
-## Oleada 1 — módulos esqueleto (tickets de `docs/WAVE1_BACKLOG.json`)
+## Oleada 1 — módulos esqueleto (tickets de `contracts/irpf_estatal.json`)
 
 | Ticket | Módulo Catala | Archivo | Estado |
 | :--- | :--- | :--- | :--- |
@@ -983,7 +983,7 @@ resultado final en ambos backends.
 
 El contraste cubre `IvaTaxableBase`, `IvaBaseReduction` e `IvaDeductionRight` en estas operaciones.
 El cableado adicional vive en la prueba. Los cuatro cierres por ticket constan en
-[`ticket_reports/`](ticket_reports/). La prueba de fronteras y las 10.000 entradas de fuzzing
+[`ticket_reports/`](https://github.com/PabloPC05/quod/tree/archive/2026-12/pre-limpieza-motor/docs/ticket_reports). La prueba de fronteras y las 10.000 entradas de fuzzing
 se contabilizan aparte de la evidencia AEAT.
 
 ### Registro de módulos

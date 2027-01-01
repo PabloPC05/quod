@@ -1,0 +1,383 @@
+{
+  "wave": "2",
+  "ccaa": "canarias",
+  "source_norm": "CCAA_CANARIAS",
+  "tickets": [
+    {
+      "id": "W2-CA-01",
+      "wave": 2,
+      "module_name": "Canarias_scale",
+      "target_file": "src/ccaa/2026/canarias/canarias_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_scale_oracle.catala_en.md",
+      "articles": ["Canarias 18 bis", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$13,748.00", "$19,422.00", "$35,924.00", "$57,566.00", "$93,268.00", "$123,745.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "9 %", "11,5 %", "14 %", "18,5 %", "23,5 %", "25 %", "26 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CanariasGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CanariasGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CanariasSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CanariasGrossTax", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CA-02", "from_scope": "CanariasPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"}
+      ]
+    },
+    {
+      "id": "W2-CA-02",
+      "wave": 2,
+      "module_name": "Canarias_minimum",
+      "target_file": "src/ccaa/2026/canarias/canarias_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_minimum_oracle.catala_en.md",
+      "articles": ["Canarias 18 quater"],
+      "boundary_thresholds": ["65 años", "75 años", "tres años", "33 %", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants"},
+        {"scope": "CanariasAscendantsAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants"}
+      ]
+    },
+    {
+      "id": "W2-CA-03",
+      "wave": 2,
+      "module_name": "Canarias_deduction_limits",
+      "target_file": "src/ccaa/2026/canarias/canarias_deduction_limits.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_deduction_limits_oracle.catala_en.md",
+      "articles": ["Canarias 2", "Canarias 17", "Canarias 18"],
+      "boundary_thresholds": ["$46,455.00", "$61,770.00", "$15,315.00", "$0"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasDeductionIncomeLimit", "name": "income_limit_met", "type": "boolean"},
+        {"scope": "CanariasAidReducedDeductionBase", "name": "deductible_base", "type": "money"},
+        {"scope": "CanariasDeductionsTotalLimit", "name": "applied_regional_deductions_total", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasDeductionIncomeLimit", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasDeductionIncomeLimit", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-04",
+      "wave": 2,
+      "module_name": "Canarias_ecological_and_heritage_donations",
+      "target_file": "src/ccaa/2026/canarias/canarias_ecological_and_heritage_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_ecological_and_heritage_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_ecological_and_heritage_donations_oracle.catala_en.md",
+      "articles": ["Canarias 3", "Canarias 4", "Canarias 5"],
+      "boundary_thresholds": ["$150.00", "10 %", "20 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasEcologicalDonationsDeduction", "name": "ecological_donations_deduction", "type": "money"},
+        {"scope": "CanariasHeritageDonationsDeduction", "name": "heritage_donations_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CA-05",
+      "wave": 2,
+      "module_name": "Canarias_cultural_and_nonprofit_donations",
+      "target_file": "src/ccaa/2026/canarias/canarias_cultural_and_nonprofit_donations.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_cultural_and_nonprofit_donations.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_cultural_and_nonprofit_donations_oracle.catala_en.md",
+      "articles": ["Canarias 4 bis", "Canarias 4 ter"],
+      "boundary_thresholds": ["$150.00", "$3,000.00", "$50,000.00", "10 %", "15 %", "17,5 %", "20 %", "5 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["recipient"],
+      "produces": [
+        {"scope": "CanariasCulturalDonationsDeduction", "name": "cultural_donations_deduction", "type": "money"},
+        {"scope": "CanariasNonProfitDonationsDeduction", "name": "non_profit_donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasNonProfitDonationsDeduction", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CanariasNonProfitDonationsDeduction", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-06",
+      "wave": 2,
+      "module_name": "Canarias_built_heritage_and_home_investment_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_built_heritage_and_home_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_built_heritage_and_home_investment_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 6", "Canarias 14"],
+      "boundary_thresholds": ["$26,035.00", "$46,455.00", "$6,000.00", "10 %", "5 %", "3,5 %", "5,5 %", "4 %", "40 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasBuiltHeritageRestorationDeduction", "name": "built_heritage_restoration_deduction", "type": "money"},
+        {"scope": "CanariasPrimaryResidenceInvestmentDeduction", "name": "primary_residence_investment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasPrimaryResidenceInvestmentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasPrimaryResidenceInvestmentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-07",
+      "wave": 2,
+      "module_name": "Canarias_home_works_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_home_works_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_home_works_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_home_works_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 14 bis", "Canarias 14 ter", "Canarias 14 quater"],
+      "boundary_thresholds": ["$7,000.00", "$15,000.00", "$35,735.00", "10 %", "12 %", "14 %", "15 %", "18 %", "65 años", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayer"],
+      "produces": [
+        {"scope": "CanariasEnergyRehabilitationDeduction", "name": "energy_rehabilitation_deduction", "type": "money"},
+        {"scope": "CanariasDisabilityHomeAdaptationDeduction", "name": "disability_home_adaptation_deduction", "type": "money"},
+        {"scope": "CanariasHousingDeductionsCap", "name": "applied_housing_deductions", "type": "list of money"},
+        {"scope": "CanariasHousingDeductionsCap", "name": "applied_housing_deductions_total", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CA-08",
+      "wave": 2,
+      "module_name": "Canarias_primary_residence_rent_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_primary_residence_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_primary_residence_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_primary_residence_rent_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 15", "Canarias 15 bis"],
+      "boundary_thresholds": ["$740.00", "$760.00", "$1,200.00", "$46,455.00", "$61,770.00", "$15,315.00", "10 %", "24 %", "25 %", "40 años", "75 años"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"},
+        {"scope": "CanariasDeedInLieuRentDeduction", "name": "deed_in_lieu_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasPrimaryResidenceRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasPrimaryResidenceRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-09",
+      "wave": 2,
+      "module_name": "Canarias_landlord_expense_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_landlord_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_landlord_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_landlord_expense_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 15 ter", "Canarias 15 quater"],
+      "boundary_thresholds": ["$150.00", "$800.00", "10 %", "75 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasRentalPropertyPreparationDeduction", "name": "rental_property_preparation_deduction", "type": "money"},
+        {"scope": "CanariasRentDefaultInsuranceDeduction", "name": "rent_default_insurance_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CA-10",
+      "wave": 2,
+      "module_name": "Canarias_rental_market_placement_deduction",
+      "target_file": "src/ccaa/2026/canarias/canarias_rental_market_placement_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_rental_market_placement_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_rental_market_placement_deduction_oracle.catala_en.md",
+      "articles": ["Canarias 16"],
+      "boundary_thresholds": ["$1,000.00", "cinco inmuebles"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["ownership"],
+      "produces": [
+        {"scope": "CanariasRentalMarketPlacementDeduction", "name": "rental_market_placement_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CA-11",
+      "wave": 2,
+      "module_name": "Canarias_birth_and_large_family_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_birth_and_large_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_birth_and_large_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_birth_and_large_family_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 10", "Canarias 13"],
+      "boundary_thresholds": ["$265.00", "$530.00", "$796.00", "$928.00", "$600.00", "$1,100.00", "$597.00", "$1,326.00", "$1,459.00", "$46,455.00", "$61,770.00", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "CanariasLargeFamilyDeduction", "name": "large_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasBirthOrAdoptionDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasBirthOrAdoptionDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-12",
+      "wave": 2,
+      "module_name": "Canarias_personal_circumstances_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_personal_circumstances_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_personal_circumstances_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_personal_circumstances_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 11", "Canarias 11 ter"],
+      "boundary_thresholds": ["$400.00", "$160.00", "$133.00", "$46,455.00", "$61,770.00", "$8,000.00", "33 %", "65 años", "183 días"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["descendant"],
+      "produces": [
+        {"scope": "CanariasTaxpayerCircumstancesDeduction", "name": "taxpayer_circumstances_deduction", "type": "money"},
+        {"scope": "CanariasSingleParentFamilyDeduction", "name": "single_parent_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasTaxpayerCircumstancesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasTaxpayerCircumstancesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-13",
+      "wave": 2,
+      "module_name": "Canarias_foster_care_and_childcare_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_foster_care_and_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_foster_care_and_childcare_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 11 bis", "Canarias 12"],
+      "boundary_thresholds": ["$330.00", "$530.00", "$46,455.00", "$61,770.00", "18 %", "tres años"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["fostered"],
+      "produces": [
+        {"scope": "CanariasFosterCareDeduction", "name": "foster_care_deduction", "type": "money"},
+        {"scope": "CanariasChildcareDeduction", "name": "childcare_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-14",
+      "wave": 2,
+      "module_name": "Canarias_study_expense_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_study_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_study_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_study_expense_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 7", "Canarias 7 bis"],
+      "boundary_thresholds": ["$1,800.00", "$1,920.00", "$900.00", "$37,062.00", "$8,000.00", "$133.00", "$66.00", "$46,455.00", "$61,770.00", "40 %", "25 años"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["student", "descendant"],
+      "produces": [
+        {"scope": "CanariasHigherEducationDeduction", "name": "higher_education_deduction", "type": "money"},
+        {"scope": "CanariasNonHigherEducationDeduction", "name": "non_higher_education_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasHigherEducationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasHigherEducationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-15",
+      "wave": 2,
+      "module_name": "Canarias_company_investment_deduction",
+      "target_file": "src/ccaa/2026/canarias/canarias_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_company_investment_deduction_oracle.catala_en.md",
+      "articles": ["Canarias 9"],
+      "boundary_thresholds": ["$4,000.00", "$6,000.00", "20 %", "30 %", "40 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasCompanyInvestmentDeduction", "name": "company_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CA-16",
+      "wave": 2,
+      "module_name": "Canarias_relocation_and_unemployment_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_relocation_and_unemployment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_relocation_and_unemployment_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 8", "Canarias 16 bis"],
+      "boundary_thresholds": ["$300.00", "$46,455.00", "$61,770.00", "$120.00", "$15,876.00", "$22,000.00", "$1,600.00", "seis meses"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["contributor"],
+      "produces": [
+        {"scope": "CanariasIslandRelocationDeduction", "name": "island_relocation_deduction", "type": "money"},
+        {"scope": "CanariasUnemployedDeduction", "name": "unemployed_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasIslandRelocationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasUnemployedDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasUnemployedDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-17",
+      "wave": 2,
+      "module_name": "Canarias_health_and_care_deductions",
+      "target_file": "src/ccaa/2026/canarias/canarias_health_and_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_health_and_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_health_and_care_deductions_oracle.catala_en.md",
+      "articles": ["Canarias 16 ter", "Canarias 16 quater", "Canarias 16 quinquies"],
+      "boundary_thresholds": ["$500.00", "$700.00", "$600.00", "$150.00", "$100.00", "$46,455.00", "$61,770.00", "12 %", "20 %", "65 años", "75 años", "65 %", "33 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["dependant"],
+      "produces": [
+        {"scope": "CanariasIllnessExpenseDeduction", "name": "illness_expense_deduction", "type": "money"},
+        {"scope": "CanariasDisabledDependentDeduction", "name": "disabled_dependent_deduction", "type": "money"},
+        {"scope": "CanariasHouseholdEmployeeContributionsDeduction", "name": "household_employee_contributions_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasIllnessExpenseDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "CanariasIllnessExpenseDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-CA-18",
+      "wave": 2,
+      "module_name": "Canarias_tax_liability",
+      "target_file": "src/ccaa/2026/canarias/canarias_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_canarias_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_canarias_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0", "15 %"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CanariasTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "CanariasTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CanariasTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CanariasTaxLiability", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "CanariasTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CanariasTaxLiability", "name": "gross_tax_scope", "type": "scope Canarias_scale.CanariasGrossTax", "from": "W2-CA-01", "from_scope": "CanariasGrossTax", "from_name": null, "via": "subscope", "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."},
+        {"scope": "CanariasTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-CA-02", "from_scope": "CanariasPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "CanariasTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CanariasTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CanariasTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CanariasTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."},
+        {"scope": "CanariasTaxLiability", "name": "housing_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 14 quater: los cuatro importes de los arts. 6, 14, 14 bis y 14 ter, que publican W2-CA-06 y W2-CA-07. Los compone el Integrador al fusionar los módulos de la tanda."},
+        {"scope": "CanariasTaxLiability", "name": "other_regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 77.1.b) LIRPF: el resto de deducciones autonómicas de la tanda. Las suma el Integrador cuando estén fusionados los módulos de deducciones de la oleada."}
+      ]
+    }
+  ]
+}

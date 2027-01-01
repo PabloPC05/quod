@@ -1,0 +1,207 @@
+{
+  "wave": "6",
+  "source_norm": "LGT_58_2003",
+  "tickets": [
+    {
+      "id": "W6-LGT-01",
+      "wave": "6",
+      "module_name": "Lgt_late_payment_interest",
+      "target_file": "src/lgt/2026/lgt_late_payment_interest.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_late_payment_interest.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_late_payment_interest_oracle.catala_en.md",
+      "articles": ["LGT 26"],
+      "boundary_thresholds": ["$0", "25 %"],
+      "edge_classes": ["zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["accrual_days"],
+      "produces": [
+        {"scope": "LgtDefaultInterestAccrual", "name": "default_interest_due", "type": "boolean"},
+        {"scope": "LgtDefaultInterestAccrual", "name": "default_interest_base", "type": "money"},
+        {"scope": "LgtDefaultInterestRate", "name": "applicable_default_interest_rate", "type": "decimal"},
+        {"scope": "LgtDefaultInterestPeriod", "name": "interest_accrual_days", "type": "integer"},
+        {"scope": "LgtDefaultInterestPeriod", "name": "interest_excluded_days", "type": "integer"},
+        {"scope": "LgtDefaultInterestNewLiquidation", "name": "new_liquidation_interest_start_date", "type": "date"},
+        {"scope": "LgtDefaultInterestNewLiquidation", "name": "new_liquidation_interest_end_date", "type": "date"},
+        {"scope": "LgtDefaultInterestAmount", "name": "default_interest_amount", "type": "money"},
+        {"scope": "LgtDefaultInterestAmount", "name": "weighted_average_interest_rate", "type": "optional of decimal"}
+      ],
+      "consumes": [
+        {"scope": "LgtDefaultInterestAccrual", "name": "late_filing_surcharge_regime_applies", "type": "boolean", "from": "W6-LGT-02", "from_scope": "LgtLateFilingSurchargeApplicability", "from_name": "late_filing_surcharge_applies", "status": null, "note": "Art. 26.2.b) in fine: el interés no se exige en el supuesto cubierto por el recargo del art. 27.2. El booleano es la salida del ticket W6-LGT-02 y llega ya calificado."},
+        {"scope": "LgtDefaultInterestAccrual", "name": "executive_or_reduced_enforcement_surcharge_chargeable", "type": "boolean", "from": "W6-LGT-03", "from_scope": "LgtEnforcementSurcharge", "from_name": "enforcement_surcharge_type", "status": "mismatch", "note": "Art. 26.2.d) in fine: la salvedad es que «sea exigible el recargo ejecutivo o el recargo de apremio reducido» (art. 28.5). El booleano es `enforcement_surcharge_type` del W6-LGT-03 comparado con esos dos constructores. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtDefaultInterestRate", "name": "legal_interest_rate", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.6: el interés legal del dinero de 2026 lo fija la Ley de Presupuestos Generales del Estado y no está en `sources/`. Entra como tipo del llamador, sin cifra inventada (ADR 018 §4)."},
+        {"scope": "LgtDefaultInterestRate", "name": "budget_act_default_interest_rate", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.6: el tipo que la Ley de Presupuestos puede establecer «otro diferente». Mismo motivo que `legal_interest_rate`; el llamador aporta `budget_act_sets_default_interest_rate` para decir si la ley lo fija."},
+        {"scope": "LgtDefaultInterestPeriod", "name": "delay_days", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.3: días del retraso. Catala 1.3.2 no tiene primitiva que convierta la diferencia de dos fechas en un `integer` de días (comprobado contra `Date` y `Duration` de la biblioteca estándar); los días los cuenta el llamador y el scope descuenta las dilaciones (ADR 018 §3)."},
+        {"scope": "LgtDefaultInterestAmount", "name": "interest_rate_segments", "type": "list of LgtInterestRateSegment", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.6: los tramos de tipo del período, cada uno con sus días ya contados (`segment_days`). El cambio de tipo dentro del período de devengo no se deriva de las fechas: entra como la lista de tramos que el llamador construye."},
+        {"scope": "LgtDefaultInterestNewLiquidation", "name": "resolution_execution_deadline", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.5 in fine: «sin que el final del cómputo pueda ser posterior al plazo máximo para ejecutar la resolución». Ese plazo es un dato del procedimiento y no se reconstruye aquí."},
+        {"scope": "LgtDefaultInterestAccrual", "name": "sanction_suspension_before_voluntary_period_end", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 26.2.c) in fine: la suspensión de un recurso o reclamación contra una sanción no devenga interés hasta que termine el plazo de pago en período voluntario abierto por la resolución que pone fin a la vía administrativa. Hecho positivo del llamador, recongelado por el ADR 043 §4."}
+      ]
+    },
+    {
+      "id": "W6-LGT-02",
+      "wave": "6",
+      "module_name": "Lgt_late_filing_surcharge",
+      "target_file": "src/lgt/2026/lgt_late_filing_surcharge.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_late_filing_surcharge.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_late_filing_surcharge_oracle.catala_en.md",
+      "articles": ["LGT 27"],
+      "boundary_thresholds": ["1 %", "1 % por mes completo", "12 meses", "15 %", "25 %", "6 meses"],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "LgtLateFilingSurchargeApplicability", "name": "late_filing_surcharge_applies", "type": "boolean"},
+        {"scope": "LgtLateFilingSurchargeApplicability", "name": "enforcement_period_surcharges_also_chargeable", "type": "boolean"},
+        {"scope": "LgtLateFilingSurcharge", "name": "surcharge_percentage", "type": "decimal"},
+        {"scope": "LgtLateFilingSurcharge", "name": "late_filing_surcharge", "type": "money"},
+        {"scope": "LgtLateFilingSurcharge", "name": "interest_excluded_by_surcharge", "type": "boolean"},
+        {"scope": "LgtLateFilingSurchargeInterest", "name": "late_filing_interest_start_date", "type": "date"},
+        {"scope": "LgtLateFilingSurchargeInterest", "name": "interest_waived_from_presentation_to_voluntary_period_end", "type": "boolean"},
+        {"scope": "LgtLateFilingSurchargeWaiver", "name": "surcharge_waiver_applies", "type": "boolean"},
+        {"scope": "LgtLateFilingSurchargeReduction", "name": "surcharge_reduction_amount", "type": "money"},
+        {"scope": "LgtLateFilingSurchargeReduction", "name": "reduced_surcharge_amount", "type": "money"},
+        {"scope": "LgtLateFilingSurchargeReduction", "name": "reduction_requirements_met", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtLateFilingSurcharge", "name": "filing_deadline_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.2: «el término del plazo establecido para la presentación e ingreso» lo fija la normativa de cada tributo (art. 62.1), no la LGT. Entra como fecha del llamador."},
+        {"scope": "LgtLateFilingSurcharge", "name": "complete_months_of_delay", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.2: «cada mes completo de retraso», contado de fecha a fecha (ADR 003 §2.1 y §2.2). Catala 1.3.2 no da la diferencia entre dos fechas en meses —solo suma o resta un plazo fijo con `Date.add_round_down`—, así que el número de meses completos lo aporta el llamador (ADR 018 §7); el umbral de 12 meses sí se computa en el módulo."},
+        {"scope": "LgtLateFilingSurchargeInterest", "name": "liquidation_derived_from_late_declaration", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.2, párrafo cuarto: la regla se refiere a «las liquidaciones derivadas de declaraciones presentadas fuera de plazo». Que el acto sea una liquidación derivada de una declaración extemporánea es un hecho del procedimiento; el llamador lo aporta."},
+        {"scope": "LgtLateFilingSurchargeWaiver", "name": "administration_notice_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.2, letra a): fecha de notificación —o de notificación entendida— de la liquidación de la Administración, punto de partida del plazo de seis meses."},
+        {"scope": "LgtLateFilingSurchargeWaiver", "name": "sanction_derived_from_administration_regularisation", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.2, letra d): «que de la regularización efectuada por la Administración no derive la imposición de una sanción». La sanción es materia del Planner de sanciones (W6-SAN) y aquí entra como hecho, no se calcula."},
+        {"scope": "LgtLateFilingSurchargeReduction", "name": "surcharge_paid_within_voluntary_period", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.5: ingreso total del importe restante del recargo en el plazo del art. 62.2 abierto con la notificación de la liquidación del recargo. El plazo lo calcula `LgtAssessmentLiquidationDeadline` (W6-LGT-04); el cumplimiento es un hecho del llamador."},
+        {"scope": "LgtLateFilingSurchargeReduction", "name": "tax_debt_paid_within_voluntary_period", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.5: ingreso total de la deuda resultante de la autoliquidación extemporánea —al tiempo de su presentación o en el plazo del art. 62.2 de la liquidación derivada—. Hecho del llamador."},
+        {"scope": "LgtLateFilingSurchargeReduction", "name": "instalment_granted_with_guarantee", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 27.5, vía alternativa: aplazamiento o fraccionamiento concedido con garantía de aval o certificado de seguro de caución, solicitado al presentar o antes de la finalización del plazo del art. 62.2, e ingresos cumplidos en sus plazos."}
+      ]
+    },
+    {
+      "id": "W6-LGT-03",
+      "wave": "6",
+      "module_name": "Lgt_enforcement_surcharges",
+      "target_file": "src/lgt/2026/lgt_enforcement_surcharges.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_enforcement_surcharges.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_enforcement_surcharges_oracle.catala_en.md",
+      "articles": ["LGT 28"],
+      "boundary_thresholds": ["$0", "5 %", "10 %", "20 %"],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "LgtEnforcementSurcharge", "name": "enforcement_surcharge_type", "type": "LgtEnforcementSurchargeType"},
+        {"scope": "LgtEnforcementSurcharge", "name": "applicable_surcharge_percentage", "type": "decimal"},
+        {"scope": "LgtEnforcementSurcharge", "name": "enforcement_surcharge_amount", "type": "money"},
+        {"scope": "LgtEnforcementInterestCompatibility", "name": "interest_chargeable_from_enforcement_start", "type": "boolean"},
+        {"scope": "LgtEnforcementInterestCompatibility", "name": "enforcement_interest_base", "type": "money"},
+        {"scope": "LgtEnforcementInterestCompatibility", "name": "enforcement_interest_start_date", "type": "date"},
+        {"scope": "LgtEnforcementInterestCompatibility", "name": "enforcement_interest_end_date", "type": "date"}
+      ],
+      "consumes": [
+        {"scope": "LgtEnforcementSurcharge", "name": "paid_before_enforcement_notice", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 28.2: «antes de la notificación de la providencia de apremio». Que el pago total sea anterior a esa notificación es un hecho del procedimiento y lo acredita el llamador."},
+        {"scope": "LgtEnforcementSurcharge", "name": "paid_before_reduced_enforcement_deadline", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 28.3: «antes de la finalización del plazo previsto en el apartado 5 del artículo 62». El plazo del art. 62.5 pertenece al procedimiento de apremio, fuera de esta oleada: entra como hecho ya calificado (ADR 018 §10)."},
+        {"scope": "LgtEnforcementSurcharge", "name": "mutual_assistance_debt", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 28.6: deudas de titularidad de otros Estados o de entidades internacionales cuya actuación recaudatoria se realice en el marco de la asistencia mutua. Hecho del llamador; salvo que esa normativa establezca otra cosa."},
+        {"scope": "LgtEnforcementInterestCompatibility", "name": "enforcement_surcharge_type", "type": "LgtEnforcementSurchargeType", "from": "W6-LGT-03", "from_scope": "LgtEnforcementSurcharge", "from_name": "enforcement_surcharge_type", "status": null, "note": "Art. 28.5: la compatibilidad con los intereses depende del recargo exigible. Sale del propio módulo (`LgtEnforcementSurcharge.enforcement_surcharge_type`) para que la clasificación se haga una sola vez."}
+      ]
+    },
+    {
+      "id": "W6-LGT-04",
+      "wave": "6",
+      "module_name": "Lgt_voluntary_period_deadlines",
+      "target_file": "src/lgt/2026/lgt_voluntary_period_deadlines.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_voluntary_period_deadlines.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_voluntary_period_deadlines_oracle.catala_en.md",
+      "articles": ["LGT 62.1", "LGT 62.2"],
+      "boundary_thresholds": ["día uno", "día 15", "día 16", "día 20", "día cinco", "último día del mes"],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "LgtSelfAssessmentDeadline", "name": "voluntary_period_end_date", "type": "date"},
+        {"scope": "LgtAssessmentLiquidationDeadline", "name": "voluntary_period_end_date", "type": "date"},
+        {"scope": "LgtAssessmentLiquidationDeadline", "name": "first_half_of_month_notification", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtSelfAssessmentDeadline", "name": "tax_deadline_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 62.1: «en los plazos que establezca la normativa de cada tributo». El plazo no está en la LGT ni en las normas fijadas: lo aporta el llamador y el scope solo aplica el traslado al día hábil siguiente."},
+        {"scope": "LgtSelfAssessmentDeadline", "name": "deadline_is_statutory_holiday", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "RGR 11.2: «un día inhábil». El calendario de días inhábiles no está en `sources/`: el llamador dice si la fecha de vencimiento es inhábil por causa distinta del sábado, que el scope ya detecta con `Date.day_of_week` (ADR 003 §2.5.3)."},
+        {"scope": "LgtSelfAssessmentDeadline", "name": "next_business_day_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "RGR 11.2: «el primer día hábil siguiente». Es una fecha del calendario administrativo y la aporta el llamador cuando el vencimiento es inhábil."},
+        {"scope": "LgtAssessmentLiquidationDeadline", "name": "deadline_is_statutory_holiday", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 62.2 a) y b) «si éste no fuera hábil» y RGR 11.2: mismo dato del calendario que en el art. 62.1."},
+        {"scope": "LgtAssessmentLiquidationDeadline", "name": "next_business_day_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 62.2 a) y b) «hasta el inmediato hábil siguiente»: fecha del calendario administrativo, aportada por el llamador."}
+      ]
+    },
+    {
+      "id": "W6-LGT-05",
+      "wave": "6",
+      "module_name": "Lgt_prescription_periods",
+      "target_file": "src/lgt/2026/lgt_prescription_periods.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_prescription_periods.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_prescription_periods_oracle.catala_en.md",
+      "articles": ["LGT 66", "LGT 66 bis"],
+      "boundary_thresholds": ["4 años", "10 años"],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "LgtPrescriptionPeriod", "name": "prescription_years", "type": "integer"},
+        {"scope": "LgtCompensationCheckPeriod", "name": "check_right_prescription_years", "type": "integer"},
+        {"scope": "LgtCompensationCheckPeriod", "name": "check_right_prescription_start_date", "type": "date"}
+      ],
+      "consumes": [
+        {"scope": "LgtCompensationCheckPeriod", "name": "filing_deadline_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 66 bis.2: «el plazo reglamentario establecido para presentar la declaración o autoliquidación correspondiente al ejercicio o periodo impositivo en que se generó el derecho». Lo fija la normativa de cada tributo y no está en `sources/`."},
+        {"scope": "LgtCompensationCheckPeriod", "name": "compensated_bases_or_applied_deductions_to_check", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 66 bis.1 y 66 bis.2: el plazo de diez años solo alcanza a las bases o cuotas compensadas o pendientes de compensación y a las deducciones aplicadas o pendientes de aplicación. Si la comprobación es de otra materia, rige el plazo general del art. 66."}
+      ]
+    },
+    {
+      "id": "W6-LGT-06",
+      "wave": "6",
+      "module_name": "Lgt_prescription_computation",
+      "target_file": "src/lgt/2026/lgt_prescription_computation.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_prescription_computation.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_prescription_computation_oracle.catala_en.md",
+      "articles": ["LGT 67"],
+      "boundary_thresholds": [],
+      "edge_classes": ["boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "LgtPrescriptionStartDate", "name": "prescription_start_date", "type": "optional of date"}
+      ],
+      "consumes": [
+        {"scope": "LgtPrescriptionStartDate", "name": "filing_deadline_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.1, caso a): «el plazo reglamentario para presentar la correspondiente declaración o autoliquidación». Lo fija la normativa de cada tributo."},
+        {"scope": "LgtPrescriptionStartDate", "name": "voluntary_period_end_date", "type": "date", "from": "W6-LGT-04", "from_scope": "LgtAssessmentLiquidationDeadline", "from_name": "voluntary_period_end_date", "status": null, "note": "Art. 67.1, caso b): «desde el día siguiente a aquel en que finalice el plazo de pago en período voluntario». La fecha final de ese plazo la publica el ticket W6-LGT-04."},
+        {"scope": "LgtPrescriptionStartDate", "name": "accrual_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.1, párrafo segundo: en los tributos de cobro periódico por recibo el plazo empieza el día de devengo del tributo, sin sumar un día. Es la fecha de devengo de `Fiscal_types.TaxPeriod.accrual_date`, que el llamador aporta ya calculada (ADR 001 y ADR 003 §2.4; ADR 029 §1.1)."},
+        {"scope": "LgtPrescriptionStartDate", "name": "refund_deadline_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.1, casos c) y d): «el plazo para solicitar la correspondiente devolución derivada de la normativa de cada tributo» y «los plazos establecidos para efectuar las devoluciones». No están en `sources/`."},
+        {"scope": "LgtPrescriptionStartDate", "name": "latest_collection_action_notice_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.2, párrafo tercero: «desde la notificación de la última actuación recaudatoria practicada al deudor principal o a cualquiera de los responsables solidarios», para los responsables subsidiarios."},
+        {"scope": "LgtPrescriptionStartDate", "name": "responsibility_facts_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 67.2, párrafo segundo: «los hechos que constituyan el presupuesto de la responsabilidad» y «se iniciará a partir del momento en que tales hechos hubieran tenido lugar». Fecha del hecho del que responde el responsable solidario, distinta del devengo del art. 67.1; el día inicial es el siguiente (ADR 029 §1.2)."}
+      ]
+    },
+    {
+      "id": "W6-LGT-07",
+      "wave": "6",
+      "module_name": "Lgt_prescription_interruption",
+      "target_file": "src/lgt/2026/lgt_prescription_interruption.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_prescription_interruption.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_prescription_interruption_oracle.catala_en.md",
+      "articles": ["LGT 68"],
+      "boundary_thresholds": [],
+      "edge_classes": ["empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "LgtPrescriptionInterruption", "name": "interruptive_acts_count", "type": "integer"},
+        {"scope": "LgtPrescriptionInterruption", "name": "interruption_occurred", "type": "boolean"},
+        {"scope": "LgtPrescriptionInterruption", "name": "prescription_restart_date", "type": "optional of date"},
+        {"scope": "LgtPrescriptionInterruption", "name": "restart_waits_for_firm_resolution", "type": "boolean"},
+        {"scope": "LgtPrescriptionInterruption", "name": "interruption_extends_to_other_obligors", "type": "LgtInterruptionExtension"},
+        {"scope": "LgtPrescriptionInterruption", "name": "interruption_extends_to_connected_obligations", "type": "LgtInterruptionExtension"},
+        {"scope": "LgtPrescriptionInterruption", "name": "restart_state", "type": "LgtPrescriptionRestartState"},
+        {"scope": "LgtPrescriptionInterruption", "name": "acts_chronologically_ordered", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtPrescriptionInterruption", "name": "prescribed_right", "type": "Lgt_prescription_periods.LgtPrescribedRight", "from": "W6-LGT-05", "from_scope": "LgtPrescriptionPeriod", "from_name": "prescribed_right", "status": "mismatch", "note": "Art. 68.1 a 68.4: cada letra del art. 66 tiene su lista de actos interruptivos, así que el derecho que se computa selecciona la lista aplicable. La enumeración vive en `Lgt_prescription_periods` (W6-LGT-05) y llega por `> Using`; el valor lo aporta el llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPrescriptionInterruption", "name": "interruptive_acts", "type": "list of LgtInterruptiveAct", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68: el encargo pide la interrupción como lista de fechas de actos interruptivos. Cada acto entra con su fecha y su clase; el scope filtra los que interrumpen el derecho computado y no valora si el acto es válido."},
+        {"scope": "LgtPrescriptionInterruption", "name": "firm_resolution_notice_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.7, párrafo primero: cuando la interrupción es por recurso contencioso-administrativo, acciones civiles o penales, remisión del tanto de culpa o denuncia, el cómputo se reinicia cuando la Administración recibe la notificación de la resolución firme. Fecha del procedimiento judicial, fuera de `sources/`."},
+        {"scope": "LgtPrescriptionInterruption", "name": "insolvency_conclusion_firm_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.7, párrafo segundo: tras la declaración de concurso, el cómputo se reinicia cuando adquiere firmeza la resolución judicial de conclusión del concurso. Fecha del procedimiento concursal, fuera de `sources/`."},
+        {"scope": "LgtPrescriptionInterruption", "name": "obligation_is_joint_shared", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.8, párrafo primero: la interrupción se extiende a todos los obligados «No obstante, si la obligación es mancomunada y solo se reclama a uno de los obligados tributarios la parte que le corresponde, el plazo no se interrumpe para los demás». Hecho del llamador."},
+        {"scope": "LgtPrescriptionInterruption", "name": "claim_limited_to_one_obligor", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.8, párrafo primero: junto con `obligation_is_joint_shared` decide la extensión de la interrupción a los demás obligados."},
+        {"scope": "LgtPrescriptionInterruption", "name": "administrative_court_suspension_agreed", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 68.7, párrafo tercero: «Lo dispuesto en este apartado no será aplicable al plazo de prescripción del derecho de la Administración tributaria para exigir el pago cuando no se hubiera acordado la suspensión en vía contencioso-administrativa». Hecho del llamador; solo afecta al derecho b) (ADR 029 §2.2)."}
+      ]
+    }
+  ]
+}

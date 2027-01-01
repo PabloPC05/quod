@@ -1,0 +1,398 @@
+{
+  "wave": "4",
+  "source_norm": "LIVA_37_1992",
+  "tickets": [
+    {
+      "id": "W4-IVA-01",
+      "wave": "4",
+      "module_name": "Iva_taxable_base",
+      "target_file": "src/iva/2026/iva_taxable_base.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_taxable_base.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_taxable_base_oracle.catala_en.md",
+      "articles": ["LIVA 78"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaTaxableBase", "name": "taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaTaxableBase", "name": "consideration_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el importe total de la contraprestación de las operaciones sujetas al mismo procedente del destinatario o de terceras personas» (art. 78.uno)."},
+        {"scope": "IvaTaxableBase", "name": "vat_quota_not_expressly_charged_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: cuota del Impuesto que grava la operación y no se repercutió expresamente en factura (art. 78.cuatro)."},
+        {"scope": "IvaTaxableBase", "name": "express_vat_repercussion_is_mandatory", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la repercusión expresa del impuesto sobre la operación es obligatoria, de modo que la excepción 1.ª del art. 78.cuatro concurre cuando el booleano es falso y la cuota se resta entonces de la base (ADR 026 §1.3). Su determinación depende de los arts. 84, 86 y 88 de la Ley."}
+      ]
+    },
+    {
+      "id": "W4-IVA-02",
+      "wave": "4",
+      "module_name": "Iva_base_special_rules",
+      "target_file": "src/iva/2026/iva_base_special_rules.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_base_special_rules.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_base_special_rules_oracle.catala_en.md",
+      "articles": ["LIVA 79"],
+      "boundary_thresholds": ["$0", "0"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["goods_market_value", "services_market_value"],
+      "produces": [
+        {"scope": "IvaNonMonetaryConsideration", "name": "taxable_base", "type": "money"},
+        {"scope": "IvaMixedOperationSplit", "name": "split_applies", "type": "boolean"},
+        {"scope": "IvaMixedOperationSplit", "name": "goods_taxable_base", "type": "money"},
+        {"scope": "IvaMixedOperationSplit", "name": "services_taxable_base", "type": "money"},
+        {"scope": "IvaSelfConsumptionBase", "name": "taxable_base", "type": "money"},
+        {"scope": "IvaLinkedPartyBase", "name": "market_value_rule_applies", "type": "boolean"},
+        {"scope": "IvaLinkedPartyBase", "name": "taxable_base", "type": "money"},
+        {"scope": "IvaCommissionBase", "name": "taxable_base", "type": "money"},
+        {"scope": "IvaInvestmentGoldSuppliedBase", "name": "taxable_base", "type": "money"},
+        {"scope": "IvaForeignCurrencyBase", "name": "taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaNonMonetaryConsideration", "name": "value_by_self_consumption_rules", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «los importes que resulten de aplicar las reglas previstas en los apartados tres y cuatro» del art. 79."},
+        {"scope": "IvaLinkedPartyBase", "name": "normal_market_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «valor normal de mercado» del art. 79.cinco, determinado con los criterios de sus párrafos finales; ni el art. 16 del texto refundido que cita la Ley ni esas reglas están fijados en sources/."},
+        {"scope": "IvaForeignCurrencyBase", "name": "bank_of_spain_selling_rate_at_accrual", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el tipo de cambio vendedor, fijado por el Banco de España, que esté vigente en el momento del devengo» (art. 79.once)."}
+      ]
+    },
+    {
+      "id": "W4-IVA-03",
+      "wave": "4",
+      "module_name": "Iva_base_modification",
+      "target_file": "src/iva/2026/iva_base_modification.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_base_modification.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_base_modification_oracle.catala_en.md",
+      "articles": ["LIVA 80"],
+      "boundary_thresholds": ["$50.00", "$6,010,121.04", "1 año", "6 meses", "2 meses"],
+      "edge_classes": ["boundary_dates", "negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_credit_amount"],
+      "produces": [
+        {"scope": "IvaBaseReduction", "name": "modified_taxable_base", "type": "money"},
+        {"scope": "IvaInsolvencyBaseReduction", "name": "reduction_applies", "type": "boolean"},
+        {"scope": "IvaInsolvencyBaseReduction", "name": "modified_taxable_base", "type": "money"},
+        {"scope": "IvaInsolvencyBaseReduction", "name": "reinstatement_required", "type": "boolean"},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "uncollectible_credit_amount", "type": "money"},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "reduction_applies", "type": "boolean"},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "reduction_deadline", "type": "date"},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "modified_taxable_base", "type": "money"},
+        {"scope": "IvaBaseModificationExclusion", "name": "base_modification_is_prohibited", "type": "boolean"},
+        {"scope": "IvaBaseModificationExclusion", "name": "modifiable_amount", "type": "money"},
+        {"scope": "IvaTreasuryCreditOnModification", "name": "treasury_credit_amount", "type": "money"},
+        {"scope": "IvaTreasuryCreditOnModification", "name": "recipient_is_also_debtor", "type": "boolean"},
+        {"scope": "IvaProvisionalTaxableBase", "name": "taxable_base", "type": "money"},
+        {"scope": "IvaProvisionalTaxableBase", "name": "taxable_base_is_provisional", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaInsolvencyBaseReduction", "name": "insolvency_debtor_report_deadline_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el fin del plazo máximo fijado en el número 5.º del apartado 1 del artículo 21 de la Ley 22/2003, de 9 de julio, Concursal». La Ley Concursal no está fijada en sources/."},
+        {"scope": "IvaInsolvencyBaseReduction", "name": "insolvency_conclusion_ground", "type": "IvaInsolvencyConclusionGround", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: causa de conclusión del concurso del art. 176.1, apartados 1.º, 4.º y 5.º de la Ley Concursal, que se recibe calificada."},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "annual_volume_of_operations_previous_year", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «volumen de operaciones, calculado conforme a lo dispuesto en el artículo 121 de esta Ley» del año natural inmediato anterior."},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "unpaid_credit_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe del crédito total o parcialmente impagado sobre el que se practica la reducción proporcional del art. 80.cuatro."},
+        {"scope": "IvaInsolvencyBaseReduction", "name": "unpaid_taxable_base_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: base imponible correspondiente a las cuotas repercutidas impagadas cuya reducción permite el art. 80.tres."},
+        {"scope": "IvaUncollectibleCreditReduction", "name": "total_credit_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: importe total del crédito correspondiente a la operación, incluida la cuota repercutida; es el denominador de la proporción de impago del art. 80.cuatro."}
+      ]
+    },
+    {
+      "id": "W4-IVA-04",
+      "wave": "4",
+      "module_name": "Iva_tax_rate",
+      "target_file": "src/iva/2026/iva_tax_rate.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_tax_rate.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_tax_rate_oracle.catala_en.md",
+      "articles": ["LIVA 90", "LIVA 91"],
+      "boundary_thresholds": ["$0", "21 %", "10 %", "4 %", "0 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaTaxableEvent", "name": "is_subject_to_tax", "type": "boolean"},
+        {"scope": "IvaTaxableEvent", "name": "is_exempt_from_tax", "type": "boolean"},
+        {"scope": "IvaTaxableEvent", "name": "is_taxable_operation", "type": "boolean"},
+        {"scope": "IvaTaxRate", "name": "applicable_rate_class", "type": "IvaTaxRateClass"},
+        {"scope": "IvaTaxRate", "name": "applicable_tax_rate", "type": "decimal"},
+        {"scope": "IvaTaxRate", "name": "tax_rate_applies", "type": "boolean"},
+        {"scope": "IvaTaxAmount", "name": "accrued_vat_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaTaxableEvent", "name": "operation_qualification", "type": "IvaOperationQualification", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: la sujeción y la exención de la operación (arts. 4, 5, 7 y 20 a 25). El art. 20 no se enumera: la calificación entra como una de las tres clases."},
+        {"scope": "IvaTaxRate", "name": "operation_rate_class", "type": "IvaTaxRateClass", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: clase de tipo que corresponde al bien, servicio o ejecución de obra. Los apartados uno, dos y cuatro del art. 91 se enumeran con criterios cualitativos que no son calculables."},
+        {"scope": "IvaTaxRate", "name": "accrual_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de devengo de la operación, porque «El tipo impositivo aplicable a cada operación será el vigente en el momento del devengo» (art. 90.dos)."},
+        {"scope": "IvaTaxAmount", "name": "taxable_base", "type": "money", "from": "W4-IVA-01", "from_scope": "IvaTaxableBase", "from_name": "taxable_base", "status": "pending", "note": "Base imponible de los arts. 78 y 79, publicada por W4-IVA-01 y W4-IVA-02."}
+      ]
+    },
+    {
+      "id": "W4-IVA-05",
+      "wave": "4",
+      "module_name": "Iva_deduction_right",
+      "target_file": "src/iva/2026/iva_deduction_right.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_deduction_right.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_deduction_right_oracle.catala_en.md",
+      "articles": ["LIVA 92", "LIVA 93", "LIVA 94"],
+      "boundary_thresholds": ["$0", "0 %", "100 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_income_amount"],
+      "produces": [
+        {"scope": "IvaDeductionRight", "name": "deduction_right_arises", "type": "boolean"},
+        {"scope": "IvaDeductionRight", "name": "deductible_quota_amount", "type": "money"},
+        {"scope": "IvaDeductionTaxpayerRequirement", "name": "may_exercise_deduction_right", "type": "boolean"},
+        {"scope": "IvaDeductionTaxpayerRequirement", "name": "deduction_under_articles_111_to_113_applies", "type": "boolean"},
+        {"scope": "IvaActivityAllocationDeduction", "name": "deductible_percentage", "type": "decimal"},
+        {"scope": "IvaActivityAllocationDeduction", "name": "deductible_amount", "type": "money"},
+        {"scope": "IvaDestinationOperationDeduction", "name": "operation_originates_deduction_right", "type": "boolean"},
+        {"scope": "IvaOccasionalTransportDeduction", "name": "deductible_amount", "type": "money"},
+        {"scope": "IvaDeductionCap", "name": "admissible_amount", "type": "money"},
+        {"scope": "IvaDeductionCap", "name": "deduction_is_admitted", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaDeductionRight", "name": "quota_origin", "type": "IvaDeductibleQuotaOrigin", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: origen de la cuota (art. 92.uno, números 1.º a 4.º), incluidos los supuestos de los arts. 9.1.º c) y d), 84.uno.2.º y 4.º y 140 quinquies, que se citan y no se modelan."},
+        {"scope": "IvaActivityAllocationDeduction", "name": "subject_operations_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el importe total, excluido el Impuesto sobre el Valor Añadido, determinado para cada año natural, de las entregas de bienes y prestaciones de servicios de las operaciones sujetas» (art. 93.cinco)."},
+        {"scope": "IvaActivityAllocationDeduction", "name": "total_income_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el total de ingresos que obtenga el sujeto pasivo en cada año natural por el conjunto de su actividad» (art. 93.cinco)."},
+        {"scope": "IvaOccasionalTransportDeduction", "name": "quota_that_would_be_charged_if_not_exempt", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «la cuota del impuesto que procedería repercutir si la entrega no estuviese exenta» (art. 94.dos)."}
+      ]
+    },
+    {
+      "id": "W4-IVA-06",
+      "wave": "4",
+      "module_name": "Iva_deduction_limits",
+      "target_file": "src/iva/2026/iva_deduction_limits.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_deduction_limits.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_deduction_limits_oracle.catala_en.md",
+      "articles": ["LIVA 95", "LIVA 96"],
+      "boundary_thresholds": ["0 %", "50 %", "100 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaAffectationDeduction", "name": "deductible_share", "type": "decimal"},
+        {"scope": "IvaInvestmentGoodsAffectationDeduction", "name": "applied_business_use_share", "type": "decimal"},
+        {"scope": "IvaInvestmentGoodsAffectationDeduction", "name": "regularisation_required", "type": "boolean"},
+        {"scope": "IvaNonDeductibleExpenses", "name": "deductible_amount", "type": "money"},
+        {"scope": "IvaNonDeductibleExpenses", "name": "prorrata_rule_applies", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaNonDeductibleExpenses", "name": "fiscally_deductible_for_irpf_or_corporate_income_tax", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: para los servicios de desplazamiento, hostelería y restauración, «salvo que el importe de los mismos tuviera la consideración de gasto fiscalmente deducible a efectos del Impuesto sobre la Renta de las Personas Físicas o del Impuesto sobre Sociedades» (art. 96.uno.6.º)."},
+        {"scope": "IvaInvestmentGoodsAffectationDeduction", "name": "proven_effective_business_use_share", "type": "optional of decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el grado efectivo de utilización de los bienes en el desarrollo de la actividad» cuando se acredite uno distinto del inicial (art. 95.tres, regla 3.ª)."}
+      ]
+    },
+    {
+      "id": "W4-IVA-07",
+      "wave": "4",
+      "module_name": "Iva_deduction_requirements",
+      "target_file": "src/iva/2026/iva_deduction_requirements.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_deduction_requirements.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_deduction_requirements_oracle.catala_en.md",
+      "articles": ["LIVA 97", "LIVA 98"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaDeductionFormalRequirements", "name": "deduction_exercisable", "type": "boolean"},
+        {"scope": "IvaDeductionFormalRequirements", "name": "deductible_amount", "type": "money"},
+        {"scope": "IvaDeductionAccrual", "name": "deduction_right_accrual_date", "type": "date"}
+      ],
+      "consumes": [
+        {"scope": "IvaDeductionFormalRequirements", "name": "supporting_document_class", "type": "IvaDeductionSupportingDocumentClass", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: documento justificativo del derecho a la deducción (art. 97.uno, números 1.º a 5.º)."},
+        {"scope": "IvaDeductionFormalRequirements", "name": "share_of_base_and_quota_stated_in_invoice", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «la porción de base imponible y cuota repercutida a cada uno de los destinatarios» del art. 97.cuatro."},
+        {"scope": "IvaDeductionAccrual", "name": "delivery_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de la entrega ocasional de medios de transporte nuevos del art. 98.tres."}
+      ]
+    },
+    {
+      "id": "W4-IVA-08",
+      "wave": "4",
+      "module_name": "Iva_deduction_exercise",
+      "target_file": "src/iva/2026/iva_deduction_exercise.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_deduction_exercise.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_deduction_exercise_oracle.catala_en.md",
+      "articles": ["LIVA 99", "LIVA 100"],
+      "boundary_thresholds": ["4 años"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaSupportedQuotaTiming", "name": "quota_supported_date", "type": "date"},
+        {"scope": "IvaDestinationRectification", "name": "rectification_required", "type": "boolean"},
+        {"scope": "IvaDeductionExerciseDeadline", "name": "deduction_exercise_deadline", "type": "date"},
+        {"scope": "IvaDeductionExerciseDeadline", "name": "deduction_period_rectification_available", "type": "boolean"},
+        {"scope": "IvaDeductionExerciseDeadline", "name": "deduction_right_has_lapsed", "type": "boolean"},
+        {"scope": "IvaExcessCompensation", "name": "compensation_deadline", "type": "date"},
+        {"scope": "IvaExcessCompensation", "name": "compensation_available", "type": "boolean"},
+        {"scope": "IvaExcessCompensation", "name": "compensation_applies", "type": "boolean"},
+        {"scope": "IvaExcessCompensation", "name": "pending_excess_after_compensation", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaDeductionExerciseDeadline", "name": "deduction_right_accrual_date", "type": "date", "from": "W4-IVA-07", "from_scope": "IvaDeductionAccrual", "from_name": "deduction_right_accrual_date", "status": "pending", "note": "Dato del llamador: fecha de nacimiento del derecho a deducir del art. 98, publicada por W4-IVA-07."},
+        {"scope": "IvaExcessCompensation", "name": "origin_period_filing_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha de presentación de la declaración-liquidación en que se origina el exceso (art. 99.cinco)."},
+        {"scope": "IvaExcessCompensation", "name": "excess_amount", "type": "money", "from": "W4-IVA-14", "from_scope": "IvaPeriodSettlement", "from_name": "excess_amount", "status": "pending", "note": "Dato del llamador: «el exceso» de las deducciones procedentes sobre las cuotas devengadas del mismo periodo de liquidación (art. 99.cinco), que publica W4-IVA-14."}
+      ]
+    },
+    {
+      "id": "W4-IVA-09",
+      "wave": "4",
+      "module_name": "Iva_prorrata_general",
+      "target_file": "src/iva/2026/iva_prorrata_general.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_prorrata_general.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_prorrata_general_oracle.catala_en.md",
+      "articles": ["LIVA 102", "LIVA 103", "LIVA 104"],
+      "boundary_thresholds": ["0 %", "10 %", "100 %"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["operations_not_granting_deduction_amount", "operations_not_computable_amount"],
+      "produces": [
+        {"scope": "IvaProrrataApplicability", "name": "prorrata_rule_applies", "type": "boolean"},
+        {"scope": "IvaProrrataApplicability", "name": "full_deduction_applies", "type": "boolean"},
+        {"scope": "IvaProrrataClass", "name": "special_prorrata_applies", "type": "boolean"},
+        {"scope": "IvaProrrataClass", "name": "general_exceeds_special_by_ten_percent_or_more", "type": "boolean"},
+        {"scope": "IvaGeneralProrrataPercentage", "name": "deduction_percentage", "type": "optional of integer"},
+        {"scope": "IvaGeneralProrrataPercentage", "name": "deduction_percentage_defined", "type": "boolean"},
+        {"scope": "IvaProrrataDeductionAmount", "name": "deductible_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaGeneralProrrataPercentage", "name": "operations_granting_deduction_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el importe total, determinado para cada año natural, de las entregas de bienes y prestaciones de servicios que originen el derecho a la deducción» (art. 104.dos.1.º)."},
+        {"scope": "IvaGeneralProrrataPercentage", "name": "operations_not_computable_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: agregado de las operaciones que no se computan en ninguno de los términos del art. 104.tres (establecimientos permanentes fuera del territorio, cuotas del Impuesto que gravaron esas operaciones, entregas y exportaciones de bienes de inversión, operaciones inmobiliarias o financieras no habituales, operaciones no sujetas del art. 7 y autoconsumos del art. 9.1.º d)), que exige la calificación de cada operación."},
+        {"scope": "IvaProrrataClass", "name": "general_prorrata_deduction_total", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el montante total de las cuotas deducibles en un año natural por aplicación de la regla de prorrata general» (art. 103.dos.2.º)."}
+      ]
+    },
+    {
+      "id": "W4-IVA-10",
+      "wave": "4",
+      "module_name": "Iva_prorrata_special",
+      "target_file": "src/iva/2026/iva_prorrata_special.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_prorrata_special.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_prorrata_special_oracle.catala_en.md",
+      "articles": ["LIVA 105", "LIVA 106"],
+      "boundary_thresholds": ["0 %", "100 %", "3 años"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["last_three_years_total_amount"],
+      "produces": [
+        {"scope": "IvaProvisionalProrrataPercentage", "name": "provisional_deduction_percentage", "type": "optional of integer"},
+        {"scope": "IvaProvisionalProrrataPercentage", "name": "provisional_percentage_is_the_previous_definitive", "type": "boolean"},
+        {"scope": "IvaDefinitiveProrrataAndRegularisation", "name": "definitive_deduction_amount", "type": "money"},
+        {"scope": "IvaDefinitiveProrrataAndRegularisation", "name": "provisional_regularisation_amount", "type": "money"},
+        {"scope": "IvaInterruptedActivityProrrata", "name": "definitive_deduction_percentage", "type": "optional of integer"},
+        {"scope": "IvaSpecialProrrataDeduction", "name": "deductible_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IvaProvisionalProrrataPercentage", "name": "previous_year_definitive_percentage", "type": "optional of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el fijado como definitivo para el año precedente» (art. 105.uno)."},
+        {"scope": "IvaDefinitiveProrrataAndRegularisation", "name": "definitive_deduction_percentage", "type": "integer", "from": "W4-IVA-09", "from_scope": "IvaGeneralProrrataPercentage", "from_name": "definitive_deduction_percentage", "status": "pending", "note": "Porcentaje definitivo del año, que publica la prorrata general de W4-IVA-09 con las operaciones del propio año."},
+        {"scope": "IvaSpecialProrrataDeduction", "name": "deduction_percentage", "type": "integer", "from": "W4-IVA-09", "from_scope": "IvaGeneralProrrataPercentage", "from_name": "deduction_percentage", "status": "pending", "note": "Porcentaje de la prorrata general del art. 104 al que remite el art. 106.uno.3.ª."}
+      ]
+    },
+    {
+      "id": "W4-IVA-11",
+      "wave": "4",
+      "module_name": "Iva_investment_goods_regularisation",
+      "target_file": "src/iva/2026/iva_investment_goods_regularisation.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_investment_goods_regularisation.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_investment_goods_regularisation_oracle.catala_en.md",
+      "articles": ["LIVA 107", "LIVA 108", "LIVA 109"],
+      "boundary_thresholds": ["10 puntos", "5 años", "10 años", "500.000 pesetas"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaInvestmentGoodConcept", "name": "is_investment_good", "type": "boolean"},
+        {"scope": "IvaInvestmentGoodsRegularisationYears", "name": "regularisation_years", "type": "integer"},
+        {"scope": "IvaInvestmentGoodsRegularisationYears", "name": "regularisation_first_year", "type": "integer"},
+        {"scope": "IvaInvestmentGoodsRegularisationYears", "name": "regularisation_last_year", "type": "integer"},
+        {"scope": "IvaInvestmentGoodsRegularisationTrigger", "name": "regularisation_applies", "type": "boolean"},
+        {"scope": "IvaInvestmentGoodsRegularisationTrigger", "name": "difference_exceeds_ten_points", "type": "boolean"},
+        {"scope": "IvaInvestmentGoodsRegularisationAmount", "name": "regularisation_amount", "type": "money"},
+        {"scope": "IvaInvestmentGoodsRegularisationAmount", "name": "regularisation_amount_is_complementary_income", "type": "boolean"},
+        {"scope": "IvaInvestmentGoodsRegularisationAmount", "name": "regularisation_period_of_liquidation", "type": "IvaRegularisationLiquidationPeriod"},
+        {"scope": "IvaInvestmentGoodsRegularisationExclusion", "name": "regularisation_required", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaInvestmentGoodsRegularisationYears", "name": "effective_use_or_entry_into_service_year", "type": "optional of integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: año en que se inician «la utilización efectiva o entrada en funcionamiento» del bien, cuando es posterior a su adquisición o importación (art. 107.uno, párrafo segundo, y 107.tres)."},
+        {"scope": "IvaInvestmentGoodConcept", "name": "other_good_value_below_the_applicable_threshold", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: concurrencia del art. 108.dos.5.º («quinientas mil pesetas»). La equivalencia en euros no está en el texto fijado: el tipo de conversión de la Ley 46/1998 no está en sources/ y el precepto no se ha actualizado (ADR 014 §4)."},
+        {"scope": "IvaInvestmentGoodsRegularisationAmount", "name": "definitive_deduction_percentage", "type": "integer", "from": "W4-IVA-10", "from_scope": "IvaDefinitiveProrrataAndRegularisation", "from_name": "definitive_deduction_percentage", "status": "pending", "note": "Porcentaje de deducción definitivo del año que se regulariza, que publican las prorratas de W4-IVA-09 y W4-IVA-10."}
+      ]
+    },
+    {
+      "id": "W4-IVA-12",
+      "wave": "4",
+      "module_name": "Iva_investment_goods_delivery",
+      "target_file": "src/iva/2026/iva_investment_goods_delivery.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_investment_goods_delivery.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_investment_goods_delivery_oracle.catala_en.md",
+      "articles": ["LIVA 110"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "single_regularisation_applies", "type": "boolean"},
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "remaining_regularisation_years", "type": "integer"},
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "complementary_deduction_amount", "type": "money"},
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "complementary_income_amount", "type": "money"},
+        {"scope": "IvaInvestmentGoodsDeliveryExclusion", "name": "article_110_applies", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "regularisation_last_year", "type": "integer", "from": "W4-IVA-11", "from_scope": "IvaInvestmentGoodsRegularisationYears", "from_name": "regularisation_last_year", "status": "pending", "note": "Dato del llamador: último año del período de regularización del art. 107, que publica W4-IVA-11."},
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "deduction_for_the_remaining_years_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: deducción que corresponde por los años que quedan del período de regularización, calculada con el procedimiento del art. 109 para cada año."},
+        {"scope": "IvaInvestmentGoodsDeliveryRegularisation", "name": "vat_charged_on_the_delivery_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el importe de la cuota devengada por la entrega del bien» (art. 110.uno.1.º, párrafo segundo)."}
+      ]
+    },
+    {
+      "id": "W4-IVA-13",
+      "wave": "4",
+      "module_name": "Iva_refund",
+      "target_file": "src/iva/2026/iva_refund.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_refund.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_refund_oracle.catala_en.md",
+      "articles": ["LIVA 115"],
+      "boundary_thresholds": ["$0", "6 meses"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaRefundOfCreditBalance", "name": "refundable_amount", "type": "money"},
+        {"scope": "IvaRefundOfCreditBalance", "name": "refund_request_available", "type": "boolean"},
+        {"scope": "IvaRefundOfCreditBalance", "name": "period_of_liquidation_is_monthly", "type": "boolean"},
+        {"scope": "IvaRefundAdministrationDeadline", "name": "provisional_assessment_deadline", "type": "date"},
+        {"scope": "IvaRefundAdministrationDeadline", "name": "automatic_refund_applies", "type": "boolean"},
+        {"scope": "IvaRefundAdministrationDeadline", "name": "late_payment_interest_accrual_start_date", "type": "date"}
+      ],
+      "consumes": [
+        {"scope": "IvaRefundOfCreditBalance", "name": "credit_balance_at_year_end", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «el saldo a su favor existente a 31 de diciembre de cada año» (art. 115.uno)."},
+        {"scope": "IvaRefundAdministrationDeadline", "name": "self_assessment_filing_deadline_end_date", "type": "date", "from": "W4-IVA-14", "from_scope": "IvaSettlementFilingDeadline", "from_name": "self_assessment_filing_deadline_end_date", "status": "pending", "note": "Dato del llamador: término del plazo de presentación de la autoliquidación, que el RIVA art. 71.4 fija (ticket W4-IVA-14)."},
+        {"scope": "IvaRefundAdministrationDeadline", "name": "payment_order_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: fecha del ordenamiento del pago de la devolución, que decide el devengo del interés de demora."}
+      ]
+    },
+    {
+      "id": "W4-IVA-14",
+      "wave": "4",
+      "module_name": "Iva_period_settlement",
+      "target_file": "src/iva/2026/iva_period_settlement.catala_en.md",
+      "test_file": "src/iva/tests/test_iva_period_settlement.catala_en.md",
+      "oracle_test_file": "src/iva/tests/test_iva_period_settlement_oracle.catala_en.md",
+      "articles": ["RIVA 71"],
+      "boundary_thresholds": ["$6,010,121.04", "20 días", "30 días"],
+      "edge_classes": ["boundary_dates", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IvaSettlementPeriod", "name": "settlement_period_class", "type": "IvaSettlementPeriodClass"},
+        {"scope": "IvaSettlementPeriod", "name": "monthly_settlement_required", "type": "boolean"},
+        {"scope": "IvaSettlementFilingDeadline", "name": "filing_deadline", "type": "date"},
+        {"scope": "IvaSettlementFilingDeadline", "name": "filing_deadline_day", "type": "integer"},
+        {"scope": "IvaPeriodSettlement", "name": "settlement_result", "type": "money"},
+        {"scope": "IvaPeriodSettlement", "name": "amount_to_pay", "type": "money"},
+        {"scope": "IvaPeriodSettlement", "name": "amount_to_compensate", "type": "money"},
+        {"scope": "IvaPeriodSettlement", "name": "amount_to_refund", "type": "money"},
+        {"scope": "IvaPeriodSettlement", "name": "final_balance_after_compensation", "type": "money"},
+        {"scope": "IvaSettlementObligations", "name": "periodic_self_assessment_required", "type": "boolean"},
+        {"scope": "IvaSettlementObligations", "name": "annual_summary_return_required", "type": "boolean"},
+        {"scope": "IvaSettlementObligations", "name": "electronic_filing_required", "type": "boolean"},
+        {"scope": "IvaInsolvencyPeriodSettlement", "name": "two_declarations_required", "type": "boolean"},
+        {"scope": "IvaInsolvencyPeriodSettlement", "name": "compensation_between_both_declarations_available", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "IvaPeriodSettlement", "name": "accrued_vat_amount", "type": "money", "from": "W4-IVA-04", "from_scope": "IvaTaxAmount", "from_name": "accrued_vat_amount", "status": "pending", "note": "Cuota devengada total del periodo, que publica el módulo de tipos de W4-IVA-04."},
+        {"scope": "IvaPeriodSettlement", "name": "deductible_vat_amount", "type": "money", "from": "W4-IVA-10", "from_scope": "IvaDefinitiveProrrataAndRegularisation", "from_name": "deductible_vat_amount", "status": "pending", "note": "Cuota deducible total del periodo, que resulta de los tickets de deducciones y prorrata (W4-IVA-05 a W4-IVA-10)."},
+        {"scope": "IvaSettlementPeriod", "name": "annual_volume_of_operations_previous_year", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: «volumen de operaciones, calculado conforme a lo dispuesto en el artículo 121 de la Ley del Impuesto» del año natural inmediato anterior (RIVA art. 71.3.1.º)."},
+        {"scope": "IvaSettlementFilingDeadline", "name": "period_end_date", "type": "date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador: último día del periodo de liquidación, que fija el mes y el año del plazo del RIVA art. 71.4."}
+      ]
+    }
+  ]
+}

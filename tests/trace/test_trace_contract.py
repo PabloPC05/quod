@@ -306,9 +306,7 @@ class TestLegalReference:
         assert tc.article_of(["Artículos 56 a 61"]) is None, "un rango no es un artículo"
         assert tc.article_of(["Ley 35/2006 (LIRPF) — Arts. 56 a 61"]) is None
 
-    def test_el_ticket_del_backlog_identifica_el_modulo(self) -> None:
-        if not (REPO_ROOT / "docs" / "WAVE1_BACKLOG.json").is_file():
-            pytest.skip("el repo no trae docs/WAVE1_BACKLOG.json")
+    def test_el_contrato_identifica_el_modulo(self) -> None:
         ticket = tc.find_backlog_ticket(REPO_ROOT, MODULE_FILE)
         assert ticket is not None
         assert ticket["ticket"] == "W1-11"

@@ -1,0 +1,357 @@
+{
+  "wave": "2",
+  "ccaa": "cantabria",
+  "source_norm": "CCAA_CANTABRIA",
+  "tickets": [
+    {
+      "id": "W2-CB-01",
+      "wave": 2,
+      "module_name": "Cantabria_scale",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_scale_oracle.catala_en.md",
+      "articles": ["Cantabria 1", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$13,000.00", "$21,000.00", "$35,200.00", "$60,000.00", "$90,000.00", "$8,000.00", "$14,200.00", "$24,800.00", "$30,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "$44,000.00", "$150,000.00", "$100,000.00", "8,50 %", "11,00 %", "14,50 %", "18,00 %", "22,50 %", "24,50 %", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "CantabriaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "CantabriaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CantabriaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CantabriaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "CantabriaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "CantabriaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CantabriaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CantabriaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CantabriaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CantabriaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CantabriaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CantabriaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CantabriaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CantabriaGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "note": "Cantabria no aprueba importes propios de mínimo: el mínimo autonómico del art. 56.3 LIRPF es el estatal, sin incremento ni disminución. El llamador entrega el mismo importe que el mínimo estatal."},
+        {"scope": "CantabriaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "CantabriaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-CB-02",
+      "wave": 2,
+      "module_name": "Cantabria_rent_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_rent_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.1", "Cantabria 2.11.1"],
+      "boundary_thresholds": ["10 %", "20 %", "36 años", "40 años", "65 años", "65 %"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"},
+        {"scope": "CantabriaDepopulationRentDeduction", "name": "depopulation_rent_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-03",
+      "wave": 2,
+      "module_name": "Cantabria_childcare_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_childcare_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_childcare_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_childcare_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.8", "Cantabria 2.11.2"],
+      "boundary_thresholds": ["15 %", "30 %", "tres años"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_deductible_expense_for_child"],
+      "produces": [
+        {"scope": "CantabriaChildcareDeduction", "name": "childcare_deduction", "type": "money"},
+        {"scope": "CantabriaDepopulationChildcareDeduction", "name": "depopulation_childcare_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-04",
+      "wave": 2,
+      "module_name": "Cantabria_family_care_and_birth_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_family_care_and_birth_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_family_care_and_birth_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_family_care_and_birth_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.2", "Cantabria 2.10"],
+      "boundary_thresholds": ["tres años", "70 años", "183 días", "$6,000.00", "1,5 veces el IPREM", "65 %", "33 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaFamilyCareDeduction", "name": "family_care_deduction", "type": "money"},
+        {"scope": "CantabriaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-05",
+      "wave": 2,
+      "module_name": "Cantabria_foster_and_single_parent_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_foster_and_single_parent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_foster_and_single_parent_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.5", "Cantabria 2.9"],
+      "boundary_thresholds": ["$31,485.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaFosterCareDeduction", "name": "foster_care_deduction", "type": "money"},
+        {"scope": "CantabriaSingleParentFamilyDeduction", "name": "single_parent_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CantabriaSingleParentFamilyDeduction", "name": "taxpayer_income_minus_allowance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Base liquidable general más la del ahorro menos el mínimo personal y familiar (arts. 50 y 56 LIRPF). Sale de Tax_base_reductions (W1-14) y Minimo_personal (W1-11); el módulo no la recalcula."}
+      ]
+    },
+    {
+      "id": "W2-CB-06",
+      "wave": 2,
+      "module_name": "Cantabria_health_expense_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_health_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_health_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_health_expense_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.7"],
+      "boundary_thresholds": ["10 %", "20 %", "50 %", "65 %", "$22,946.00", "$31,485.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_with_right_for_same_expenses"],
+      "produces": [
+        {"scope": "CantabriaHealthExpenseDeduction", "name": "health_expense_deduction", "type": "money"},
+        {"scope": "CantabriaRareDiseaseExpenseDeduction", "name": "rare_disease_expense_deduction", "type": "money"},
+        {"scope": "CantabriaAlsExpenseDeduction", "name": "als_expense_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-07",
+      "wave": 2,
+      "module_name": "Cantabria_education_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_education_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_education_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_education_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.13 [Sic]"],
+      "boundary_thresholds": ["100 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaEducationDeduction", "name": "education_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-08",
+      "wave": 2,
+      "module_name": "Cantabria_household_employee_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_household_employee_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_household_employee_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_household_employee_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.14"],
+      "boundary_thresholds": ["20 %", "75 años", "65 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaHouseholdEmployeeDeduction", "name": "household_employee_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-09",
+      "wave": 2,
+      "module_name": "Cantabria_home_improvement_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_home_improvement_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_home_improvement_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_home_improvement_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.3"],
+      "boundary_thresholds": ["15 %", "65 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaHomeImprovementDeduction", "name": "home_improvement_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-10",
+      "wave": 2,
+      "module_name": "Cantabria_young_home_acquisition_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_young_home_acquisition_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_young_home_acquisition_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_young_home_acquisition_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.19"],
+      "boundary_thresholds": ["15 %", "36 años", "$22,946.00", "$31,485.00"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaYoungHomeAcquisitionDeduction", "name": "young_home_acquisition_deduction", "type": "money"},
+        {"scope": "CantabriaYoungHomeDepositDeduction", "name": "young_home_deposit_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-11",
+      "wave": 2,
+      "module_name": "Cantabria_donations_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_donations_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_donations_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_donations_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.4"],
+      "boundary_thresholds": ["15 %", "12 %", "10 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_donation_base"],
+      "produces": [
+        {"scope": "CantabriaDonationsDeduction", "name": "donations_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CantabriaDonationsDeduction", "name": "donations_base_limit", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "10 % de la base liquidable menos las bases de los arts. 68.3 y 68.5 LIRPF ya aplicadas. Se compone con Tax_base_reductions (W1-14) y State_deductions (W1-16); el módulo no reimplementa el tope."}
+      ]
+    },
+    {
+      "id": "W2-CB-12",
+      "wave": 2,
+      "module_name": "Cantabria_investment_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_investment_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.6", "Cantabria 2.12"],
+      "boundary_thresholds": ["15 %", "20 %", "50 %", "25 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaNewCompanyInvestmentDeduction", "name": "new_company_investment_deduction", "type": "money"},
+        {"scope": "CantabriaSocialEconomyDeduction", "name": "social_economy_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-13",
+      "wave": 2,
+      "module_name": "Cantabria_vacant_dwelling_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_vacant_dwelling_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_vacant_dwelling_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_vacant_dwelling_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.17"],
+      "boundary_thresholds": ["$1,000.00", "tres años", "un año", "tres viviendas"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaVacantDwellingRentalDeduction", "name": "vacant_dwelling_rental_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-14",
+      "wave": 2,
+      "module_name": "Cantabria_depopulation_relocation_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_depopulation_relocation_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_depopulation_relocation_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_depopulation_relocation_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.11.3", "Cantabria 2.11.4"],
+      "boundary_thresholds": ["$8,000.00", "25 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaDepopulationRelocationDeduction", "name": "depopulation_relocation_deduction", "type": "money"},
+        {"scope": "CantabriaDepopulationStudiesDeduction", "name": "depopulation_studies_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-15",
+      "wave": 2,
+      "module_name": "Cantabria_depopulation_residence_deduction",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_depopulation_residence_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_depopulation_residence_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_depopulation_residence_deduction_oracle.catala_en.md",
+      "articles": ["Cantabria 2.11.5"],
+      "boundary_thresholds": ["20 %", "40 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaDepopulationResidenceDeduction", "name": "depopulation_residence_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CantabriaDepopulationResidenceDeduction", "name": "regional_gross_tax", "type": "money", "from": "W2-CB-01", "from_scope": "CantabriaGrossTax", "from_name": "regional_gross_tax"}
+      ]
+    },
+    {
+      "id": "W2-CB-16",
+      "wave": 2,
+      "module_name": "Cantabria_new_residents_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_new_residents_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_new_residents_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_new_residents_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.15", "Cantabria 2.16"],
+      "boundary_thresholds": ["20 %", "10 %", "25 %", "40 %", "cuatro años", "tres años", "seis años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaForeignNewTaxpayerInvestmentDeduction", "name": "foreign_new_taxpayer_investment_deduction", "type": "money"},
+        {"scope": "CantabriaNewResidentRelocationDeduction", "name": "new_resident_relocation_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-17",
+      "wave": 2,
+      "module_name": "Cantabria_sport_and_environment_deductions",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_sport_and_environment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_sport_and_environment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_sport_and_environment_deductions_oracle.catala_en.md",
+      "articles": ["Cantabria 2.18", "Cantabria 2.20"],
+      "boundary_thresholds": ["30 %", "$22,946.00", "$31,485.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_with_right_to_the_deduction"],
+      "produces": [
+        {"scope": "CantabriaSportDeduction", "name": "sport_deduction", "type": "money"},
+        {"scope": "CantabriaEnvironmentalCommitmentDeduction", "name": "environmental_commitment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-CB-18",
+      "wave": 2,
+      "module_name": "Cantabria_tax_liability",
+      "target_file": "src/ccaa/2026/cantabria/cantabria_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_cantabria_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_cantabria_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "CantabriaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "CantabriaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "CantabriaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "CantabriaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "CantabriaTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "CantabriaTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "CantabriaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "CantabriaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance", "note": "Cantabria no aprueba importes propios de mínimo, así que el mínimo autonómico del art. 56.3 LIRPF es el estatal: el llamador entrega el mismo importe en las dos entradas y el ajuste resulta cero."},
+        {"scope": "CantabriaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Importe total de las deducciones de los apartados 2, 3, 4 y 5 del art. 68 LIRPF: es input de StateNetTaxLiability (W1-16) y de Filing_obligation_and_modelo100 (W1-20), y ningún ticket lo publica; el llamador lo aporta calculado y cada capa resta su propia mitad (ADR 004 §9)."},
+        {"scope": "CantabriaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Una entrada por deducción autonómica aplicada, ya resuelta la incompatibilidad por el llamador (ADR 004 §2)."}
+      ]
+    }
+  ]
+}

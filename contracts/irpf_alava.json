@@ -1,0 +1,289 @@
+{
+  "wave": "2",
+  "ccaa": "alava",
+  "source_norm": "CCAA_ALAVA",
+  "tickets": [
+    {
+      "id": "W2-VI-01",
+      "wave": 2,
+      "module_name": "Alava_employment_pay",
+      "target_file": "src/ccaa/2026/alava/alava_employment_pay.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_employment_pay.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_employment_pay_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 15", "CCAA_ALAVA 16", "CCAA_ALAVA 17"],
+      "boundary_thresholds": ["$1,500.00", "$12,000.00", "$300.00", "$700.00", "24 meses"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaEmploymentPay", "name": "cash_employment_income", "type": "money"},
+        {"scope": "AlavaEmploymentPay", "name": "taxable_benefits_in_kind", "type": "money"},
+        {"scope": "AlavaEmploymentPay", "name": "excluded_shares_under_g", "type": "money"},
+        {"scope": "AlavaEmploymentPay", "name": "excluded_shares_under_k", "type": "money"},
+        {"scope": "AlavaEmploymentPay", "name": "ordinary_employment_income", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-VI-02",
+      "wave": 2,
+      "module_name": "Alava_employment_income",
+      "target_file": "src/ccaa/2026/alava/alava_employment_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_employment_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_employment_income_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 18", "CCAA_ALAVA 19", "CCAA_ALAVA 20"],
+      "boundary_thresholds": ["$300,000.00", "2 años", "5 años", "1994-12-31"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaEmploymentGrossIncome", "name": "gross_employment_income", "type": "money"},
+        {"scope": "AlavaEmploymentGrossIncome", "name": "reduced_integration_excess", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaEmploymentGrossIncome", "name": "ordinary_employment_income", "type": "money", "from": "W2-VI-01", "from_scope": "AlavaEmploymentPay", "from_name": "ordinary_employment_income"}
+      ]
+    },
+    {
+      "id": "W2-VI-03",
+      "wave": 2,
+      "module_name": "Alava_employment_net",
+      "target_file": "src/ccaa/2026/alava/alava_employment_net.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_employment_net.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_employment_net_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 21", "CCAA_ALAVA 22", "CCAA_ALAVA 23"],
+      "boundary_thresholds": ["$0.00", "$14,800.00", "$23,000.00", "$7,500.00", "36 años", "nivel 1", "33 %", "65 %", "25 %", "2023-01-01", "2026-12-31"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaEmploymentNetIncome", "name": "mobility_expense", "type": "money"},
+        {"scope": "AlavaEmploymentNetIncome", "name": "deductible_employment_expenses", "type": "money"},
+        {"scope": "AlavaEmploymentNetIncome", "name": "employment_bonus", "type": "money"},
+        {"scope": "AlavaEmploymentNetIncome", "name": "net_employment_income", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaEmploymentNetIncome", "name": "gross_employment_income", "type": "money", "from": "W2-VI-02", "from_scope": "AlavaEmploymentGrossIncome", "from_name": "gross_employment_income"}
+      ]
+    },
+    {
+      "id": "W2-VI-04",
+      "wave": 2,
+      "module_name": "Alava_listed_securities",
+      "target_file": "src/ccaa/2026/alava/alava_listed_securities.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_listed_securities.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_listed_securities_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA DA 20"],
+      "boundary_thresholds": ["$15,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaListedSecuritiesSpecialLevy", "name": "special_levy_applies", "type": "boolean"},
+        {"scope": "AlavaListedSecuritiesSpecialLevy", "name": "listed_securities_special_levy", "type": "money"},
+        {"scope": "AlavaListedSecuritiesSpecialLevy", "name": "listed_gain_or_loss_in_savings", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-VI-05",
+      "wave": 2,
+      "module_name": "Alava_income_integration",
+      "target_file": "src/ccaa/2026/alava/alava_income_integration.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_income_integration.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_income_integration_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 64", "CCAA_ALAVA 65", "CCAA_ALAVA 66"],
+      "boundary_thresholds": ["$0.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaIncomeIntegration", "name": "general_tax_base", "type": "money"},
+        {"scope": "AlavaIncomeIntegration", "name": "savings_tax_base", "type": "money"},
+        {"scope": "AlavaIncomeIntegration", "name": "business_loss_offset", "type": "money"},
+        {"scope": "AlavaIncomeIntegration", "name": "unused_business_loss", "type": "money"},
+        {"scope": "AlavaIncomeIntegration", "name": "unused_general_capital_loss", "type": "money"},
+        {"scope": "AlavaIncomeIntegration", "name": "unused_savings_income_loss", "type": "money"},
+        {"scope": "AlavaIncomeIntegration", "name": "unused_savings_capital_loss", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaIncomeIntegration", "name": "net_employment_income", "type": "money", "from": "W2-VI-03", "from_scope": "AlavaEmploymentNetIncome", "from_name": "net_employment_income"},
+        {"scope": "AlavaIncomeIntegration", "name": "listed_gain_or_loss_in_savings", "type": "money", "from": "W2-VI-04", "from_scope": "AlavaListedSecuritiesSpecialLevy", "from_name": "listed_gain_or_loss_in_savings"}
+      ]
+    },
+    {
+      "id": "W2-VI-06",
+      "wave": 2,
+      "module_name": "Alava_social_security_reductions",
+      "target_file": "src/ccaa/2026/alava/alava_social_security_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_social_security_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_social_security_reductions_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 70", "CCAA_ALAVA 71", "CCAA_ALAVA 72"],
+      "boundary_thresholds": ["$5,000.00", "$10,000.00", "$4,000.00", "$8,000.00", "$2,400.00", "$24,250.00", "33 %", "65 %"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_eligible_third_party_contributions"],
+      "produces": [
+        {"scope": "AlavaSocialSecurityReductions", "name": "employment_plan_reduction", "type": "money"},
+        {"scope": "AlavaSocialSecurityReductions", "name": "personal_plan_reduction", "type": "money"},
+        {"scope": "AlavaSocialSecurityReductions", "name": "spouse_reduction", "type": "money"},
+        {"scope": "AlavaSocialSecurityReductions", "name": "social_security_reduction", "type": "money"},
+        {"scope": "AlavaSocialSecurityReductions", "name": "disabled_person_reduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-VI-07",
+      "wave": 2,
+      "module_name": "Alava_taxable_base",
+      "target_file": "src/ccaa/2026/alava/alava_taxable_base.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_taxable_base.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_taxable_base_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 67", "CCAA_ALAVA 68", "CCAA_ALAVA 69"],
+      "boundary_thresholds": ["$0.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaTaxableBase", "name": "general_pension_reduction", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "savings_pension_reduction", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "compensatory_pension_and_alimony_reduction", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "applied_social_security_reduction", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "general_taxable_base_before_offset", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "general_taxable_base", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "savings_taxable_base", "type": "money"},
+        {"scope": "AlavaTaxableBase", "name": "unused_negative_general_taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaTaxableBase", "name": "general_tax_base", "type": "money", "from": "W2-VI-05", "from_scope": "AlavaIncomeIntegration", "from_name": "general_tax_base"},
+        {"scope": "AlavaTaxableBase", "name": "savings_tax_base", "type": "money", "from": "W2-VI-05", "from_scope": "AlavaIncomeIntegration", "from_name": "savings_tax_base"},
+        {"scope": "AlavaTaxableBase", "name": "social_security_reduction", "type": "money", "from": "W2-VI-06", "from_scope": "AlavaSocialSecurityReductions", "from_name": "social_security_reduction"},
+        {"scope": "AlavaTaxableBase", "name": "disabled_person_reduction", "type": "money", "from": "W2-VI-06", "from_scope": "AlavaSocialSecurityReductions", "from_name": "disabled_person_reduction"}
+      ]
+    },
+    {
+      "id": "W2-VI-08",
+      "wave": 2,
+      "module_name": "Alava_scale",
+      "target_file": "src/ccaa/2026/alava/alava_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_scale_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 75", "CCAA_ALAVA 76"],
+      "boundary_thresholds": ["$0.00", "$18,080.00", "$36,160.00", "$54,240.00", "$77,450.00", "$107,260.00", "$142,960.00", "$208,390.00", "$7,500.00", "$15,000.00", "$30,000.00", "$50,000.00", "$90,000.00", "$120,000.00", "$240,000.00", "$300,000.00"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["general_taxable_base", "savings_taxable_base"],
+      "produces": [
+        {"scope": "AlavaGeneralScale", "name": "general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AlavaGeneralScale", "name": "general_gross_tax", "type": "money"},
+        {"scope": "AlavaGeneralScale", "name": "general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "AlavaGeneralScale", "name": "business_tax_reduction", "type": "money"},
+        {"scope": "AlavaSavingsScale", "name": "savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AlavaSavingsScale", "name": "savings_gross_tax", "type": "money"},
+        {"scope": "AlavaSavingsScale", "name": "savings_average_tax_rate", "type": "optional of decimal"}
+      ],
+      "consumes": [
+        {"scope": "AlavaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W2-VI-07", "from_scope": "AlavaTaxableBase", "from_name": "general_taxable_base"},
+        {"scope": "AlavaGeneralScale", "name": "business_loss_offset", "type": "money", "from": "W2-VI-05", "from_scope": "AlavaIncomeIntegration", "from_name": "business_loss_offset"},
+        {"scope": "AlavaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W2-VI-07", "from_scope": "AlavaTaxableBase", "from_name": "savings_taxable_base"}
+      ]
+    },
+    {
+      "id": "W2-VI-09",
+      "wave": 2,
+      "module_name": "Alava_gross_tax",
+      "target_file": "src/ccaa/2026/alava/alava_gross_tax.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_gross_tax.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_gross_tax_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 74", "CCAA_ALAVA 77"],
+      "boundary_thresholds": ["500 habitantes"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaGrossTax", "name": "general_tax_reduction", "type": "money"},
+        {"scope": "AlavaGrossTax", "name": "rural_tax_reduction", "type": "money"},
+        {"scope": "AlavaGrossTax", "name": "gross_tax_after_reduction", "type": "money"},
+        {"scope": "AlavaGrossTax", "name": "gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaGrossTax", "name": "general_gross_tax", "type": "money", "from": "W2-VI-08", "from_scope": "AlavaGeneralScale", "from_name": "general_gross_tax"},
+        {"scope": "AlavaGrossTax", "name": "savings_gross_tax", "type": "money", "from": "W2-VI-08", "from_scope": "AlavaSavingsScale", "from_name": "savings_gross_tax"},
+        {"scope": "AlavaGrossTax", "name": "business_tax_reduction", "type": "money", "from": "W2-VI-08", "from_scope": "AlavaGeneralScale", "from_name": "business_tax_reduction"},
+        {"scope": "AlavaGrossTax", "name": "listed_securities_special_levy", "type": "money", "from": "W2-VI-04", "from_scope": "AlavaListedSecuritiesSpecialLevy", "from_name": "listed_securities_special_levy"}
+      ]
+    },
+    {
+      "id": "W2-VI-10",
+      "wave": 2,
+      "module_name": "Alava_family_deductions",
+      "target_file": "src/ccaa/2026/alava/alava_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_family_deductions_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 79", "CCAA_ALAVA 82", "CCAA_ALAVA 84"],
+      "boundary_thresholds": ["6 años", "16 años", "30 años", "65 años", "4.000 habitantes", "33 %", "65 %", "4.º grado", "1.º", "2.º", "3.º", "4.º", "5.º"],
+      "edge_classes": ["negative_money", "zero_divisor", "empty_and_singleton_list", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["ascendants_sharing_the_deduction", "taxpayers_sharing_the_deduction"],
+      "produces": [
+        {"scope": "AlavaFamilyDeductions", "name": "eligible_descendants", "type": "integer"},
+        {"scope": "AlavaFamilyDeductions", "name": "descendant_ordinal_amount", "type": "money"},
+        {"scope": "AlavaFamilyDeductions", "name": "under_six_supplement", "type": "money"},
+        {"scope": "AlavaFamilyDeductions", "name": "school_age_supplement", "type": "money"},
+        {"scope": "AlavaFamilyDeductions", "name": "descendants_deduction", "type": "money"},
+        {"scope": "AlavaFamilyDeductions", "name": "disability_or_dependency_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-VI-11",
+      "wave": 2,
+      "module_name": "Alava_age_deduction",
+      "target_file": "src/ccaa/2026/alava/alava_age_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_age_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_age_deduction_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 82 bis", "CCAA_ALAVA 83"],
+      "boundary_thresholds": ["65 años", "75 años", "$20,000.00", "$30,000.00"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaAgeDeduction", "name": "age_deduction_base", "type": "money"},
+        {"scope": "AlavaAgeDeduction", "name": "age_deduction", "type": "money"},
+        {"scope": "AlavaAgeDeduction", "name": "widowhood_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaAgeDeduction", "name": "general_tax_base", "type": "money", "from": "W2-VI-05", "from_scope": "AlavaIncomeIntegration", "from_name": "general_tax_base"},
+        {"scope": "AlavaAgeDeduction", "name": "savings_tax_base", "type": "money", "from": "W2-VI-05", "from_scope": "AlavaIncomeIntegration", "from_name": "savings_tax_base"},
+        {"scope": "AlavaAgeDeduction", "name": "compensatory_pension_and_alimony_reduction", "type": "money", "from": "W2-VI-07", "from_scope": "AlavaTaxableBase", "from_name": "compensatory_pension_and_alimony_reduction"}
+      ]
+    },
+    {
+      "id": "W2-VI-12",
+      "wave": 2,
+      "module_name": "Alava_settlement",
+      "target_file": "src/ccaa/2026/alava/alava_settlement.catala_en.md",
+      "test_file": "src/ccaa/tests/test_alava_settlement.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_alava_settlement_oracle.catala_en.md",
+      "articles": ["CCAA_ALAVA 78", "CCAA_ALAVA 94 bis", "CCAA_ALAVA 95"],
+      "boundary_thresholds": ["$0.00", "36 años", "5 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AlavaTaxLiability", "name": "eligible_prior_descendant_deduction", "type": "money"},
+        {"scope": "AlavaTaxLiability", "name": "total_deductions", "type": "money"},
+        {"scope": "AlavaTaxLiability", "name": "net_tax", "type": "money"},
+        {"scope": "AlavaSettlement", "name": "total_payments_on_account", "type": "money"},
+        {"scope": "AlavaSettlement", "name": "differential_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AlavaTaxLiability", "name": "gross_tax", "type": "money", "from": "W2-VI-09", "from_scope": "AlavaGrossTax", "from_name": "gross_tax"},
+        {"scope": "AlavaTaxLiability", "name": "descendants_deduction", "type": "money", "from": "W2-VI-10", "from_scope": "AlavaFamilyDeductions", "from_name": "descendants_deduction"},
+        {"scope": "AlavaTaxLiability", "name": "disability_or_dependency_deduction", "type": "money", "from": "W2-VI-10", "from_scope": "AlavaFamilyDeductions", "from_name": "disability_or_dependency_deduction"},
+        {"scope": "AlavaTaxLiability", "name": "age_deduction", "type": "money", "from": "W2-VI-11", "from_scope": "AlavaAgeDeduction", "from_name": "age_deduction"},
+        {"scope": "AlavaTaxLiability", "name": "widowhood_deduction", "type": "money", "from": "W2-VI-11", "from_scope": "AlavaAgeDeduction", "from_name": "widowhood_deduction"}
+      ]
+    }
+  ]
+}

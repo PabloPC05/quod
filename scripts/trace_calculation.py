@@ -60,7 +60,7 @@ EXIT_TIMEOUT = 4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import backlog_fragments  # noqa: E402  (hermano del script, no un paquete)
+import module_contracts  # noqa: E402  (hermano del script, no un paquete)
 
 SCHEMA_ID = "quod.trace_calculation/1"
 
@@ -1053,10 +1053,10 @@ def build_legal_references(nodes: list[Node], available: list[dict], root: Path)
 
 
 def find_backlog_ticket(root: Path, module_file: str | None) -> dict | None:
-    """Ticket del backlog que declara el módulo trazado (artículos y oleada), si existe."""
+    """Ticket del contrato que declara el módulo trazado (artículos y oleada), si existe."""
     if not module_file:
         return None
-    for path in backlog_fragments.ticket_source_paths(root):
+    for path in module_contracts.contract_paths(root):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -1071,7 +1071,7 @@ def find_backlog_ticket(root: Path, module_file: str | None) -> dict | None:
                     "ticket": ticket.get("id"),
                     "articles": ticket.get("articles"),
                     "module_name": ticket.get("module_name"),
-                    "wave": backlog_fragments.fragment_wave(data, path),
+                    "wave": str(data.get("wave") or ""),
                 }
     return None
 

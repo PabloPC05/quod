@@ -1,0 +1,551 @@
+{
+  "wave": "2",
+  "ccaa": "bizkaia",
+  "source_norm": "CCAA_BIZKAIA",
+  "tickets": [
+    {
+      "id": "W2-BI-01",
+      "wave": 2,
+      "module_name": "Bizkaia_residence",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_residence.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_residence.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_residence_oracle.catala_en.md",
+      "articles": ["Bizkaia 2", "Bizkaia 3"],
+      "boundary_thresholds": ["183 días", "50 %"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaResidence", "name": "has_habitual_residence_in_bizkaia", "type": "boolean"},
+        {"scope": "BizkaiaResidence", "name": "residence_rule_applied", "type": "integer"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-02",
+      "wave": 2,
+      "module_name": "Bizkaia_exempt_income",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_exempt_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_exempt_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_exempt_income_oracle.catala_en.md",
+      "articles": ["Bizkaia 9"],
+      "boundary_thresholds": ["$1,500.00", "$60,100.00", "$150,000.00", "$187,272.00", "$200,000.00", "$240,000.00", "$300,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaExemptIncome", "name": "total_exempt_amount", "type": "money"},
+        {"scope": "BizkaiaExemptIncome", "name": "taxable_excess", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-03",
+      "wave": 2,
+      "module_name": "Bizkaia_employment_income",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_employment_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_employment_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_employment_income_oracle.catala_en.md",
+      "articles": ["Bizkaia 19", "Bizkaia 20"],
+      "boundary_thresholds": ["$300,000.00", "50 %", "60 %", "70 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaEmploymentGrossIncome", "name": "integrating_amount", "type": "decimal"},
+        {"scope": "BizkaiaEmploymentGrossIncome", "name": "gross_employment_income", "type": "money"},
+        {"scope": "BizkaiaEmploymentGrossIncome", "name": "reduced_integration_excess", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-04",
+      "wave": 2,
+      "module_name": "Bizkaia_employment_net",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_employment_net.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_employment_net.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_employment_net_oracle.catala_en.md",
+      "articles": ["Bizkaia 21", "Bizkaia 22", "Bizkaia 23"],
+      "boundary_thresholds": ["$14,800.00", "$23,000.00", "$7,500.00", "0.6098", "33 %", "65 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaEmploymentNetIncome", "name": "net_employment_income", "type": "money"},
+        {"scope": "BizkaiaEmploymentNetIncome", "name": "employment_bonus", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaEmploymentNetIncome", "name": "gross_employment_income", "type": "money", "from": "W2-BI-03", "from_scope": "BizkaiaEmploymentGrossIncome", "from_name": "gross_employment_income"}
+      ]
+    },
+    {
+      "id": "W2-BI-05",
+      "wave": 2,
+      "module_name": "Bizkaia_business_income",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_business_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_business_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_business_income_oracle.catala_en.md",
+      "articles": ["Bizkaia 25", "Bizkaia 26"],
+      "boundary_thresholds": ["$600,000.00", "$300,000.00", "50 %", "60 %", "10 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaBusinessIncome", "name": "net_business_income", "type": "money"},
+        {"scope": "BizkaiaBusinessIncome", "name": "simplified_modality_applicable", "type": "boolean"},
+        {"scope": "BizkaiaAffectedAssets", "name": "asset_book_value", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-06",
+      "wave": 2,
+      "module_name": "Bizkaia_business_direct_estimation",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_business_direct_estimation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_business_direct_estimation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_business_direct_estimation_oracle.catala_en.md",
+      "articles": ["Bizkaia 27", "Bizkaia 28"],
+      "boundary_thresholds": ["$35,000.00", "$85,000.00", "20 %", "15 %", "10 %", "50 %", "5 %", "$300.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaSimplifiedDirectEstimation", "name": "simplified_net_income", "type": "money"},
+        {"scope": "BizkaiaSimplifiedDirectEstimation", "name": "simplified_percentage", "type": "decimal"},
+        {"scope": "BizkaiaDeductibleExpensesWithAmount", "name": "hospitality_and_gifts_expense", "type": "money"},
+        {"scope": "BizkaiaVehicleExpenseLimits", "name": "deductible_vehicle_expense", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-07",
+      "wave": 2,
+      "module_name": "Bizkaia_real_estate_income",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_real_estate_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_real_estate_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_real_estate_income_oracle.catala_en.md",
+      "articles": ["Bizkaia 30", "Bizkaia 31", "Bizkaia 32"],
+      "boundary_thresholds": ["20 %", "30 %", "70 %", "60 %", "50 %", "$300.00", "$300,000.00"],
+      "edge_classes": ["empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaRealEstateIncome", "name": "net_real_estate_income", "type": "money"},
+        {"scope": "BizkaiaRealEstateIncome", "name": "real_estate_bonification", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-08",
+      "wave": 2,
+      "module_name": "Bizkaia_savings_capital_income",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_savings_capital_income.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_savings_capital_income.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_savings_capital_income_oracle.catala_en.md",
+      "articles": ["Bizkaia 38", "Bizkaia 39"],
+      "boundary_thresholds": ["30 %", "60 %", "50 %", "$300,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaMovableCapitalIncome", "name": "net_movable_capital_income", "type": "money"},
+        {"scope": "BizkaiaMovableCapitalIncome", "name": "movable_capital_bonification", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-09",
+      "wave": 2,
+      "module_name": "Bizkaia_capital_gains",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_capital_gains.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_capital_gains.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_capital_gains_oracle.catala_en.md",
+      "articles": ["Bizkaia 44", "Bizkaia 45", "Bizkaia 46"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaCapitalGainOrLoss", "name": "capital_gain_or_loss", "type": "money"},
+        {"scope": "BizkaiaCapitalGainOrLoss", "name": "transmission_value", "type": "money"},
+        {"scope": "BizkaiaCapitalGainOrLoss", "name": "acquisition_value", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-10",
+      "wave": 2,
+      "module_name": "Bizkaia_capital_gains_exemptions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_capital_gains_exemptions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_capital_gains_exemptions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_capital_gains_exemptions_oracle.catala_en.md",
+      "articles": ["Bizkaia 42", "Bizkaia 48", "Bizkaia 49"],
+      "boundary_thresholds": ["$400,000.00", "$240,000.00", "50 %", "100 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_proceeds"],
+      "produces": [
+        {"scope": "BizkaiaCapitalGainsExemption", "name": "exempt_capital_gain", "type": "money"},
+        {"scope": "BizkaiaCapitalGainsExemption", "name": "taxable_capital_gain", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaCapitalGainsExemption", "name": "capital_gain_or_loss", "type": "money", "from": "W2-BI-09", "from_scope": "BizkaiaCapitalGainOrLoss", "from_name": "capital_gain_or_loss"}
+      ]
+    },
+    {
+      "id": "W2-BI-11",
+      "wave": 2,
+      "module_name": "Bizkaia_benefit_in_kind",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_benefit_in_kind.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_benefit_in_kind.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_benefit_in_kind_oracle.catala_en.md",
+      "articles": ["Bizkaia 58", "Bizkaia 60"],
+      "boundary_thresholds": ["8 %", "10 %", "20 %", "30 %", "50 %", "5 %", "15 %", "$1,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaBenefitInKindValuation", "name": "benefit_in_kind_value", "type": "money"},
+        {"scope": "BizkaiaEstimatedIncomeValuation", "name": "estimated_income_value", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-12",
+      "wave": 2,
+      "module_name": "Bizkaia_income_integration",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_income_integration.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_income_integration.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_income_integration_oracle.catala_en.md",
+      "articles": ["Bizkaia 64", "Bizkaia 65", "Bizkaia 66"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaIncomeIntegration", "name": "general_tax_base", "type": "money"},
+        {"scope": "BizkaiaIncomeIntegration", "name": "savings_tax_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaIncomeIntegration", "name": "net_employment_income", "type": "money", "from": "W2-BI-04", "from_scope": "BizkaiaEmploymentNetIncome", "from_name": "net_employment_income"},
+        {"scope": "BizkaiaIncomeIntegration", "name": "net_business_income", "type": "money", "from": "W2-BI-05", "from_scope": "BizkaiaBusinessIncome", "from_name": "net_business_income"},
+        {"scope": "BizkaiaIncomeIntegration", "name": "net_real_estate_income", "type": "money", "from": "W2-BI-07", "from_scope": "BizkaiaRealEstateIncome", "from_name": "net_real_estate_income"},
+        {"scope": "BizkaiaIncomeIntegration", "name": "net_movable_capital_income", "type": "money", "from": "W2-BI-08", "from_scope": "BizkaiaMovableCapitalIncome", "from_name": "net_movable_capital_income"},
+        {"scope": "BizkaiaIncomeIntegration", "name": "capital_gain_or_loss", "type": "money", "from": "W2-BI-09", "from_scope": "BizkaiaCapitalGainOrLoss", "from_name": "capital_gain_or_loss"}
+      ]
+    },
+    {
+      "id": "W2-BI-13",
+      "wave": 2,
+      "module_name": "Bizkaia_social_security_reductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_social_security_reductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_social_security_reductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_social_security_reductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 70", "Bizkaia 71", "Bizkaia 72"],
+      "boundary_thresholds": ["$5,000.00", "$8,000.00", "$4,000.00", "$10,000.00", "$24,250.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaSocialSecurityReduction", "name": "social_security_reduction", "type": "money"},
+        {"scope": "BizkaiaSocialSecurityReduction", "name": "disabled_person_reduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-14",
+      "wave": 2,
+      "module_name": "Bizkaia_family_unit",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_family_unit.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_family_unit.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_family_unit_oracle.catala_en.md",
+      "articles": ["Bizkaia 73", "Bizkaia 98", "Bizkaia 99"],
+      "boundary_thresholds": ["$4,896.00", "$235.00", "$35,000.00", "$1,530.00", "$1,955.00", "$36,000.00"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaFamilyUnitReduction", "name": "joint_filing_reduction", "type": "money"},
+        {"scope": "BizkaiaJointFilingLimits", "name": "age_deduction_income_limit", "type": "money"},
+        {"scope": "BizkaiaJointFilingLimits", "name": "housing_acquisition_annual_limit", "type": "money"},
+        {"scope": "BizkaiaJointFilingLimits", "name": "housing_acquisition_lifetime_limit", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-15",
+      "wave": 2,
+      "module_name": "Bizkaia_taxable_base",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_taxable_base.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_taxable_base.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_taxable_base_oracle.catala_en.md",
+      "articles": ["Bizkaia 67", "Bizkaia 68", "Bizkaia 69"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaTaxableBase", "name": "general_taxable_base", "type": "money"},
+        {"scope": "BizkaiaTaxableBase", "name": "savings_taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaTaxableBase", "name": "general_tax_base", "type": "money", "from": "W2-BI-12", "from_scope": "BizkaiaIncomeIntegration", "from_name": "general_tax_base"},
+        {"scope": "BizkaiaTaxableBase", "name": "savings_tax_base", "type": "money", "from": "W2-BI-12", "from_scope": "BizkaiaIncomeIntegration", "from_name": "savings_tax_base"},
+        {"scope": "BizkaiaTaxableBase", "name": "social_security_reduction", "type": "money", "from": "W2-BI-13", "from_scope": "BizkaiaSocialSecurityReduction", "from_name": "social_security_reduction"},
+        {"scope": "BizkaiaTaxableBase", "name": "joint_filing_reduction", "type": "money", "from": "W2-BI-14", "from_scope": "BizkaiaFamilyUnitReduction", "from_name": "joint_filing_reduction"}
+      ]
+    },
+    {
+      "id": "W2-BI-16",
+      "wave": 2,
+      "module_name": "Bizkaia_scale",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_scale_oracle.catala_en.md",
+      "articles": ["Bizkaia 74", "Bizkaia 75", "Bizkaia 76"],
+      "boundary_thresholds": ["$0", "$18,080.00", "$36,160.00", "$54,240.00", "$77,450.00", "$107,260.00", "$142,960.00", "$208,390.00", "$7,500.00", "$15,000.00", "$30,000.00", "$50,000.00", "$90,000.00", "$120,000.00", "$240,000.00", "$300,000.00", "23 %", "28 %", "35 %", "40 %", "45 %", "46 %", "47 %", "49 %", "19 %", "20 %", "22 %", "24 %", "25,50 %", "26 %", "26,50 %", "27 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["general_taxable_base", "savings_taxable_base"],
+      "produces": [
+        {"scope": "BizkaiaGeneralScale", "name": "general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "BizkaiaGeneralScale", "name": "general_gross_tax", "type": "money"},
+        {"scope": "BizkaiaGeneralScale", "name": "general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "BizkaiaSavingsScale", "name": "savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "BizkaiaSavingsScale", "name": "savings_gross_tax", "type": "money"},
+        {"scope": "BizkaiaSavingsScale", "name": "savings_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "BizkaiaGrossTax", "name": "gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W2-BI-15", "from_scope": "BizkaiaTaxableBase", "from_name": "general_taxable_base"},
+        {"scope": "BizkaiaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W2-BI-15", "from_scope": "BizkaiaTaxableBase", "from_name": "savings_taxable_base"},
+        {"scope": "BizkaiaGrossTax", "name": "listed_securities_special_levy", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Lo publica `BizkaiaListedSecuritiesSpecialLevy` en el ticket de cierre W2-BI-29 (DA 24). Se enlaza como hueco del llamador y no con `from: \"W2-BI-29\"` para no crear un ciclo: el cierre del art. 95 consume la cuota líquida de W2-BI-17, que sale de esta cuota íntegra. El Integrador lo cablea en el cierre."}
+      ]
+    },
+    {
+      "id": "W2-BI-17",
+      "wave": 2,
+      "module_name": "Bizkaia_tax_liability",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_tax_liability_oracle.catala_en.md",
+      "articles": ["Bizkaia 77", "Bizkaia 78"],
+      "boundary_thresholds": ["$1,615.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaTaxLiability", "name": "gross_tax_after_reduction", "type": "money"},
+        {"scope": "BizkaiaTaxLiability", "name": "net_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaTaxLiability", "name": "gross_tax", "type": "money", "from": "W2-BI-16", "from_scope": "BizkaiaGrossTax", "from_name": "gross_tax"}
+      ]
+    },
+    {
+      "id": "W2-BI-18",
+      "wave": 2,
+      "module_name": "Bizkaia_descendants_deduction",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_descendants_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_descendants_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_descendants_deduction_oracle.catala_en.md",
+      "articles": ["Bizkaia 79", "Bizkaia 80", "Bizkaia 84"],
+      "boundary_thresholds": ["$682.00", "$844.00", "$1,421.00", "$1,680.00", "$2,195.00", "$394.00", "30 años", "6 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["ascendants_sharing_the_deduction"],
+      "produces": [
+        {"scope": "BizkaiaDescendantsDeduction", "name": "descendants_deduction", "type": "money"},
+        {"scope": "BizkaiaDescendantsDeduction", "name": "descendant_ordinal_amount", "type": "money"},
+        {"scope": "BizkaiaDescendantsAlimonyDeduction", "name": "alimony_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-19",
+      "wave": 2,
+      "module_name": "Bizkaia_ascendants_and_disability_deduction",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_ascendants_and_disability_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_ascendants_and_disability_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_ascendants_and_disability_deduction_oracle.catala_en.md",
+      "articles": ["Bizkaia 81", "Bizkaia 82"],
+      "boundary_thresholds": ["$328.00", "$906.00", "$1,294.00", "$1,552.00", "$1,935.00", "33 %", "65 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["descendants_sharing_the_deduction", "taxpayers_sharing_the_deduction"],
+      "produces": [
+        {"scope": "BizkaiaAscendantsDeduction", "name": "ascendants_deduction", "type": "money"},
+        {"scope": "BizkaiaDisabilityOrDependencyDeduction", "name": "disability_or_dependency_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-20",
+      "wave": 2,
+      "module_name": "Bizkaia_age_deduction",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_age_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_age_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_age_deduction_oracle.catala_en.md",
+      "articles": ["Bizkaia 83", "Bizkaia 83 quinquies"],
+      "boundary_thresholds": ["$20,000.00", "$30,000.00", "$393.00", "$714.00", "$200.00", "0.0393", "0.0714", "0.0200", "65 años", "75 años", "$35,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaAgeDeduction", "name": "age_deduction", "type": "money"},
+        {"scope": "BizkaiaWidowhoodDeduction", "name": "widowhood_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-21",
+      "wave": 2,
+      "module_name": "Bizkaia_care_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_care_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 83 bis", "Bizkaia 83 ter", "Bizkaia 83 quater"],
+      "boundary_thresholds": ["$250.00", "$500.00", "$1,500.00", "$200.00", "183 días", "67 %", "85 %", "12 meses", "9 meses", "50 %"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxpayers_sharing_the_deduction", "days_in_the_year"],
+      "produces": [
+        {"scope": "BizkaiaCareDeduction", "name": "care_deduction", "type": "money"},
+        {"scope": "BizkaiaReincorporationDeduction", "name": "reincorporation_deduction", "type": "money"},
+        {"scope": "BizkaiaCarePauseDeduction", "name": "care_pause_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-22",
+      "wave": 2,
+      "module_name": "Bizkaia_protected_assets_and_rent_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_protected_assets_and_rent_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_protected_assets_and_rent_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 85", "Bizkaia 86"],
+      "boundary_thresholds": ["30 %", "$3,000.00", "20 %", "35 %", "$1,600.00", "$2,800.00", "$68,000.00", "36 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaProtectedAssetsDeduction", "name": "protected_assets_deduction", "type": "money"},
+        {"scope": "BizkaiaPrimaryResidenceRentDeduction", "name": "rent_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-23",
+      "wave": 2,
+      "module_name": "Bizkaia_housing_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_housing_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 87", "Bizkaia 87 bis"],
+      "boundary_thresholds": ["18 %", "23 %", "$1,530.00", "$1,955.00", "$36,000.00", "$68,000.00", "36 años", "$3,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaHousingAcquisitionDeduction", "name": "housing_acquisition_deduction", "type": "money"},
+        {"scope": "BizkaiaProtectedRehabilitationDeduction", "name": "rehabilitation_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-24",
+      "wave": 2,
+      "module_name": "Bizkaia_business_investment_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_business_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_business_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_business_investment_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 89", "Bizkaia 90", "Bizkaia 90 bis"],
+      "boundary_thresholds": ["10 %", "15 %", "25 %", "30 %", "35 %", "40 %", "20 %", "$1,200.00", "$1,800.00", "$6,000.00", "$9,000.00", "$750.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaWorkerParticipationDeduction", "name": "worker_participation_deduction", "type": "money"},
+        {"scope": "BizkaiaNewCompanyInvestmentDeduction", "name": "new_company_investment_deduction", "type": "money"},
+        {"scope": "BizkaiaEuropeanFundsDeduction", "name": "european_funds_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-25",
+      "wave": 2,
+      "module_name": "Bizkaia_social_security_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_social_security_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_social_security_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_social_security_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 91 bis", "Bizkaia 91 ter"],
+      "boundary_thresholds": ["3 %", "5 %", "8 %", "15 %", "20 %", "25 %", "10 %", "36 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaPreferenceSocialPlanDeduction", "name": "preference_social_plan_deduction", "type": "money"},
+        {"scope": "BizkaiaSelfEmployedEmploymentPlanDeduction", "name": "self_employed_employment_plan_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-26",
+      "wave": 2,
+      "module_name": "Bizkaia_energy_and_vehicle_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_energy_and_vehicle_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_energy_and_vehicle_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 91 quater", "Bizkaia 91 quinquies", "Bizkaia 91 sexies"],
+      "boundary_thresholds": ["15 %", "5 %", "10 %", "30 %", "$20,000.00", "$10,000.00", "$40,000.00", "$5,000.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaEnergyEfficiencyDeduction", "name": "energy_efficiency_deduction", "type": "money"},
+        {"scope": "BizkaiaElectricVehicleDeduction", "name": "electric_vehicle_deduction", "type": "money"},
+        {"scope": "BizkaiaChargingPointDeduction", "name": "charging_point_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-BI-27",
+      "wave": 2,
+      "module_name": "Bizkaia_double_taxation_and_dues_deductions",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_double_taxation_and_dues_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_double_taxation_and_dues_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_double_taxation_and_dues_deductions_oracle.catala_en.md",
+      "articles": ["Bizkaia 92", "Bizkaia 93"],
+      "boundary_thresholds": ["50 %", "183 días", "20 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_gross_tax"],
+      "produces": [
+        {"scope": "BizkaiaDoubleTaxationDeduction", "name": "double_taxation_deduction", "type": "money"},
+        {"scope": "BizkaiaUnionAndPartyDuesDeduction", "name": "union_and_party_dues_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaDoubleTaxationDeduction", "name": "general_average_tax_rate", "type": "optional of decimal", "from": "W2-BI-16", "from_scope": "BizkaiaGeneralScale", "from_name": "general_average_tax_rate"}
+      ]
+    },
+    {
+      "id": "W2-BI-28",
+      "wave": 2,
+      "module_name": "Bizkaia_deduction_carryforward",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_deduction_carryforward.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_deduction_carryforward.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_deduction_carryforward_oracle.catala_en.md",
+      "articles": ["Bizkaia 93 bis", "Bizkaia 93 ter"],
+      "boundary_thresholds": ["36 años", "5 años"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaDeductionCarryforward", "name": "applicable_pending_deductions", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaDeductionCarryforward", "name": "pending_rent_deduction", "type": "money", "from": "W2-BI-22", "from_scope": "BizkaiaPrimaryResidenceRentDeduction", "from_name": "rent_deduction"},
+        {"scope": "BizkaiaDeductionCarryforward", "name": "pending_descendants_deduction", "type": "money", "from": "W2-BI-18", "from_scope": "BizkaiaDescendantsDeduction", "from_name": "descendants_deduction"},
+        {"scope": "BizkaiaDeductionCarryforward", "name": "pending_housing_deduction", "type": "money", "from": "W2-BI-23", "from_scope": "BizkaiaHousingAcquisitionDeduction", "from_name": "housing_acquisition_deduction"}
+      ]
+    },
+    {
+      "id": "W2-BI-29",
+      "wave": 2,
+      "module_name": "Bizkaia_settlement",
+      "target_file": "src/ccaa/2026/bizkaia/bizkaia_settlement.catala_en.md",
+      "test_file": "src/ccaa/tests/test_bizkaia_settlement.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_bizkaia_settlement_oracle.catala_en.md",
+      "articles": ["Bizkaia 95", "Bizkaia disposición adicional vigesimocuarta"],
+      "boundary_thresholds": ["$10,000.00", "3 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "BizkaiaSettlement", "name": "differential_tax", "type": "money"},
+        {"scope": "BizkaiaListedSecuritiesSpecialLevy", "name": "listed_securities_special_levy", "type": "money"},
+        {"scope": "BizkaiaSettlement", "name": "residence_territory", "type": "Fiscal_types.ForalTerritory"}
+      ],
+      "consumes": [
+        {"scope": "BizkaiaSettlement", "name": "net_tax", "type": "money", "from": "W2-BI-17", "from_scope": "BizkaiaTaxLiability", "from_name": "net_tax"}
+      ]
+    }
+  ]
+}

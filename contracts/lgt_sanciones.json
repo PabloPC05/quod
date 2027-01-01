@@ -1,0 +1,220 @@
+{
+  "wave": "6",
+  "source_norm": "LGT_58_2003",
+  "tickets": [
+    {
+      "id": "W6-SAN-01",
+      "wave": "6",
+      "module_name": "Lgt_qualification_abuse_and_simulation",
+      "target_file": "src/lgt/2026/lgt_qualification_abuse_and_simulation.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_qualification_abuse_and_simulation.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_qualification_abuse_and_simulation_oracle.catala_en.md",
+      "articles": ["LGT 13", "LGT 15", "LGT 16"],
+      "boundary_thresholds": ["`true`/`false` de la desviación entre forma declarada y naturaleza jurídica (art. 13)", "`true`/`false` de la evitación del hecho imponible o de la minoración de la base o de la deuda (art. 15.1)", "`true`/`false` de la artificiosidad notoria y de la ausencia de efectos relevantes (art. 15.1.a y b)", "`true`/`false` del informe previo favorable de la Comisión consultiva (art. 15.2)", "`true`/`false` de la existencia de simulación y de la sujeción del acto efectivamente realizado (art. 16.1 y 16.3)"],
+      "edge_classes": [],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LgtQualification", "name": "applicable_taxation_regime", "type": "LgtTaxationRegime"},
+        {"scope": "LgtQualification", "name": "taxation_follows_legal_nature", "type": "boolean"},
+        {"scope": "LgtQualification", "name": "declared_denomination_is_binding", "type": "boolean"},
+        {"scope": "LgtQualification", "name": "validity_defects_are_disregarded", "type": "boolean"},
+        {"scope": "LgtNormConflictApplication", "name": "conflict_in_norm_application_declared", "type": "boolean"},
+        {"scope": "LgtNormConflictApplication", "name": "applicable_taxation_regime", "type": "LgtTaxationRegime"},
+        {"scope": "LgtNormConflictApplication", "name": "tax_charged_under_usual_or_proper_acts", "type": "boolean"},
+        {"scope": "LgtNormConflictApplication", "name": "late_payment_interest_liquidated", "type": "boolean"},
+        {"scope": "LgtNormConflictApplication", "name": "penalty_requires_article_206_bis", "type": "boolean"},
+        {"scope": "LgtSimulation", "name": "applicable_taxation_regime", "type": "LgtTaxationRegime"},
+        {"scope": "LgtSimulation", "name": "taxable_event_is_actually_performed_act", "type": "boolean"},
+        {"scope": "LgtSimulation", "name": "late_payment_interest_liquidated", "type": "boolean"},
+        {"scope": "LgtSimulation", "name": "penalty_proceeds", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtQualification", "name": "declared_form_differs_from_legal_nature", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Hecho del llamador: la forma o denominación declarada por los interesados frente a la naturaleza jurídica del negocio. Sustituir una denominación por una naturaleza es una calificación, no una operación aritmética (ADR 003 §4.2). Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtQualification", "name": "validity_defects_affecting_the_act", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Hecho del llamador: el art. 13 manda prescindir «de los defectos que pudieran afectar a su validez»; la nulidad o la anulabilidad se acreditan, no se calculan. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtNormConflictApplication", "name": "acts_notoriously_artificial_or_improper", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 15.1.a): «notoriamente artificiosos o impropios para la consecución del resultado obtenido». Es una prueba, no una operación: entra como hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtNormConflictApplication", "name": "no_relevant_effects_distinct_from_tax_saving", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 15.1.b): «no resulten efectos jurídicos o económicos relevantes, distintos del ahorro fiscal y de los efectos que se hubieran obtenido con los actos o negocios usuales o propios». Hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtNormConflictApplication", "name": "advisory_committee_favourable_report", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 15.2: informe previo favorable de la Comisión consultiva del art. 159 LGT. Acto administrativo que la LGT fijada no modela: entra como hecho acreditado del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtSimulation", "name": "simulation_exists", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 16.2: «La existencia de simulación será declarada por la Administración tributaria en el correspondiente acto de liquidación». Hecho del llamador: la LGT fijada no contiene los indicios ni la prueba de la simulación. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtSimulation", "name": "actually_performed_act_covered_by_taxable_event", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 16.1 y 16.3: si el acto efectivamente realizado no queda bajo el hecho imponible no nace deuda que regularizar; la sujeción del acto real la aporta el llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    },
+    {
+      "id": "W6-SAN-02",
+      "wave": "6",
+      "module_name": "Lgt_penalty_common_rules",
+      "target_file": "src/lgt/2026/lgt_penalty_common_rules.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_common_rules.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_common_rules_oracle.catala_en.md",
+      "articles": ["LGT 184"],
+      "boundary_thresholds": ["$0.00", "10 %", "50 %"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["sanction_base"],
+      "produces": [
+        {"scope": "LgtPenaltyBaseApplication", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyBaseApplication", "name": "unitary_classification", "type": "boolean"},
+        {"scope": "LgtPenaltyBaseApplication", "name": "penalty_applies_over_whole_sanction_base", "type": "boolean"},
+        {"scope": "LgtOcultation", "name": "ocultation_exists", "type": "boolean"},
+        {"scope": "LgtFraudulentMeans", "name": "substantial_accounting_anomaly", "type": "boolean"},
+        {"scope": "LgtFraudulentMeans", "name": "fraudulent_means_used", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtPenaltyBaseApplication", "name": "sanction_base_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "La base de la sanción la fija el precepto tipificador de cada infracción (arts. 191.1, 192.1, 193.1, 194.1 y 195.1) en el módulo de su ticket (`W6-SAN-03` a `W6-SAN-05`); este scope solo aplica la regla de unidad del art. 184.1, párrafo segundo. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyBaseApplication", "name": "falls_under_article_191_six", "type": "boolean", "from": "W6-SAN-03", "from_scope": "LgtPenaltyFailureToPay", "from_name": "self_regularisation_without_article_27_four_requirements", "status": "mismatch", "note": "Art. 184.1, párrafo segundo: la aplicación sobre la totalidad de la base tiene una única excepción, el supuesto del art. 191.6, que declara `W6-SAN-03`. Mientras ese ticket no esté integrado, el booleano entra del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtOcultation", "name": "debt_derived_from_ocultation", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 184.2: deuda derivada de la ocultación en relación con la base de la sanción. La cuantía la determina la regularización de cada tributo; no la produce ningún fragmento de esta oleada. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtOcultation", "name": "sanction_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Base de la sanción del precepto tipificador (arts. 191 a 195); entra como entrada para poder calcular el cociente del art. 184.2. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtFraudulentMeans", "name": "sanction_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Base de la sanción del precepto tipificador; el art. 184.3.a) 3.º y b) miden la incidencia sobre ella. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    },
+    {
+      "id": "W6-SAN-03",
+      "wave": "6",
+      "module_name": "Lgt_penalty_failure_to_pay",
+      "target_file": "src/lgt/2026/lgt_penalty_failure_to_pay.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_failure_to_pay.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_failure_to_pay_oracle.catala_en.md",
+      "articles": ["LGT 191"],
+      "boundary_thresholds": ["$3,000.00", "10 %", "50 %", "100 %"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["sanction_base", "total_amount_that_should_have_been_paid"],
+      "produces": [
+        {"scope": "LgtPenaltyFailureToPay", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyFailureToPay", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyFailureToPay", "name": "minimum_penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyFailureToPay", "name": "maximum_penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyFailureToPay", "name": "economic_damage_is_one_hundred_percent", "type": "boolean"},
+        {"scope": "LgtPenaltyFailureToPay", "name": "article_193_penalty_excluded", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtPenaltyFailureToPay", "name": "ocultation_exists", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtOcultation", "from_name": "ocultation_exists", "status": null, "note": "Art. 184.2, aplicado por los arts. 191.2 y 191.3. Se calcula una sola vez en `Lgt_penalty_common_rules` (W6-SAN-02) y se importa cualificado; el módulo no lo reimplementa."},
+        {"scope": "LgtPenaltyFailureToPay", "name": "fraudulent_means_used", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "fraudulent_means_used", "status": null, "note": "Art. 184.3, aplicado por el art. 191.3, párrafo segundo, y el art. 191.4: la utilización de medios fraudulentos determina en todo caso la calificación como muy grave."},
+        {"scope": "LgtPenaltyFailureToPay", "name": "false_or_falsified_documents_used", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "false_or_falsified_documents_used", "status": "mismatch", "note": "Art. 191.2.a) y 191.3.a): facturas, justificantes o documentos falsos o falseados «aunque ello no sea constitutivo de medio fraudulento». Se publica en `LgtFraudulentMeans` y aquí se recibe como hecho. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyFailureToPay", "name": "incorrect_bookkeeping_incidence_share", "type": "decimal", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "incorrect_bookkeeping_share", "status": "mismatch", "note": "Art. 191.2.b) y 191.3.b): la incidencia de la llevanza incorrecta de los libros, medida como la define el art. 184.3.a) 3.º. Entra como fracción `decimal` ya calculada; con base de la sanción cero no está definida y el llamador no puede invocar el supuesto (ADR 003 §4.4). Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyFailureToPay", "name": "self_regularisation_without_article_27_four_requirements", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 191.6: el supuesto se define por remisión al art. 27.4 (recargos por declaración extemporánea sin requerimiento previo), que modela el Planner de deuda en `docs/wave6_backlog/lgt_deuda.json` (`W6-LGT-*`). Mientras ese fragmento no esté integrado, el llamador aporta el booleano acreditado. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyFailureToPay", "name": "prior_requirement_for_same_concepts_and_periods", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 191.6, párrafo segundo: la regla no se aplica si la autoliquidación posterior incluye conceptos y períodos respecto de los que se notificó previamente un requerimiento. Hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyFailureToPay", "name": "total_amount_that_should_have_been_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 191.5 y art. 187.1.b) 2.º: cuantía total que hubiera debido ingresarse en la autoliquidación. La calcula el módulo del tributo de que se trate; no la produce `lgt_deuda.json`, que solo modela intereses, recargos y prescripción. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    },
+    {
+      "id": "W6-SAN-04",
+      "wave": "6",
+      "module_name": "Lgt_penalty_assessment_and_refunds",
+      "target_file": "src/lgt/2026/lgt_penalty_assessment_and_refunds.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_assessment_and_refunds.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_assessment_and_refunds_oracle.catala_en.md",
+      "articles": ["LGT 192", "LGT 193"],
+      "boundary_thresholds": ["$3,000.00", "10 %", "50 %"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["sanction_base"],
+      "produces": [
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "minimum_penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "maximum_penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "minimum_penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "maximum_penalty_percentage", "type": "decimal"}
+      ],
+      "consumes": [
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "ocultation_exists", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtOcultation", "from_name": "ocultation_exists", "status": null, "note": "Art. 184.2, aplicado por el art. 192.2 y 192.3. Se calcula en `Lgt_penalty_common_rules` y se importa cualificado."},
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "fraudulent_means_used", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "fraudulent_means_used", "status": null, "note": "Art. 184.3, aplicado por el art. 192.3, párrafo segundo, y el art. 192.4."},
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "incorrect_bookkeeping_incidence_share", "type": "decimal", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "incorrect_bookkeeping_share", "status": "mismatch", "note": "Art. 192.2.b) y 192.3.b): incidencia de la llevanza incorrecta sobre la base de la sanción, con la medida del art. 184.3.a) 3.º. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "ocultation_exists", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtOcultation", "from_name": "ocultation_exists", "status": null, "note": "Art. 184.2, aplicado por el art. 193.2 y 193.3."},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "fraudulent_means_used", "type": "boolean", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "fraudulent_means_used", "status": null, "note": "Art. 184.3, aplicado por el art. 193.3, párrafo segundo, y el art. 193.4."},
+        {"scope": "LgtPenaltyImproperRefunds", "name": "incorrect_bookkeeping_incidence_share", "type": "decimal", "from": "W6-SAN-02", "from_scope": "LgtFraudulentMeans", "from_name": "incorrect_bookkeeping_share", "status": "mismatch", "note": "Art. 193.2.b) y 193.3.b): misma medida que en el art. 192. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyIncompleteDeclaration", "name": "regularisation_under_article_27", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 192.1: «salvo que se regularice con arreglo al artículo 27 de esta ley». Hecho del llamador: el art. 27 es el de los recargos por declaración extemporánea sin requerimiento previo, que el modelo de deuda calcula en `W6-LGT-02` (ADR 019 §7.5 y ADR 029 §4.1)."}
+      ]
+    },
+    {
+      "id": "W6-SAN-05",
+      "wave": "6",
+      "module_name": "Lgt_penalty_improper_requests_and_offsets",
+      "target_file": "src/lgt/2026/lgt_penalty_improper_requests_and_offsets.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_improper_requests_and_offsets_oracle.catala_en.md",
+      "articles": ["LGT 194", "LGT 195"],
+      "boundary_thresholds": ["$300.00", "15 %", "50 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LgtPenaltyImproperRefundRequest", "name": "infringement_exists", "type": "boolean"},
+        {"scope": "LgtPenaltyImproperRefundRequest", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyImproperRefundRequest", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyImproperRefundRequest", "name": "penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyImproperBenefitRequest", "name": "infringement_exists", "type": "boolean"},
+        {"scope": "LgtPenaltyImproperBenefitRequest", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyImproperBenefitRequest", "name": "fixed_penalty_amount", "type": "money"},
+        {"scope": "LgtPenaltyImproperItems", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyImproperItems", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyImproperItems", "name": "penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyImproperItems", "name": "later_penalties_deduction_applies", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtPenaltyImproperRefundRequest", "name": "refund_actually_obtained", "type": "boolean", "from": "W6-SAN-04", "from_scope": "LgtPenaltyImproperRefunds", "from_name": "sanction_base", "status": "mismatch", "note": "Art. 194.1 exige que la devolución se solicite «sin que las devoluciones se hayan obtenido»: si se obtuvieron, la infracción es la del art. 193 (`W6-SAN-04`). El booleano entra del llamador y el módulo del art. 193 publica la base de la otra rama. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyImproperBenefitRequest", "name": "other_penalty_under_articles_191_192_195_or_194_one", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 194.2: la infracción solo existe si no procede imponer sanción por los arts. 191, 192, 195 o por el art. 194.1. La concurrencia la resuelve el integrador con las salidas de `W6-SAN-03`, `W6-SAN-04` y de este mismo ticket; el booleano entra del llamador mientras tanto. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyImproperItems", "name": "improperly_determined_or_credited_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 195.1: «el importe de las cantidades indebidamente determinadas o acreditadas»; en el supuesto del párrafo segundo, el incremento de la renta neta o de las cuotas repercutidas o la minoración de las cantidades o cuotas a deducir, que el llamador aporta ya calculado con esa lectura. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    },
+    {
+      "id": "W6-SAN-06",
+      "wave": "6",
+      "module_name": "Lgt_penalty_norm_conflict",
+      "target_file": "src/lgt/2026/lgt_penalty_norm_conflict.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_norm_conflict.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_norm_conflict_oracle.catala_en.md",
+      "articles": ["LGT 206 bis"],
+      "boundary_thresholds": ["15 %", "50 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "produces": [
+        {"scope": "LgtPenaltyNormConflict", "name": "infringement_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass"},
+        {"scope": "LgtPenaltyNormConflict", "name": "sanction_base", "type": "money"},
+        {"scope": "LgtPenaltyNormConflict", "name": "penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyNormConflict", "name": "incompatible_with_articles_191_193_194_195_penalties", "type": "boolean"},
+        {"scope": "LgtPenaltyNormConflict", "name": "article_188_reductions_apply", "type": "boolean"}
+      ],
+      "consumes": [
+        {"scope": "LgtPenaltyNormConflict", "name": "regularisation_under_article_15", "type": "boolean", "from": "W6-SAN-01", "from_scope": "LgtNormConflictApplication", "from_name": "conflict_in_norm_application_declared", "status": null, "note": "Art. 206 bis.1: la infracción exige que la regularización «se hubiese efectuado mediante la aplicación de lo dispuesto en el artículo 15». La declaración de conflicto la publica `Lgt_qualification_abuse_and_simulation` (W6-SAN-01)."},
+        {"scope": "LgtPenaltyNormConflict", "name": "substantially_identical_case_to_administrative_criterion", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 206 bis.2: la infracción existe «exclusivamente cuando se acredite la existencia de igualdad sustancial entre el caso objeto de regularización y aquel o aquellos otros supuestos en los que se hubiera establecido criterio administrativo». Hecho del llamador: la LGT fijada no contiene el criterio publicado, que se aprueba por la vía del art. 15.2. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyNormConflict", "name": "administrative_criterion_published_before_filing_deadline", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 206 bis.2: el criterio administrativo ha de ser «hecho público para general conocimiento antes del inicio del plazo para la presentación de la correspondiente declaración o autoliquidación». La fecha del plazo es del Planner de deuda (`W6-LGT-*`); aquí entra el hecho ya contrastado. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyNormConflict", "name": "amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Cuantía de la situación del art. 206 bis.1, letras a) a d): la cantidad no ingresada, la devuelta indebidamente, la indebidamente solicitada o la improcedentemente determinada o acreditada, según el constructor de `LgtConflictPenaltySituation`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    },
+    {
+      "id": "W6-SAN-07",
+      "wave": "6",
+      "module_name": "Lgt_penalty_gradation_and_reductions",
+      "target_file": "src/lgt/2026/lgt_penalty_gradation_and_reductions.catala_en.md",
+      "test_file": "src/lgt/tests/test_lgt_penalty_gradation_and_reductions.catala_en.md",
+      "oracle_test_file": "src/lgt/tests/test_lgt_penalty_gradation_and_reductions_oracle.catala_en.md",
+      "articles": ["LGT 187", "LGT 188"],
+      "boundary_thresholds": ["10 %", "20 %", "25 %", "50 %", "75 %", "5 puntos porcentuales", "15 puntos porcentuales", "25 puntos porcentuales", "30 %", "40 %", "65 %"],
+      "edge_classes": ["zero_divisor", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["total_amount_that_should_have_been_paid", "operations_subject_to_invoicing_duty_amount"],
+      "produces": [
+        {"scope": "LgtPenaltyGradation", "name": "repetition_criterion_applies", "type": "boolean"},
+        {"scope": "LgtPenaltyGradation", "name": "economic_damage_percentage", "type": "optional of decimal"},
+        {"scope": "LgtPenaltyGradation", "name": "invoicing_breach_is_substantial", "type": "boolean"},
+        {"scope": "LgtPenaltyGradation", "name": "reduction_criterion_applies", "type": "boolean"},
+        {"scope": "LgtPenaltyGradation", "name": "graded_minimum_penalty_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyReduction", "name": "first_reduction_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyReduction", "name": "amount_after_first_reduction", "type": "money"},
+        {"scope": "LgtPenaltyReduction", "name": "prompt_payment_reduction_percentage", "type": "decimal"},
+        {"scope": "LgtPenaltyReduction", "name": "reduced_sanction_amount", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "LgtPenaltyGradation", "name": "minimum_penalty_percentage", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Mínimo de la clase de la infracción, del precepto tipificador (50 por ciento en la leve, 50 en la grave y 100 en la muy grave; 15 en los arts. 194.1 y 195.2 en la base). Lo publican `W6-SAN-03` a `W6-SAN-06`; entra como `decimal` para no encadenar dos productos sobre `money`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyGradation", "name": "prior_sanction_class", "type": "Lgt_penalty_common_rules.LgtInfringementClass", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 187.1.a): la comisión repetida exige que el sujeto «hubiera sido sancionado por una infracción de la misma naturaleza ... en virtud de resolución firme en vía administrativa dentro de los cuatro años anteriores». La clase anterior la aporta el llamador; la enumeración se importa de `Lgt_penalty_common_rules`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyGradation", "name": "sanction_base", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 187.1.b) 1.º: numerador del perjuicio económico. Es la base de la sanción del precepto tipificador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyGradation", "name": "total_amount_that_should_have_been_paid", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 187.1.b) 2.º: «la cuantía total que hubiera debido ingresarse en la autoliquidación o por la adecuada declaración del tributo o el importe de la devolución inicialmente obtenida». La aporta el módulo del tributo y el llamador elige la rama aplicable. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyGradation", "name": "administration_cannot_know_invoicing_amount", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 187.1.c), segunda rama: el incumplimiento es sustancial «cuando, como consecuencia de dicho incumplimiento, la Administración tributaria no pueda conocer el importe de las operaciones sujetas al deber de facturación». Hecho del llamador. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyReduction", "name": "sanction_amount", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Importe de la sanción ya graduada, que resulta de aplicar el porcentaje del precepto tipificador sobre la base. Lo calcula el integrador con las salidas de `W6-SAN-03` a `W6-SAN-06`. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."},
+        {"scope": "LgtPenaltyReduction", "name": "prompt_payment_without_appeal", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 188.3.a) y b): el ingreso total en el plazo del art. 62.2 y la ausencia de recurso o reclamación. El plazo y el aplazamiento con aval son del Planner de deuda (`docs/wave6_backlog/lgt_deuda.json`, `W6-LGT-*`); aquí entra el cumplimiento ya acreditado. Integrador (2026-12-12, check_contracts multi-oleada): el productor declara el campo como `input` (o no lo publica en `produces`): el valor lo aporta el llamador con el tipo del productor; el Coder lo cablea como entrada y el Integrador recongela el contrato."}
+      ]
+    }
+  ]
+}

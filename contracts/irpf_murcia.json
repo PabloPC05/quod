@@ -1,0 +1,413 @@
+{
+  "wave": "2",
+  "ccaa": "murcia",
+  "source_norm": "CCAA_MURCIA",
+  "tickets": [
+    {
+      "id": "W2-MU-01",
+      "wave": 2,
+      "module_name": "Murcia_scale",
+      "target_file": "src/ccaa/2026/murcia/murcia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_scale_oracle.catala_en.md",
+      "articles": ["Murcia 2", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$12,450.00", "$20,200.00", "$34,000.00", "$60,000.00", "9,50 %", "11,20 %", "13,30 %", "17,90 %", "22,50 %", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "9,5 %", "10,5 %", "11,5 %", "13,5 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaMinimumAllocation", "name": "minimum_in_general_base", "type": "money"},
+        {"scope": "MurciaMinimumAllocation", "name": "minimum_in_savings_base", "type": "money"},
+        {"scope": "MurciaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "MurciaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "MurciaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "MurciaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "MurciaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "MurciaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "MurciaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "MurciaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "MurciaMinimumAllocation", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "MurciaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "MurciaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "MurciaGrossTax", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "MurciaGrossTax", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "MurciaGrossTax", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "MurciaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "MurciaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-MU-02",
+      "wave": 2,
+      "module_name": "Murcia_housing_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_housing_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Uno", "Murcia 1.Quince"],
+      "boundary_thresholds": ["$40,000.00", "$1,800.00", "$9,040.00", "$300.00", "$5,000.00", "5 %", "10 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaHousingInvestmentDeduction", "name": "housing_investment_deduction", "type": "money"},
+        {"scope": "MurciaLargeFamilyHousingDeduction", "name": "large_family_housing_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaHousingInvestmentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaHousingInvestmentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-MU-03",
+      "wave": 2,
+      "module_name": "Murcia_transitional_housing_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_transitional_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_transitional_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_transitional_housing_deductions_oracle.catala_en.md",
+      "articles": ["Murcia DT única", "LIRPF 68.1", "LIRPF 78"],
+      "boundary_thresholds": ["$24,200.00", "$1,800.00", "$9,040.00", "2 %", "3 %", "7,5 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaTransitionalHousingDeduction", "name": "transitional_housing_deduction", "type": "money"},
+        {"scope": "MurciaPre2013HousingDeduction", "name": "pre2013_housing_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaTransitionalHousingDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaTransitionalHousingDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-MU-04",
+      "wave": 2,
+      "module_name": "Murcia_rent_deduction",
+      "target_file": "src/ccaa/2026/murcia/murcia_rent_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_rent_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_rent_deduction_oracle.catala_en.md",
+      "articles": ["Murcia 1.Trece", "LIRPF 68.1"],
+      "boundary_thresholds": ["$40,000.00", "$1,800.00", "$300.00", "10 %", "65 %", "40 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaPrimaryResidenceRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaPrimaryResidenceRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaPrimaryResidenceRentDeduction", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"}
+      ]
+    },
+    {
+      "id": "W2-MU-05",
+      "wave": 2,
+      "module_name": "Murcia_donations_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_donations_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Dos"],
+      "boundary_thresholds": ["50 %", "15 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaCulturalPatronageDonationDeduction", "name": "cultural_patronage_donation_deduction", "type": "money"},
+        {"scope": "MurciaBiosanitaryResearchDonationDeduction", "name": "biosanitary_research_donation_deduction", "type": "money"},
+        {"scope": "MurciaCulturalHeritageAssetDonationDeduction", "name": "cultural_heritage_asset_donation_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-MU-06",
+      "wave": 2,
+      "module_name": "Murcia_childcare_deduction",
+      "target_file": "src/ccaa/2026/murcia/murcia_childcare_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_childcare_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_childcare_deduction_oracle.catala_en.md",
+      "articles": ["Murcia 1.Tres", "LIRPF 58"],
+      "boundary_thresholds": ["$30,000.00", "$50,000.00", "$1,000.00", "20 %"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaChildcareDeduction", "name": "childcare_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaChildcareDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaChildcareDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaChildcareDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."}
+      ]
+    },
+    {
+      "id": "W2-MU-07",
+      "wave": 2,
+      "module_name": "Murcia_water_and_charging_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_water_and_charging_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_water_and_charging_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_water_and_charging_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Cuatro", "Murcia 1.Veinte"],
+      "boundary_thresholds": ["$300.00", "$60.00", "$4,000.00", "20 %", "100 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaWaterSavingDeviceDeduction", "name": "water_saving_device_deduction", "type": "money"},
+        {"scope": "MurciaElectricVehicleChargingPointDeduction", "name": "electric_vehicle_charging_point_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-MU-08",
+      "wave": 2,
+      "module_name": "Murcia_energy_and_electric_vehicle_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_energy_and_electric_vehicle_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_energy_and_electric_vehicle_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_energy_and_electric_vehicle_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Cinco", "Murcia 1.Diecinueve"],
+      "boundary_thresholds": ["$35,000.00", "$45,000.00", "$60,000.00", "$50,000.00", "$75,000.00", "$95,000.00", "$7,000.00", "$53,000.00", "$10,000.00", "$3,000.00", "50 %", "37,50 %", "25 %", "30 %", "22,50 %", "15 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaRenewableEnergyInstallationDeduction", "name": "renewable_energy_installation_deduction", "type": "money"},
+        {"scope": "MurciaElectricVehiclePurchaseDeduction", "name": "electric_vehicle_purchase_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaRenewableEnergyInstallationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaRenewableEnergyInstallationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaRenewableEnergyInstallationDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."},
+        {"scope": "MurciaElectricVehiclePurchaseDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaElectricVehiclePurchaseDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaElectricVehiclePurchaseDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."}
+      ]
+    },
+    {
+      "id": "W2-MU-09",
+      "wave": 2,
+      "module_name": "Murcia_business_investment_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_business_investment_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_business_investment_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_business_investment_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Seis", "Murcia 1.Siete", "Murcia 1.Veinticuatro"],
+      "boundary_thresholds": ["$4,000.00", "$10,000.00", "20 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaNewEntityInvestmentDeduction", "name": "new_entity_investment_deduction", "type": "money"},
+        {"scope": "MurciaMabInvestmentDeduction", "name": "mab_investment_deduction", "type": "money"},
+        {"scope": "MurciaSocialEconomyInvestmentDeduction", "name": "social_economy_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-MU-10",
+      "wave": 2,
+      "module_name": "Murcia_school_materials_deduction",
+      "target_file": "src/ccaa/2026/murcia/murcia_school_materials_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_school_materials_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_school_materials_deduction_oracle.catala_en.md",
+      "articles": ["Murcia 1.Ocho", "LIRPF 58"],
+      "boundary_thresholds": ["$20,000.00", "$40,000.00", "$33,000.00", "$53,000.00"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaSchoolMaterialsDeduction", "name": "school_materials_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaSchoolMaterialsDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaSchoolMaterialsDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaSchoolMaterialsDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."}
+      ]
+    },
+    {
+      "id": "W2-MU-11",
+      "wave": 2,
+      "module_name": "Murcia_birth_and_disability_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_birth_and_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_birth_and_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_birth_and_disability_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Nueve", "Murcia 1.Diez"],
+      "boundary_thresholds": ["$30,000.00", "$50,000.00", "$40,000.00", "33 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaBirthOrAdoptionDeduction", "name": "birth_or_adoption_deduction", "type": "money"},
+        {"scope": "MurciaTaxpayerDisabilityDeduction", "name": "taxpayer_disability_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaBirthOrAdoptionDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaBirthOrAdoptionDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaBirthOrAdoptionDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."},
+        {"scope": "MurciaTaxpayerDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaTaxpayerDisabilityDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-MU-12",
+      "wave": 2,
+      "module_name": "Murcia_household_care_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_household_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_household_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_household_care_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Once"],
+      "boundary_thresholds": ["$34,000.00", "$400.00", "$800.00", "20 %", "12 años", "65 años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaChildcareReconciliationDeduction", "name": "childcare_reconciliation_deduction", "type": "money"},
+        {"scope": "MurciaAscendantCareReconciliationDeduction", "name": "ascendant_care_reconciliation_deduction", "type": "money"},
+        {"scope": "MurciaHouseholdCareDeductionLimit", "name": "combined_household_care_deductions", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaChildcareReconciliationDeduction", "name": "family_unit_tax_bases_sum", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las bases imponibles general y del ahorro de todos los miembros de la unidad familiar: la compone el llamador con las salidas de W1-13 (GeneralTaxBase y SavingsTaxBase) de cada miembro; el scope congelado recibe solo la suma (corregido por el Integrador)."},
+        {"scope": "MurciaAscendantCareReconciliationDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaAscendantCareReconciliationDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-MU-13",
+      "wave": 2,
+      "module_name": "Murcia_foster_care_deduction",
+      "target_file": "src/ccaa/2026/murcia/murcia_foster_care_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_foster_care_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_foster_care_deduction_oracle.catala_en.md",
+      "articles": ["Murcia 1.Doce"],
+      "boundary_thresholds": ["65 años", "33 %", "183 días"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaUnpaidFosterCareDeduction", "name": "unpaid_foster_care_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-MU-14",
+      "wave": 2,
+      "module_name": "Murcia_single_parent_family_deduction",
+      "target_file": "src/ccaa/2026/murcia/murcia_single_parent_family_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_single_parent_family_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_single_parent_family_deduction_oracle.catala_en.md",
+      "articles": ["Murcia 1.Dieciséis"],
+      "boundary_thresholds": ["$35,240.00", "$8,000.00", "183 días"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaSingleParentFamilyDeduction", "name": "single_parent_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaSingleParentFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaSingleParentFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-MU-15",
+      "wave": 2,
+      "module_name": "Murcia_working_women_deduction",
+      "target_file": "src/ccaa/2026/murcia/murcia_working_women_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_working_women_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_working_women_deduction_oracle.catala_en.md",
+      "articles": ["Murcia 1.Catorce"],
+      "boundary_thresholds": ["$20,000.00", "$40,000.00", "18 años", "75 años", "65 %", "183 días"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaWorkingWomenDeduction", "name": "working_women_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaWorkingWomenDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaWorkingWomenDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaWorkingWomenDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."}
+      ]
+    },
+    {
+      "id": "W2-MU-16",
+      "wave": 2,
+      "module_name": "Murcia_education_and_health_expense_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_education_and_health_expense_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_education_and_health_expense_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_education_and_health_expense_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Diecisiete", "Murcia 1.Veintiuno", "Murcia 1.Veintitrés"],
+      "boundary_thresholds": ["$25,000.00", "$40,000.00", "$300.00", "$100.00", "15 %", "30 %", "12 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaLanguageLearningDeduction", "name": "language_learning_deduction", "type": "money"},
+        {"scope": "MurciaOpticalAidDeduction", "name": "optical_aid_deduction", "type": "money"},
+        {"scope": "MurciaRareDiseaseDeduction", "name": "rare_disease_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaLanguageLearningDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaLanguageLearningDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaLanguageLearningDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."}
+      ]
+    },
+    {
+      "id": "W2-MU-17",
+      "wave": 2,
+      "module_name": "Murcia_sport_veterinary_and_internet_deductions",
+      "target_file": "src/ccaa/2026/murcia/murcia_sport_veterinary_and_internet_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_sport_veterinary_and_internet_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_sport_veterinary_and_internet_deductions_oracle.catala_en.md",
+      "articles": ["Murcia 1.Dieciocho", "Murcia 1.Veintidós", "Murcia 1.Veinticinco"],
+      "boundary_thresholds": ["15.000 habitantes", "$300.00", "$25,000.00", "$40,000.00", "$150.00", "$100.00", "30 %", "100 %", "65 años"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaInternetAccessDeduction", "name": "internet_access_deduction", "type": "money"},
+        {"scope": "MurciaSportAndHealthyActivitiesDeduction", "name": "sport_and_healthy_activities_deduction", "type": "money"},
+        {"scope": "MurciaVeterinaryExpensesDeduction", "name": "veterinary_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaSportAndHealthyActivitiesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaSportAndHealthyActivitiesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaSportAndHealthyActivitiesDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."},
+        {"scope": "MurciaVeterinaryExpensesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "MurciaVeterinaryExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "MurciaVeterinaryExpensesDeduction", "name": "filing_mode", "type": "Fiscal_types.FilingMode", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Modalidad de tributación resuelta por `Joint_filing` (W1-12); el llamador la entrega con los mismos valores que el resto del fragmento (`Individual` / `Joint`)."}
+      ]
+    },
+    {
+      "id": "W2-MU-18",
+      "wave": 2,
+      "module_name": "Murcia_tax_liability",
+      "target_file": "src/ccaa/2026/murcia/murcia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_murcia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_murcia_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": [],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "MurciaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money"},
+        {"scope": "MurciaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "MurciaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "MurciaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "MurciaTaxLiability", "name": "regional_gross_tax", "type": "money"},
+        {"scope": "MurciaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "MurciaTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "MurciaTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "MurciaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "MurciaTaxLiability", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "MurciaTaxLiability", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "MurciaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "El art. 77.1.a) necesita el importe total de las deducciones de los arts. 68.2 a 68.5 LIRPF: lo calcula State_deductions (W1-16) pero el backlog fusionado de la Oleada 2 no lo declara como productor consumible por la capa territorial."},
+        {"scope": "MurciaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Lo compone el Integrador al fusionar los módulos de deducciones de la tanda: ningún ticket puede publicarlo porque se implementan en paralelo (art. 77.1.b LIRPF)."}
+      ]
+    }
+  ]
+}

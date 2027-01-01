@@ -1,0 +1,289 @@
+{
+  "wave": "2",
+  "ccaa": "andalucia",
+  "source_norm": "CCAA_ANDALUCIA",
+  "tickets": [
+    {
+      "id": "W2-AN-01",
+      "wave": 2,
+      "module_name": "Andalucia_scale",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_scale.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_scale.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_scale_oracle.catala_en.md",
+      "articles": ["Andalucía 23", "LIRPF 74", "LIRPF 76"],
+      "boundary_thresholds": ["$0", "$13,000.00", "$21,100.00", "$35,200.00", "$60,000.00", "$6,000.00", "$50,000.00", "$200,000.00", "$300,000.00", "9,5 %", "12 %", "15 %", "18,5 %", "22,5 %"],
+      "edge_classes": ["negative_money", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaMinimumAllocation", "name": "regional_minimum_in_general_base", "type": "money"},
+        {"scope": "AndaluciaMinimumAllocation", "name": "regional_minimum_in_savings_base", "type": "money"},
+        {"scope": "AndaluciaGeneralScale", "name": "regional_general_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AndaluciaGeneralScale", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AndaluciaGeneralScale", "name": "regional_general_average_tax_rate", "type": "optional of decimal"},
+        {"scope": "AndaluciaSavingsScale", "name": "regional_savings_scale", "type": "list of Fiscal_math.ScaleBracket"},
+        {"scope": "AndaluciaSavingsScale", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AndaluciaGrossTax", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AndaluciaGrossTax", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AndaluciaGrossTax", "name": "regional_gross_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaMinimumAllocation", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AndaluciaMinimumAllocation", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AndaluciaGeneralScale", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AndaluciaSavingsScale", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AndaluciaGeneralScale", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-AN-02", "from_scope": "AndaluciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "AndaluciaGeneralScale", "name": "food_annuities_to_children", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (art. 7.k LIRPF ya calificado); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."},
+        {"scope": "AndaluciaGeneralScale", "name": "children_entitled_to_descendants_allowance", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Dato del llamador (arts. 64 y 75 LIRPF); es también input de Filing_obligation_and_modelo100 (W1-20), que no lo publica."}
+      ]
+    },
+    {
+      "id": "W2-AN-02",
+      "wave": 2,
+      "module_name": "Andalucia_minimum",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_minimum.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_minimum.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_minimum_oracle.catala_en.md",
+      "articles": ["Andalucía 23 bis"],
+      "boundary_thresholds": ["65 años", "75 años", "tres años", "33 %", "65 %"],
+      "edge_classes": ["empty_and_singleton_list", "zero_divisor", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaTaxpayerAllowance", "name": "regional_taxpayer_personal_allowance", "type": "money"},
+        {"scope": "AndaluciaDescendantsAllowance", "name": "regional_descendants_allowance", "type": "money"},
+        {"scope": "AndaluciaAscendantsAllowance", "name": "regional_ascendants_allowance", "type": "money"},
+        {"scope": "AndaluciaDisabilityAllowance", "name": "regional_contributor_disability_allowance", "type": "money"},
+        {"scope": "AndaluciaDisabilityAllowance", "name": "regional_descendants_disability_allowance", "type": "money"},
+        {"scope": "AndaluciaDisabilityAllowance", "name": "regional_ascendants_disability_allowance", "type": "money"},
+        {"scope": "AndaluciaDisabilityAllowance", "name": "regional_disability_allowance", "type": "money"},
+        {"scope": "AndaluciaPersonalAndFamilyAllowance", "name": "regional_personal_and_family_allowance", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaDescendantsAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`: el Integrador debe añadirla para que el contrato quede declarado por las dos partes."},
+        {"scope": "AndaluciaAscendantsAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "Mismo hueco que `allowance_generating_descendants`: existe en el módulo de W1-11 y no figura en su `produces`."},
+        {"scope": "AndaluciaDisabilityAllowance", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."},
+        {"scope": "AndaluciaDisabilityAllowance", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "Mismo hueco que `allowance_generating_descendants`."}
+      ]
+    },
+    {
+      "id": "W2-AN-03",
+      "wave": 2,
+      "module_name": "Andalucia_housing_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_housing_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_housing_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_housing_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 9", "Andalucía 10"],
+      "boundary_thresholds": ["$25,000.00", "$30,000.00", "$9,040.00", "$1,200.00", "$1,500.00", "35 años", "65 años"],
+      "edge_classes": ["negative_money", "boundary_dates"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaPrimaryResidenceInvestmentDeduction", "name": "primary_residence_investment_deduction", "type": "money"},
+        {"scope": "AndaluciaPrimaryResidenceRentDeduction", "name": "primary_residence_rent_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaPrimaryResidenceInvestmentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaPrimaryResidenceInvestmentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AndaluciaPrimaryResidenceRentDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaPrimaryResidenceRentDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-04",
+      "wave": 2,
+      "module_name": "Andalucia_birth_and_adoption_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_birth_and_adoption_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_birth_and_adoption_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_birth_and_adoption_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 11", "Andalucía 12"],
+      "boundary_thresholds": ["$80,000.00", "$100,000.00", "3.000 habitantes", "90 días"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaBirthAdoptionOrFosterDeduction", "name": "birth_adoption_or_foster_deduction", "type": "money"},
+        {"scope": "AndaluciaInternationalAdoptionDeduction", "name": "international_adoption_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaInternationalAdoptionDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaInternationalAdoptionDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-05",
+      "wave": 2,
+      "module_name": "Andalucia_family_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_family_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_family_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_family_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 13", "Andalucía 14"],
+      "boundary_thresholds": ["$80,000.00", "$100,000.00", "$25,000.00", "$30,000.00", "75 años"],
+      "edge_classes": ["zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaSingleParentFamilyDeduction", "name": "single_parent_family_deduction", "type": "money"},
+        {"scope": "AndaluciaLargeFamilyDeduction", "name": "large_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaSingleParentFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaSingleParentFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AndaluciaLargeFamilyDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaLargeFamilyDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-06",
+      "wave": 2,
+      "module_name": "Andalucia_education_deduction",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_education_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_education_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_education_deduction_oracle.catala_en.md",
+      "articles": ["Andalucía 15"],
+      "boundary_thresholds": ["$150.00", "$80,000.00", "$100,000.00"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaEducationExpensesDeduction", "name": "education_expenses_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaEducationExpensesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaEducationExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-07",
+      "wave": 2,
+      "module_name": "Andalucia_disability_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_disability_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_disability_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_disability_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 16", "Andalucía 17"],
+      "boundary_thresholds": ["$25,000.00", "$30,000.00", "65 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaTaxpayerDisabilityDeduction", "name": "taxpayer_disability_deduction", "type": "money"},
+        {"scope": "AndaluciaSpouseDisabilityDeduction", "name": "spouse_disability_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaTaxpayerDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaTaxpayerDisabilityDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"},
+        {"scope": "AndaluciaSpouseDisabilityDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaSpouseDisabilityDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-08",
+      "wave": 2,
+      "module_name": "Andalucia_care_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_care_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_care_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_care_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 18", "Andalucía 19"],
+      "boundary_thresholds": ["$80,000.00", "$100,000.00", "$500.00", "75 años"],
+      "edge_classes": ["negative_money", "empty_and_singleton_list", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaDisabledPersonAssistanceDeduction", "name": "disabled_person_assistance_deduction", "type": "money"},
+        {"scope": "AndaluciaDependentCareContributionsDeduction", "name": "dependent_care_contributions_deduction", "type": "money"},
+        {"scope": "AndaluciaHouseholdEmploymentDeduction", "name": "household_employment_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaDisabledPersonAssistanceDeduction", "name": "allowance_generating_descendants", "type": "list of Minimo_personal.Descendant", "from": "W1-11", "from_scope": "AllowanceGeneratingDescendants", "from_name": "allowance_generating_descendants", "status": "mismatch", "note": "El módulo de W1-11 declara la salida y la usa, pero docs/WAVE1_BACKLOG.json no la lista en su `produces`."},
+        {"scope": "AndaluciaDisabledPersonAssistanceDeduction", "name": "allowance_generating_ascendants", "type": "list of Minimo_personal.Ascendant", "from": "W1-11", "from_scope": "AllowanceGeneratingAscendants", "from_name": "allowance_generating_ascendants", "status": "mismatch", "note": "Mismo hueco que `allowance_generating_descendants`."},
+        {"scope": "AndaluciaDisabledPersonAssistanceDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaDisabledPersonAssistanceDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-09",
+      "wave": 2,
+      "module_name": "Andalucia_company_investment_deduction",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_company_investment_deduction.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_company_investment_deduction.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_company_investment_deduction_oracle.catala_en.md",
+      "articles": ["Andalucía 20"],
+      "boundary_thresholds": ["$4,000.00", "$12,000.00", "40 %", "tres años"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaCompanyInvestmentDeduction", "name": "company_investment_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-AN-10",
+      "wave": 2,
+      "module_name": "Andalucia_legal_defence_and_donations_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_legal_defence_and_donations_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 21", "Andalucía 22"],
+      "boundary_thresholds": ["$200.00", "$150.00"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaLegalDefenceExpensesDeduction", "name": "legal_defence_expenses_deduction", "type": "money"},
+        {"scope": "AndaluciaEcologicalDonationsDeduction", "name": "ecological_donations_deduction", "type": "money"}
+      ],
+      "consumes": []
+    },
+    {
+      "id": "W2-AN-11",
+      "wave": 2,
+      "module_name": "Andalucia_sport_veterinary_and_celiac_deductions",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_sport_veterinary_and_celiac_deductions_oracle.catala_en.md",
+      "articles": ["Andalucía 22 bis", "Andalucía 22 ter", "Andalucía 22 quater"],
+      "boundary_thresholds": ["$100.00", "$80,000.00", "$100,000.00", "1 de enero de 2025", "tres años"],
+      "edge_classes": ["negative_money", "boundary_dates", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaSportAndPhysicalActivityDeduction", "name": "sport_and_physical_activity_deduction", "type": "money"},
+        {"scope": "AndaluciaVeterinaryExpensesDeduction", "name": "veterinary_expenses_deduction", "type": "money"},
+        {"scope": "AndaluciaCeliacDiseaseFamilyDeduction", "name": "celiac_disease_family_deduction", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaVeterinaryExpensesDeduction", "name": "general_tax_base", "type": "money", "from": "W1-13", "from_scope": "GeneralTaxBase", "from_name": "general_tax_base"},
+        {"scope": "AndaluciaVeterinaryExpensesDeduction", "name": "savings_tax_base", "type": "money", "from": "W1-13", "from_scope": "SavingsTaxBase", "from_name": "savings_tax_base"}
+      ]
+    },
+    {
+      "id": "W2-AN-12",
+      "wave": 2,
+      "module_name": "Andalucia_tax_liability",
+      "target_file": "src/ccaa/2026/andalucia/andalucia_tax_liability.catala_en.md",
+      "test_file": "src/ccaa/tests/test_andalucia_tax_liability.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_andalucia_tax_liability_oracle.catala_en.md",
+      "articles": ["LIRPF 56.3", "LIRPF 73", "LIRPF 77"],
+      "boundary_thresholds": ["$0"],
+      "edge_classes": ["empty_and_singleton_list", "negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "AndaluciaTaxLiability", "name": "regional_allowance_adjustment", "type": "money"},
+        {"scope": "AndaluciaTaxLiability", "name": "regional_general_gross_tax", "type": "money"},
+        {"scope": "AndaluciaTaxLiability", "name": "regional_savings_gross_tax", "type": "money"},
+        {"scope": "AndaluciaTaxLiability", "name": "regional_net_tax_liability", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "AndaluciaTaxLiability", "name": "gross_tax_scope", "type": "scope Andalucia_scale.AndaluciaGrossTax", "from": "W2-AN-01", "from_scope": "AndaluciaGrossTax", "from_name": null, "via": "subscope", "note": "Las cuotas íntegras general y del ahorro (art. 73 LIRPF) llegan por el sub-scope de la escala declarado en la catala-metadata congelada; el contrato anterior citaba dos nombres que el scope no declara (corregido por el Integrador)."},
+        {"scope": "AndaluciaTaxLiability", "name": "regional_personal_and_family_allowance", "type": "money", "from": "W2-AN-02", "from_scope": "AndaluciaPersonalAndFamilyAllowance", "from_name": "regional_personal_and_family_allowance"},
+        {"scope": "AndaluciaTaxLiability", "name": "general_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "general_taxable_base"},
+        {"scope": "AndaluciaTaxLiability", "name": "savings_taxable_base", "type": "money", "from": "W1-14", "from_scope": "TaxableBases", "from_name": "savings_taxable_base"},
+        {"scope": "AndaluciaTaxLiability", "name": "state_personal_and_family_allowance", "type": "money", "from": "W1-11", "from_scope": "TotalPersonalAndFamilyAllowance", "from_name": "state_personal_and_family_allowance"},
+        {"scope": "AndaluciaTaxLiability", "name": "article_68_2_to_68_5_deductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "mismatch", "note": "Art. 77.1.a) LIRPF: el 50 % de las deducciones de los apartados 2 a 5 del art. 68. Ningún ticket de la Oleada 1 publica esa magnitud (es el hueco ya registrado en docs/WAVE1_BACKLOG.json, W1-20): entra del llamador."},
+        {"scope": "AndaluciaTaxLiability", "name": "regional_deductions", "type": "list of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de las deducciones autonómicas de la tanda (art. 77.1.b LIRPF). La compone el Integrador al fusionar los módulos de deducciones de esta oleada; ningún ticket de la tanda puede publicarla porque se implementan en paralelo."}
+      ]
+    }
+  ]
+}

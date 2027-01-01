@@ -1,0 +1,119 @@
+{
+  "wave": "7",
+  "source_norm": "ISD_29_1987",
+  "tickets": [
+    {
+      "id": "W7-SUC-01",
+      "wave": "7",
+      "module_name": "Isd_inheritance_taxable_base",
+      "target_file": "src/isd/2026/isd_inheritance_taxable_base.catala_en.md",
+      "test_file": "src/isd/tests/test_isd_inheritance_taxable_base.catala_en.md",
+      "oracle_test_file": "src/isd/tests/test_isd_inheritance_taxable_base_oracle.catala_en.md",
+      "articles": ["ISD 9", "ISD 11", "ISD 15"],
+      "boundary_thresholds": ["$0", "3 %", "1 año", "3 años", "4 años", "100 %"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdInheritanceTaxableBase", "name": "household_effects", "type": "money"},
+        {"scope": "IsdInheritanceTaxableBase", "name": "net_estate", "type": "money"},
+        {"scope": "IsdInheritanceTaxableBase", "name": "taxable_base", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IsdInheritanceTaxableBase", "name": "gross_estate", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Caudal común valorado antes de ajuar, adiciones, seguro, cargas, deudas y gastos. Excluir atribuciones singulares ajenas al reparto proporcional."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "household_effects_basis", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Parte susceptible de uso personal o familiar, entre cero y gross_estate. Exclusiones del RISD 34.3 y ADR 079 §2."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "declared_household_effects", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor asignado por los interesados. Solo desplaza la presunción al alza."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "proven_household_effects", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Prueba fehaciente de valor inferior. Present 0 acredita inexistencia. Incompatible con declaración superior."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "surviving_spouse_home_cadastral_value", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor catastral de la vivienda habitual matrimonial si procede la entrega al supérstite. Absent si no procede."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "proven_spouse_allocation", "type": "optional of money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor superior probado de los bienes que recibe el supérstite por disposición legal (RISD 34.3)."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "common_additions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 11. Importe común no inventariado, tras excluir presunciones desvirtuadas o pendientes de resolución y adiciones individuales."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "deductible_charges", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 12. Cargas reales que disminuyen el valor, sin hipotecas, prendas ni obligaciones personales."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "deductible_debts", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 13. Deudas acreditadas sin acreedores excluidos y tributos o Seguridad Social satisfechos por los legitimados."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "deductible_expenses", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 14. Litigio común justificado sin administración, última enfermedad, entierro y funeral justificados y proporcionados según proceda."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "inheritance_share", "type": "decimal", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fracción individual del caudal común neto, entre cero y uno."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "individual_additions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Adiciones del art. 11 imputables exclusivamente a este adquirente, fuera de common_additions."},
+        {"scope": "IsdInheritanceTaxableBase", "name": "accumulated_life_insurance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Art. 9.1.c. Importe acumulable cuando el causante es contratante individual o asegurado colectivo."}
+      ]
+    },
+    {
+      "id": "W7-SUC-02",
+      "wave": "7",
+      "module_name": "Isd_inheritance_reductions",
+      "target_file": "src/isd/2026/isd_inheritance_reductions.catala_en.md",
+      "test_file": "src/isd/tests/test_isd_inheritance_reductions.catala_en.md",
+      "oracle_test_file": "src/isd/tests/test_isd_inheritance_reductions_oracle.catala_en.md",
+      "articles": ["ISD 20.2"],
+      "boundary_thresholds": ["$0", "21 años", "$15,956.87", "$3,990.72", "$47,858.59", "$7,993.46", "33 %", "65 %", "$150,253.03", "100 %", "$9,195.49", "95 %", "$122,606.47", "$129,059.44", "65 años", "2 años", "10 años", "3.er grado"],
+      "edge_classes": ["negative_money"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": [],
+      "produces": [
+        {"scope": "IsdInheritanceReductions", "name": "relationship_reduction", "type": "money"},
+        {"scope": "IsdInheritanceReductions", "name": "disability_reduction", "type": "money"},
+        {"scope": "IsdInheritanceReductions", "name": "life_insurance_reduction", "type": "money"},
+        {"scope": "IsdInheritanceReductions", "name": "habitual_home_reduction", "type": "money"},
+        {"scope": "IsdInheritanceReductions", "name": "family_business_reduction", "type": "money"},
+        {"scope": "IsdInheritanceReductions", "name": "taxable_base_after_state_reductions", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "IsdInheritanceReductions", "name": "taxable_base", "type": "money", "from": "W7-SUC-01", "from_scope": "IsdInheritanceTaxableBase", "from_name": "taxable_base", "status": null, "note": null},
+        {"scope": "IsdInheritanceReductions", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Grupo I a IV acreditado según art. 20.2.a LISD y art. 6.Dos gallego, con edad coherente. Tipo compartido de W5-ISD-05 (ADR 012 §8)."},
+        {"scope": "IsdInheritanceReductions", "name": "completed_age", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Edad cumplida al devengo, no negativa. Grupo I exige menos de 21 años."},
+        {"scope": "IsdInheritanceReductions", "name": "taxpayer_disability_level", "type": "Fiscal_types.DisabilityLevel", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Grado reconocido al devengo en las tres bandas del tipo compartido de Fiscal_types."},
+        {"scope": "IsdInheritanceReductions", "name": "eligible_life_insurance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma ordinaria elegible por parentesco del art. 20.2.b, atendiendo al asegurado en el seguro colectivo. Excluir exceptional_life_insurance."},
+        {"scope": "IsdInheritanceReductions", "name": "transitional_insurance_relief_applies", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Derecho al régimen de la DT cuarta, que excluye la reducción ordinaria."},
+        {"scope": "IsdInheritanceReductions", "name": "exceptional_life_insurance", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Seguros por terrorismo o misiones internacionales humanitarias o de paz de carácter público, incluidos en la base."},
+        {"scope": "IsdInheritanceReductions", "name": "habitual_home_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Valor neto individual incluido por la vivienda habitual del causante."},
+        {"scope": "IsdInheritanceReductions", "name": "home_direct_relative_or_spouse", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cónyuge, ascendiente o descendiente del causante."},
+        {"scope": "IsdInheritanceReductions", "name": "collateral_relative", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Pariente colateral del causante, sin imponer el límite de grado de la empresa."},
+        {"scope": "IsdInheritanceReductions", "name": "cohabitation_years", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Años completos de convivencia inmediatamente anteriores al fallecimiento."},
+        {"scope": "IsdInheritanceReductions", "name": "home_retention_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Mantenimiento de la vivienda durante diez años, compromiso vigente o fallecimiento anterior del adquirente."},
+        {"scope": "IsdInheritanceReductions", "name": "exempt_business_value", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Parte incluida en base que cumple art. 4.Ocho IP, incluidos derechos de usufructo y consolidación admisibles."},
+        {"scope": "IsdInheritanceReductions", "name": "business_relative_eligible", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Cónyuge, descendiente o adoptado. También ascendiente, adoptante o colateral hasta tercer grado si no existen descendientes ni adoptados."},
+        {"scope": "IsdInheritanceReductions", "name": "business_retention_met", "type": "boolean", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Mantenimiento de la adquisición empresarial por diez años, compromiso vigente o fallecimiento anterior del adquirente."}
+      ]
+    },
+    {
+      "id": "W7-SUC-03",
+      "wave": "7",
+      "module_name": "Galicia_isd_inheritance_liquidation",
+      "target_file": "src/ccaa/2026/galicia/galicia_isd_inheritance_liquidation.catala_en.md",
+      "test_file": "src/ccaa/tests/test_galicia_isd_inheritance_liquidation.catala_en.md",
+      "oracle_test_file": "src/ccaa/tests/test_galicia_isd_inheritance_liquidation_oracle.catala_en.md",
+      "articles": ["Galicia 6", "Galicia 9", "Galicia 10"],
+      "boundary_thresholds": ["$0", "21 años", "$1,000,000.00", "$100,000.00", "$1,500,000.00", "$25,000.00", "33 %", "65 %", "$150,000.00", "100 %", "$3,000,000.00", "$300,000.00", "$50,000.00", "$125,000.00", "$800,000.00", "$1,600,000.00", "5 %", "7 %", "9 %", "11 %", "15 %", "18 %", "$402,678.11", "$2,007,380.43", "$4,020,770.98", "1", "1,5882", "1,6676", "1,7471", "1,9059", "2", "2,1", "2,2", "2,4", "99 %", "3 años", "4 años", "7,65 %", "$7,993.46", "8,50 %", "$15,980.91", "9,35 %", "$23,968.36", "10,20 %", "$31,955.81", "11,05 %", "$39,943.26", "11,90 %", "$47,930.72", "12,75 %", "$55,918.17", "13,60 %", "$63,905.62", "14,45 %", "$71,893.07", "15,30 %", "$79,880.52", "16,15 %", "$119,757.67", "18,70 %", "$159,634.83", "21,25 %", "$239,389.13", "25,50 %", "$398,777.54", "29,75 %", "$797,555.08", "34,00 %"],
+      "edge_classes": ["negative_money", "boundary_dates", "zero_divisor"],
+      "edge_classes_strict": true,
+      "zero_divisor_fields": ["taxable_base", "accumulated_previous_taxable_bases"],
+      "produces": [
+        {"scope": "GaliciaSuccessionTitle", "name": "accrual_date", "type": "optional of date"},
+        {"scope": "GaliciaSuccessionTitle", "name": "present_transfer", "type": "boolean"},
+        {"scope": "GaliciaSuccessionTitle", "name": "transferor_gain_or_loss_excluded", "type": "boolean"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "relationship_reduction", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "disability_reduction", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "reduced_taxable_base", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "theoretical_taxable_base", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "gross_tax", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "multiplier_coefficient", "type": "decimal"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "tax_liability", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "group_i_deduction", "type": "money"},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "net_tax", "type": "money"}
+      ],
+      "consumes": [
+        {"scope": "GaliciaSuccessionTitle", "name": "succession_kind", "type": "GaliciaSuccessionKind", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Título civil válido, gratuito y calificado según ADR 079 §4. Excluir donación ordinaria y pactos sin eficacia sucesoria."},
+        {"scope": "GaliciaSuccessionTitle", "name": "agreement_date", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Obligatoria en los pactos. Ausente en herencia ordinaria."},
+        {"scope": "GaliciaSuccessionTitle", "name": "deceased_on", "type": "optional of date", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Fecha de fallecimiento o de firmeza de la declaración correspondiente. Absent si el causante vive."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "taxable_base", "type": "money", "from": "W7-SUC-01", "from_scope": "IsdInheritanceTaxableBase", "from_name": "taxable_base", "status": null, "note": "En pactos de presente se entrega el valor neto individual sin ajuar presunto. En sucesión ordinaria procede de W7-SUC-01."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "relationship_group", "type": "Isd_state_tariff_and_tax.IsdRelationshipGroup", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Grupo I a IV acreditado según art. 20.2.a LISD y art. 6.Dos gallego, con edad coherente. Tipo compartido de W5-ISD-05 (ADR 012 §8)."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "completed_age", "type": "integer", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Edad cumplida al devengo, no negativa. Grupo I exige menos de 21 años."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "taxpayer_disability_level", "type": "Fiscal_types.DisabilityLevel", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Grado reconocido al devengo en las tres bandas del tipo compartido de Fiscal_types."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "preexisting_wealth", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Patrimonio preexistente depurado según art. 22.3 LISD, no negativo."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "previous_relationship_reduction", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Parentesco efectivamente consumido en adquisiciones anteriores de la misma pareja, incluso fuera del plazo del art. 30."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "previous_disability_reduction", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Discapacidad efectivamente consumida por la misma pareja. No mezclar con parentesco."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "life_insurance_reduction", "type": "money", "from": "W7-SUC-02", "from_scope": "IsdInheritanceReductions", "from_name": "life_insurance_reduction", "status": null, "note": null},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "other_compatible_reductions", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma acreditada de reducciones compatibles distintas de parentesco, discapacidad y seguros. Incluye la objetiva elegida una sola vez."},
+        {"scope": "GaliciaIsdInheritanceLiquidation", "name": "accumulated_previous_taxable_bases", "type": "money", "from": null, "from_scope": null, "from_name": null, "status": "pending", "note": "Suma de bases liquidables anteriores acumulables del art. 30, ya seleccionadas por sujetos y ventana temporal. Cero sin acumulación."}
+      ]
+    }
+  ]
+}

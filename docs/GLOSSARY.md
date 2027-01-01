@@ -8,7 +8,7 @@ El glosario tiene **dos destinos** desde `F3-05`, y conviene no confundirlos:
 1. **Aquí, a mano,** solo lo que no se puede deducir del código: los tipos transversales (§1 y
    §2), los términos compartidos entre módulos o entre contratos `produces`/`consumes` (§4, §5 y
    §7) y las **decisiones y notas de interpretación** de cada módulo (§6 y §8). Un término nuevo se
-   propone en `docs/glossary_proposals/<ticket>.md` y lo incorpora el Integrador.
+   propone en la PR y se incorpora al integrarla.
 2. **En `docs/SYMBOLS_INDEX.md`, autogenerado,** el inventario completo de símbolos de `src/`
    (scopes, estructuras, enumeraciones, campos y variantes, con su tipo y su fichero). Se
    regenera con `python3 scripts/generate_symbol_index.py` y `check_repo.py` falla si está
@@ -16,7 +16,7 @@ El glosario tiene **dos destinos** desde `F3-05`, y conviene no confundirlos:
    aquí, porque nadie más lo consume y ya está indexado.
 
 La tabla de §5 se refresca al cerrar cada tanda leyendo `src/` (identificadores que aparecen en
-más de un módulo o en un contrato del backlog); la de §7 hace lo mismo para la capa autonómica.
+más de un módulo o en un contrato); la de §7 hace lo mismo para la capa autonómica.
 
 ## Tipos transversales (`Fiscal_types`)
 
@@ -94,7 +94,7 @@ Las 15 comunidades autónomas del art. 4.1 LIRPF con régimen común (las 17 men
 Los cuatro territorios del art. 4.2 LIRPF con régimen foral propio (`docs/ADR/001-territorio-fiscal.md`).
 Cada uno tiene **ley propia del IRPF**, no un tramo autonómico: su backlog es la ley foral completa
 y no consume nada de `src/lirpf/2026/`. El slug nombra la carpeta de `sources/ccaa/2026/` y de
-`src/ccaa/2026/`, el fragmento `docs/wave2_backlog/<slug>.json` y el prefijo de los módulos
+`src/ccaa/2026/`, el contrato `contracts/irpf_<slug>.json` y el prefijo de los módulos
 (`<Constructor>_<bloque>`, p. ej. `Navarre_scale`); la sigla da los `id` `W2-<sigla>-NN`.
 
 | Término BOE | Slug | Identificador Catala | Enumeración | Sigla | Régimen | ADR del territorio |
@@ -108,10 +108,9 @@ y no consume nada de `src/lirpf/2026/`. El slug nombra la carpeta de `sources/cc
 | :--- | :--- |
 | Régimen foral de convenio (Navarra) o concierto (País Vasco) | `ForalRegime content ForalTerritory` en `ResidenceTerritory` |
 | Ley foral del IRPF del territorio | Norma fijada en `sources/MANIFEST.json` con `ccaa: <slug>` (Navarra: Decreto Foral Legislativo 4/2008, `BON-n-2008-90013`) |
-| Fragmento foral | `docs/wave2_backlog/<slug>.json` con `regime: "foral"` e `identifier: <Constructor>` |
+| Contrato foral | `contracts/irpf_<slug>.json` |
 
-La tabla de slugs, constructores, siglas y ADR vive en código en `scripts/orchestrate_wave2.py`
-(`FORAL_TERRITORIES`); un test comprueba que los constructores existen en `Fiscal_types` y aquí.
+Los constructores son los de `ForalTerritory` y `BasqueHistoricalTerritory` en `Fiscal_types`.
 
 ## LIRPF — Ley 35/2006
 
@@ -138,7 +137,7 @@ La tabla de slugs, constructores, siglas y ADR vive en código en `scripts/orche
 ## 5. Términos compartidos entre módulos (Oleada 1)
 
 Identificadores que aparecen en **más de un módulo** de `src/lirpf/2026/` o que forman parte
-de un contrato `produces`/`consumes` de `docs/WAVE1_BACKLOG.json`, y que no están ya en las
+de un contrato `produces`/`consumes` de `contracts/irpf_estatal.json`, y que no están ya en las
 tablas transversales de arriba: son los que un agente nuevo puede reutilizar sin inventar
 otro nombre para el mismo concepto legal. El inventario completo —incluidos los campos
 locales de cada módulo, que no necesitan glosario porque nadie más los consume— está en
@@ -329,7 +328,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 
 Filas nuevas que necesita el ticket, en el formato de `docs/GLOSSARY.md`. Los nombres de los
 tres *scopes* (`GrossEmploymentIncome`, `IrregularWorkReduction`, `InKindValuation`) no se
-proponen: vienen fijados por `docs/WAVE1_BACKLOG.json`. `gross_employment_income` ya está en
+proponen: vienen fijados por `contracts/irpf_estatal.json`. `gross_employment_income` ya está en
 `docs/GLOSSARY.md` (art. 17 LIRPF) y se reutiliza tal cual.
 
 #### Artículo 17 LIRPF — rendimiento íntegro del trabajo (`GrossEmploymentIncome`)
@@ -1103,7 +1102,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 
 Identificadores de la capa autonómica y foral (`src/ccaa/2026/<slug>/`) que aparecen en **más de un
 módulo** de la Oleada 2 o que forman parte de un contrato `produces`/`consumes` de
-`docs/wave2_backlog/<slug>.json`, y que no figuran ya en §1, §2 ni §5. Se incorporan al fusionar las
+`contracts/irpf_<slug>.json`, y que no figuran ya en §1, §2 ni §5. Se incorporan al fusionar las
 propuestas de `docs/glossary_proposals/W2-*.md` en la consolidación P4 de la Oleada 2; las decisiones
 de cada módulo y los términos del BOE que no se modelan están en §8.
 

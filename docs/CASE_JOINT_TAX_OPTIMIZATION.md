@@ -113,7 +113,7 @@ diferencial). Integrar no es validar.
 | W4-IS-06 | `LisTaxRate` (art. 29 y DT 44.ª) | implementado, `pendiente` | Tipos del ejercicio: 25 % general, escala del 19 %/21 % por cifra de negocios, 23 % art. 101 y 15 % de nueva creación. **La DT 44.ª es transitoria**: en 2027 y 2028 cambia, y no se puede extrapolar |
 | W4-IS-02 | `LisProvisionDeduction`, `LisWarrantyProvisionLimit` (art. 14) | implementado, `pendiente` | Provisiones y gastos del art. 14; solo entra si el caso las tiene |
 | W4-IS-01 | `LisStraightLineDepreciation`, `LisConstantPercentageDepreciation`, `LisSumOfDigitsDepreciation`, `LisIntangibleDepreciationLimit`, `LisFreeDepreciation`, `LisCreditImpairmentDeduction`, `LisAssetImpairmentDeduction` (arts. 12 y 13) | implementado y fusionado el 2026-12-15, `pendiente` | Amortizaciones y deterioros: sin ellos no se cierra la base imponible. El plazo de seis meses del art. 13.1.a) queda con el operador estricto (`>`, ADR 011 §11): 119 casos del Oracle y 64 del Coder en verde. Su cierre de auditor lo firma el mismo agente que corrigió el módulo, así que **no cuenta como auditoría independiente** y el ticket sigue en `pendiente` |
-| W4-IS-07 | `LisTaxableBase`, `LisDeferredPriceOperation`, `LisAccountingImputation` (arts. 10, 11 y 28) | **r5 implementada y cruzada el 2026-12-15**, `pendiente`: Coder 47/47 y Oracle 54/54 en `interpret`, `ocaml`, `python` y `c`; las entregas de #14 y #15 siguen anuladas | La interfaz de consumo está en [`docs/W4-IS-07_INTERFAZ_VERTICAL.md`](W4-IS-07_INTERFAZ_VERTICAL.md) y la evidencia en [`docs/reports/W4-IS-07_cruce_ciego_20261215.md`](reports/W4-IS-07_cruce_ciego_20261215.md). La revisión independiente demostró un defecto material —la materialidad del ordinal 2.º se decidía por fecha y no por período impositivo— y el rol Coder lo corrigió; el Oracle no se tocó. Falta lo que de verdad cierra la base: la auditoría independiente, los golden AEAT y el fuzzing, y las correcciones de W4-IS-01, 03 y 04 siguen sin certificar |
+| W4-IS-07 | `LisTaxableBase`, `LisDeferredPriceOperation`, `LisAccountingImputation` (arts. 10, 11 y 28) | **r5 implementada y cruzada el 2026-12-15**, `pendiente`: Coder 47/47 y Oracle 54/54 en `interpret`, `ocaml`, `python` y `c`; las entregas de #14 y #15 siguen anuladas | La interfaz de consumo está en [`docs/W4-IS-07_INTERFAZ_VERTICAL.md`](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/W4-IS-07_INTERFAZ_VERTICAL.md) y la evidencia en [`docs/reports/W4-IS-07_cruce_ciego_20261215.md`](https://github.com/PabloPC05/quod/blob/archive/2026-12/pre-limpieza-motor/docs/reports/W4-IS-07_cruce_ciego_20261215.md). La revisión independiente demostró un defecto material —la materialidad del ordinal 2.º se decidía por fecha y no por período impositivo— y el rol Coder lo corrigió; el Oracle no se tocó. Falta lo que de verdad cierra la base: la auditoría independiente, los golden AEAT y el fuzzing, y las correcciones de W4-IS-01, 03 y 04 siguen sin certificar |
 | W4-IS-09 | `LisAccountingPolicyChange` (art. 11.3.2.º) | spec congelada, `contract_state: bloqueado`, `needs_adr: true`, sin fichero en `src/` | Sucesor del recongelado: cargos y abonos a reservas por cambios de criterio contable. No se lanza |
 | W4-IS-10 | cuatro scopes de las cuestiones O-1 a O-4 (art. 11.4) | spec **bloqueada y sin `catala_metadata`**: no hay contrato que congelar sin fuente o firma jurídica | Componente financiero (O-1), medición del «importe no integrado» y deterioro (O-2), opción por el devengo (O-3) y anticipo parcial (O-4). El núcleo devuelve estado no determinista en esos casos |
 
@@ -390,7 +390,7 @@ Se aceptan por impuesto y por escenario, con evidencia ejecutada, no con un info
    contra una cifra publicada por la AEAT—. **No hay ningún golden de Sociedades ni de
    ISD**, y por tanto ninguno de los módulos de P0 puede pasar a `validado_aeat` todavía.
 2. **Prueba ciega.** El Oracle calcula a mano desde el texto fijado, sin ver el código del Coder, y
-   el cruce se ejecuta con `scripts/cross_check_wave2.py`. Una discrepancia no se ajusta: se escala.
+   los tests de los dos se ejecutan juntos en los tres backends. Una discrepancia no se ajusta: se escala.
 3. **Fronteras.** Cuatro puntos por umbral (`0`, `u-0,01`, `u`, `u+0,01`) y las `edge_classes` del
    ticket (`negative_money`, `zero_divisor`, `empty_and_singleton_list`, `boundary_dates`), con
    `scripts/check_boundaries.py` en verde.
@@ -398,7 +398,7 @@ Se aceptan por impuesto y por escenario, con evidencia ejecutada, no con un info
    (S1 a S7) con sus entradas completas, incluidos los datos que faltan declarados como faltantes.
    El resultado se publica **desglosado** por actor, impuesto, ejercicio y procedencia.
 5. **Evidencia ejecutable.** `python3 scripts/check_repo.py`, `clerk typecheck` y `clerk test` en los
-   tres backends con `scripts/clerk_slot.sh`, `python3 scripts/collect_reports.py --strict` sin
+   tres backends con `scripts/clerk_slot.sh`, el registro de cierres sin
    dudas que exijan ADR ni comprobaciones en rojo, y `python3 scripts/run_golden_aeat.py
    --require-all` con todas las casillas ejecutadas. Un caso documental no cuenta como pasado.
 6. **Informe de carga total.** Valida contra `engine/total_burden.py`: todos los términos del enum
@@ -424,34 +424,7 @@ Se aceptan por impuesto y por escenario, con evidencia ejecutada, no con un info
 - **ISD mortis causa, ITPAJD y seguros** están fuera de alcance por diseño (ADR 012): si el caso
   deriva en sucesión, el motor no lo cubre.
 
-## 9. Estado operativo de la cola (2026-12-15)
-
-El scheduler de la flota (`scripts/run_wave2_queue.py tasks run`, estado en
-`_target/wave_state_dev.json` del checkout compartido) corre con `--no-launch`: **recupera y fusiona
-entregas, pero no lanza agentes**. No hay ningún proceso de scheduler vivo en la máquina y el
-checkout compartido no se ha tocado desde este plan: la cola se reconcilia solo para entregas
-realmente fusionadas y con evidencia aceptada, con el procedimiento soportado, y nunca marcando
-`MERGED` lo que no lo está.
-
-Resultado de la tanda del 2026-12-15, por ticket:
-
-| Ticket | Entrega | PR | Estado tras la tanda |
-| :--- | :--- | :-: | :--- |
-| W4-IS-01 | Coder 64 y Oracle 119, operador estricto del art. 13.1.a) | #17 | fusionado; sigue `pendiente` porque la auditoría no es independiente |
-| W4-IS-07 | Coder 26 y Oracle 42 | #14, #15 | **anulado por la spec r3**: el contrato se recongeló (ADR 038) y las dos entregas se rehacen sobre el núcleo determinista |
-| W5-ISD-04 | Coder 40 y Oracle 46 sobre el puerto de ADR 031 | #16 | fusionado y `auditado` con auditoría independiente nueva; sin shard de fuzzing para la Wave Gate 3 |
-
-Las prioridades de la cola no cambian de orden por esta tanda. Lo que cambia son las causas de
-bloqueo:
-
-| Causa | Tarea | Qué la desbloquea |
-| :--- | :--- | :--- |
-| Implementación del núcleo determinista de `W4-IS-07` sobre la spec r4 | `W4-IS-07:coder/oracle` | Revisión personal del diff (ChatGPT) y después Coder nuevo y Oracle ciego nuevo; `launch: false` hasta entonces |
-| Cuatro lecturas interpretativas del art. 11.4 sin fuente fijada ni firma jurídica (O-1 a O-4) | `W4-IS-10:planner` | Fuente fijada o ADR con revisión jurídica; el ticket está `bloqueado` y sin `catala_metadata` |
-| Auditoría de W4-IS-01 firmada por el mismo agente que corrigió el módulo | `W4-IS-01:auditor` | Pasada nueva de un auditor que no haya escrito ni corregido el módulo |
-| `tests/fuzzing/` sin shard ni invariantes para `isd_2026` | `W5-ISD-04:fuzz` | Escribir el shard; sin él no hay Wave Gate 3 para ISD |
-
-## 10. Limitaciones de este plan
+## 9. Limitaciones de este plan
 
 - No fija cifras, ni tipos efectivos, ni ahorros: eso lo producirá el motor con datos reales y
   fuentes fijadas.

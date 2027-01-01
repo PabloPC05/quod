@@ -1,6 +1,6 @@
 {
   "schema": "quod.normative.coverage_map/1",
-  "description": "Fuente de la verdad canónica y mínima que enlaza los módulos Catala de Quod (vía backlogs y módulos transversales/adaptadores) con los norm_id fijados en sources/MANIFEST.json y clasifica los preceptos no_computacional. Los módulos que ya declaran sus artículos en docs/WAVE1_BACKLOG.json, docs/wave*_backlog/*.json y docs/bloque0_backlog.json no se duplican aquí.",
+  "description": "Fuente de la verdad canónica y mínima que enlaza los módulos Catala de Quod (vía contratos y módulos transversales/adaptadores) con los norm_id fijados en sources/MANIFEST.json y clasifica los preceptos no_computacional. Los módulos que ya declaran sus artículos en contracts/*.json no se duplican aquí.",
   "norm_aliases": {
     "Andalucía": "CCAA_ANDALUCIA",
     "Aragón": "CCAA_ARAGON",

@@ -137,7 +137,7 @@ declaration scope Tramo_autonomico:
 
 
 def build_multiwave_repo(root: Path, *, wave1: list[dict], wave2: list[dict]) -> None:
-    """Repo sintético con dos backlogs de oleada (solo para los tests)."""
+    """Repo sintético con dos ficheros de contratos (solo para los tests)."""
     (root / "src" / "lirpf" / "2026").mkdir(parents=True, exist_ok=True)
     (root / "src" / "lirpf" / "2026" / "liquidacion.catala_en.md").write_text(
         PRODUCER_MODULE, encoding="utf-8"
@@ -146,11 +146,11 @@ def build_multiwave_repo(root: Path, *, wave1: list[dict], wave2: list[dict]) ->
     (root / "src" / "ccaa" / "2026" / "galicia" / "tramo.catala_en.md").write_text(
         CONSUMER_MODULE, encoding="utf-8"
     )
-    (root / "docs").mkdir(parents=True, exist_ok=True)
-    (root / "docs" / "WAVE1_BACKLOG.json").write_text(
+    (root / "contracts").mkdir(parents=True, exist_ok=True)
+    (root / "contracts" / "irpf_estatal.json").write_text(
         json.dumps({"tickets": wave1}), encoding="utf-8"
     )
-    (root / "docs" / "WAVE2_BACKLOG.json").write_text(
+    (root / "contracts" / "irpf_galicia.json").write_text(
         json.dumps({"tickets": wave2}), encoding="utf-8"
     )
 
@@ -187,7 +187,7 @@ def consumer_ticket(*, ticket_id: str = "W2-01", **extra) -> dict:
 
 
 class MultiWaveTest(unittest.TestCase):
-    """Oleada 2: los backlogs se leen todos y los contratos cruzan de uno a otro."""
+    """Los contratos se leen todos y cruzan de un fichero a otro."""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -196,15 +196,15 @@ class MultiWaveTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def test_productor_de_otro_backlog_satisface_el_consumes(self) -> None:
+    def test_productor_de_otro_fichero_satisface_el_consumes(self) -> None:
         build_multiwave_repo(self.root, wave1=[producer_ticket()], wave2=[consumer_ticket()])
         report = cc.run(self.root)
         self.assertEqual([f"{e['ticket']}: {e['message']}" for e in report.errors], [])
-        self.assertEqual(report.stats["backlogs"], 2)
+        self.assertEqual(report.stats["files"], 2)
         self.assertEqual(report.stats["tickets"], 2)
         self.assertEqual((report.stats["produces"], report.stats["consumes"]), (1, 1))
 
-    def test_consumes_de_un_backlog_que_no_existe_es_error(self) -> None:
+    def test_consumes_de_un_ticket_que_no_existe_es_error(self) -> None:
         build_multiwave_repo(
             self.root,
             wave1=[producer_ticket()],
@@ -214,52 +214,30 @@ class MultiWaveTest(unittest.TestCase):
         self.assertEqual(len(report.errors), 1)
         self.assertIn("W9-99", report.errors[0]["message"])
 
-    def test_productor_congelado_pero_no_integrado_queda_pending(self) -> None:
-        build_multiwave_repo(
-            self.root,
-            wave1=[producer_ticket()],
-            wave2=[consumer_ticket(consumes=[dict(consumer_ticket()["consumes"][0], **{"from": "W2-XX-03"})])],
-        )
-        fragments = self.root / "docs" / "wave2_backlog"
-        fragments.mkdir(parents=True, exist_ok=True)
-        (fragments / "comunidad.json").write_text(
-            json.dumps({"ccaa": "comunidad", "tickets": [{"id": "W2-XX-03"}]}), encoding="utf-8"
-        )
-        report = cc.run(self.root)
-        self.assertEqual(report.errors, [])
-        self.assertEqual(len(report.pending), 1)
-        self.assertIn("aún no integrado", report.pending[0]["message"])
-
-    def test_id_repetido_entre_backlogs_es_error(self) -> None:
+    def test_id_repetido_entre_ficheros_es_error(self) -> None:
         build_multiwave_repo(
             self.root, wave1=[producer_ticket()], wave2=[consumer_ticket(ticket_id="W1-01")]
         )
         report = cc.run(self.root)
         self.assertEqual(len(report.errors), 1)
         self.assertIn("ticket duplicado", report.errors[0]["message"])
-        self.assertIn("WAVE2_BACKLOG.json", report.errors[0]["message"])
+        self.assertIn("irpf_galicia.json", report.errors[0]["message"])
 
-    def test_sin_backlogs_es_error(self) -> None:
+    def test_sin_contratos_es_error(self) -> None:
         (self.root / "src").mkdir(parents=True, exist_ok=True)
         (self.root / "docs").mkdir(parents=True, exist_ok=True)
         report = cc.run(self.root)
         self.assertEqual(len(report.errors), 1)
-        self.assertIn("WAVE*_BACKLOG.json", report.errors[0]["message"])
+        self.assertIn("contracts/*.json", report.errors[0]["message"])
 
-    def test_main_devuelve_1_sin_backlogs_y_0_con_el_repo_real(self) -> None:
+    def test_main_devuelve_1_sin_contratos_y_0_con_el_repo_real(self) -> None:
         (self.root / "docs").mkdir(parents=True, exist_ok=True)
         self.assertEqual(cc.main(["--root", str(self.root)]), 1)
         self.assertEqual(cc.main([]), 0)
 
 
-class FragmentosYBloque0Test(unittest.TestCase):
-    """Los contratos de los fragmentos de todas las oleadas y del bloque 0 también se leen.
-
-    Tres reglas nuevas: el módulo que aún no está implementado deja el contrato en `pending` (el
-    backlog va por delante del código), el mismo ticket declarado por su fusión y por su fragmento
-    es una sola declaración, y el ticket que solo vive en un fragmento de la Oleada 2 —cuya fusión
-    todavía no lo recoge— es un borrador: sus desajustes son avisos con su TODO, no errores.
-    """
+class ContratoPorDelanteDelCodigoTest(unittest.TestCase):
+    """El módulo que aún no está implementado deja su contrato en `pending`."""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -298,9 +276,9 @@ class FragmentosYBloque0Test(unittest.TestCase):
 
     def test_el_modulo_sin_implementar_queda_pending(self) -> None:
         self.build()
-        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [producer_ticket()]})
+        self.write("contracts/irpf_estatal.json", {"tickets": [producer_ticket()]})
         self.write(
-            "docs/wave5_backlog/isd_donaciones.json",
+            "contracts/isd_donaciones.json",
             {"wave": "5", "identifier": "isd_donaciones", "tickets": [self.fragment_ticket()]},
         )
         report = cc.run(self.root)
@@ -308,51 +286,11 @@ class FragmentosYBloque0Test(unittest.TestCase):
         self.assertEqual(len(report.pending), 1, report.pending)
         self.assertIn("aún no está implementado", report.pending[0]["message"])
 
-    def test_el_mismo_ticket_en_su_fusion_y_su_fragmento_no_es_duplicado(self) -> None:
+    def test_el_contrato_de_una_enmienda_se_comprueba(self) -> None:
         self.build()
-        ticket = producer_ticket()
-        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [ticket]})
-        self.write("docs/WAVE2_BACKLOG.json", {"tickets": [consumer_ticket()]})
+        self.write("contracts/irpf_estatal.json", {"tickets": [producer_ticket()]})
         self.write(
-            "docs/wave2_backlog/galicia.json", {"ccaa": "galicia", "tickets": [consumer_ticket()]}
-        )
-        report = cc.run(self.root)
-        self.assertEqual(report.errors, [])
-        self.assertEqual(report.stats["backlogs"], 3)
-
-    def test_un_borrador_de_fragmento_sin_fusionar_avisa_sin_bloquear(self) -> None:
-        self.build()
-        # El consumidor solo vive en el fragmento: la fusión de la 2 no lo recoge todavía, así que
-        # su `from` a un ticket inexistente es un desajuste del Planner, no una rotura del código.
-        self.write(
-            "docs/wave2_backlog/galicia.json",
-            {"ccaa": "galicia", "tickets": [consumer_ticket(consumes=[dict(consumer_ticket()["consumes"][0], **{"from": "W2-XX-99"})])]},
-        )
-        report = cc.run(self.root)
-        self.assertEqual(report.errors, [])
-        self.assertEqual(len(report.warnings), 1, report.warnings)
-        self.assertIn("W2-XX-99", report.warnings[0]["message"])
-
-    def test_el_mismo_id_con_otro_modulo_sigue_siendo_duplicado(self) -> None:
-        self.build()
-        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [producer_ticket()]})
-        self.write(
-            "docs/wave2_backlog/galicia.json",
-            {
-                "ccaa": "galicia",
-                "tickets": [consumer_ticket(ticket_id="W1-01", module_name="Mod_autonomico")],
-            },
-        )
-        report = cc.run(self.root)
-        self.assertEqual(len(report.errors), 1, report.errors)
-        self.assertIn("ticket duplicado", report.errors[0]["message"])
-
-    def test_lee_el_bloque_0(self) -> None:
-        self.build()
-        self.write("docs/WAVE1_BACKLOG.json", {"tickets": [producer_ticket()]})
-        # El bloque 0 enmienda un módulo ya implementado: su contrato se comprueba de verdad.
-        self.write(
-            "docs/bloque0_backlog.json",
+            "contracts/enmienda.json",
             {
                 "wave": "1",
                 "tickets": [
@@ -370,14 +308,14 @@ class FragmentosYBloque0Test(unittest.TestCase):
 
 
 class BacklogContratosTest(unittest.TestCase):
-    """Guardas sobre el fichero real: forma del contrato y coherencia con el código."""
+    """Guardas sobre los ficheros reales: forma del contrato y coherencia con el código."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.backlog = json.loads(cc.BACKLOG_PATH.read_text(encoding="utf-8"))
+        cls.tickets = [t for _name, data in cc.load_contracts() for t in data["tickets"]]
 
     def test_todo_ticket_con_modulo_declara_las_dos_listas(self) -> None:
-        for ticket in self.backlog["tickets"]:
+        for ticket in self.tickets:
             if not ticket.get("module_name"):
                 continue
             with self.subTest(ticket=ticket["id"]):
@@ -385,7 +323,7 @@ class BacklogContratosTest(unittest.TestCase):
                 self.assertIsInstance(ticket.get("consumes"), list)
 
     def test_status_solo_admite_mismatch_o_pending(self) -> None:
-        for ticket in self.backlog["tickets"]:
+        for ticket in self.tickets:
             for key in ("produces", "consumes"):
                 for entry in ticket.get(key) or []:
                     status = entry.get("status")
@@ -399,10 +337,14 @@ class BacklogContratosTest(unittest.TestCase):
                             self.assertTrue(entry.get("note"), "un mismatch debe llevar note")
 
     def test_consumes_tiene_las_claves_obligatorias(self) -> None:
-        for ticket in self.backlog["tickets"]:
+        for ticket in self.tickets:
             for entry in ticket.get("consumes") or []:
+                # Quien cita a un productor dice de qué scope y, salvo por sub-scope, de qué salida.
+                keys = ["scope", "name", "type", "from"]
+                if entry.get("from") is not None:
+                    keys += ["from_scope"] if entry.get("via") == "subscope" else ["from_scope", "from_name"]
                 with self.subTest(ticket=ticket["id"], entry=entry.get("name")):
-                    for key in ("scope", "name", "type", "from", "from_scope", "from_name"):
+                    for key in keys:
                         self.assertIn(key, entry)
 
     def test_comprobador_en_verde(self) -> None:

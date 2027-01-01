@@ -16,13 +16,12 @@ class WaveGateFixture(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        for directory in ("scripts", "scripts/tests", "docs/ticket_reports", "sources/lirpf_35_2006/2025",
+        for directory in ("scripts", "scripts/tests", "docs", "sources/lirpf_35_2006/2025",
                           "src/lirpf/2025", "src/lirpf/tests", "tests/golden_aeat/rwo_2025_cache"):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         repo = Path(__file__).resolve().parents[2]
-        for script in ("collect_reports.py", "check_legal_text.py"):
+        for script in ("check_legal_text.py",):
             (self.root / "scripts" / script).write_bytes((repo / "scripts" / script).read_bytes())
-        (self.root / "docs/ticket_reports/schema.json").write_bytes((repo / "docs/ticket_reports/schema.json").read_bytes())
         self.module = "Alpha_2025"
         self.ticket = "IR25-01"
         self.module_rel = "src/lirpf/2025/alpha_2025.catala_en.md"
@@ -67,13 +66,10 @@ class WaveGateFixture(unittest.TestCase):
         self._write_json("docs/NORMATIVE_COVERAGE_MAP.json", {"module_mappings": {self.module_rel: {
             "module_name": self.module, "norms": {"LIRPF": ["art-1"]}}}})
 
-    def _write_auditor(self, *, severity: str | None = None, status: str = "ok") -> None:
-        report = {"ticket_id": self.ticket, "role": "auditor", "module": self.module,
-                  "thresholds_verified": [], "edge_classes_verified": [], "decisions": [],
-                  "open_doubts": ([{"article": "1", "summary": "hallazgo", "severity": severity,
-                                    "needs_adr": False}] if severity else []),
-                  "checks_run": [{"command": "check", "status": status}]}
-        self._write_json(f"docs/ticket_reports/{self.ticket}__auditor.json", report)
+    def _write_auditor(self, *, blocking: int = 0, failed: int = 0) -> None:
+        self._write_json("docs/AUDIT_REGISTRY.json", {"tickets": {self.ticket: {"auditor": {
+            "module": self.module, "checks": 1, "failed_checks": failed, "skipped_checks": 0, "open_doubts": blocking,
+            "blocking_doubts": blocking, "sha256": "a" * 64}}}})
 
     def _write_evidence(self, cases: list[tuple[str, str]]) -> None:
         records = []
@@ -100,9 +96,9 @@ class WaveGateFixture(unittest.TestCase):
         self.assertFalse(next(g for g in result.gates if g.name == "oracle_fronteras").passed)
 
     def test_missing_or_unapproved_auditor_close_fails_closed(self) -> None:
-        (self.root / f"docs/ticket_reports/{self.ticket}__auditor.json").unlink()
+        (self.root / "docs/AUDIT_REGISTRY.json").unlink()
         self.assertFalse(next(g for g in self.inspect().gates if g.name == "auditor_strict").passed)
-        self._write_auditor(severity="alta")
+        self._write_auditor(blocking=1)
         self.assertFalse(next(g for g in self.inspect().gates if g.name == "auditor_strict").passed)
 
     def test_fewer_than_two_complete_official_captures_fails_closed(self) -> None:
