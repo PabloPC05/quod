@@ -210,3 +210,49 @@ def test_regional_deductions_are_not_negative_with_out_of_domain_inputs(general,
     assert _cents(state.state_net_tax_liability) >= 0
     assert _cents(state.state_net_tax_liability) == general
 
+
+
+@given(
+    movable=st.integers(-20_000_000, 20_000_000),
+    excess=st.integers(0, 2_000_000),
+    savings_gain=st.integers(-20_000_000, 20_000_000),
+    pending_movable=st.integers(0, 10_000_000),
+    pending_savings=st.integers(0, 10_000_000),
+)
+def test_savings_tax_base_2025_conserves_losses_and_never_goes_negative(
+    movable, excess, savings_gain, pending_movable, pending_savings
+):
+    """Art. 49.1 y 49.2 (ADR 087), ejercicio 2025: conservación de pérdidas.
+
+    Misma propiedad que `test_savings_tax_base_conserves_losses_and_never_goes_negative`
+    de `test_invariants.py`, sobre `SavingsTaxBase2025`: las pérdidas iniciales de
+    cada letra se reparten entre lo compensado y lo arrastrado, la base nunca es
+    negativa ni supera los saldos positivos del período y cada letra no arrastra
+    más de lo que tenía.
+    """
+    result = vc.run(
+        "Tax_bases_integration_2025", "SavingsTaxBase2025", "lirpf_2025",
+        net_movable_capital_income=vc.money(movable),
+        excess_related_party_income=vc.money(excess),
+        savings_capital_gain_or_loss=vc.money(savings_gain),
+        pending_movable_capital_income_loss_from_prior_years=vc.money(pending_movable),
+        pending_savings_capital_loss_from_prior_years=vc.money(pending_savings),
+    )
+
+    movable_period = movable - excess
+    positive_period = max(0, movable_period) + max(0, savings_gain)
+    losses_movable = max(0, -movable_period) + pending_movable
+    losses_savings = max(0, -savings_gain) + pending_savings
+
+    base = _cents(result.savings_tax_base)
+    carried_movable = _cents(result.pending_movable_capital_income_loss_carried_forward)
+    carried_savings = _cents(result.pending_savings_capital_loss_carried_forward)
+
+    assert base >= 0
+    assert base <= positive_period
+    assert carried_movable >= 0 and carried_savings >= 0
+    assert carried_movable <= losses_movable
+    assert carried_savings <= losses_savings
+    assert base + losses_movable + losses_savings == (
+        positive_period + carried_movable + carried_savings
+    )

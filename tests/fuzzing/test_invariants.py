@@ -161,6 +161,60 @@ def rebuild(instance, **overrides):
 
 
 # --------------------------------------------------------------------------- #
+# Bases imponibles (arts. 48 y 49)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.savings_tax_base_inputs())
+def test_savings_tax_base_conserves_losses_and_never_goes_negative(inputs):
+    """Art. 49.1 y 49.2 (ADR 087): conservación de pérdidas y base no negativa.
+
+    Las pérdidas iniciales de cada letra (saldo negativo del período más lo
+    pendiente de ejercicios anteriores) se reparten entre lo compensado y lo
+    arrastrado a los cuatro años siguientes: ninguna se pierde ni se compensa
+    dos veces. Lo compensado es lo que consume de los saldos positivos del
+    período, así que, en céntimos exactos,
+
+        base + pérdidas iniciales = saldos positivos del período + pendientes
+
+    además de `0 <= base <= saldos positivos del período` y de que cada letra no
+    arrastra más de lo que tenía. El límite conjunto del 25 por ciento y el orden
+    de compensación que lo reparten entre período y pendientes quedan fijados en
+    los tests Catala del módulo (ADR 087), no aquí.
+    """
+    result = gen.tax_bases_integration.savings_tax_base(inputs)
+
+    movable_period = cents(inputs.net_movable_capital_income_in) - cents(
+        inputs.excess_related_party_income_in
+    )
+    savings_period = cents(inputs.savings_capital_gain_or_loss_in)
+    pending_movable = cents(
+        inputs.pending_movable_capital_income_loss_from_prior_years_in
+    )
+    pending_savings = cents(inputs.pending_savings_capital_loss_from_prior_years_in)
+
+    positive_period = max(0, movable_period) + max(0, savings_period)
+    losses_movable = max(0, -movable_period) + pending_movable
+    losses_savings = max(0, -savings_period) + pending_savings
+
+    base = cents(result.savings_tax_base)
+    carried_movable = cents(result.pending_movable_capital_income_loss_carried_forward)
+    carried_savings = cents(result.pending_savings_capital_loss_carried_forward)
+
+    assert base >= 0
+    assert base <= positive_period
+    assert carried_movable >= 0 and carried_savings >= 0
+    # Cada letra arrastra a lo sumo lo que tenía al empezar el período.
+    assert carried_movable <= losses_movable
+    assert carried_savings <= losses_savings
+    # Conservación: pérdidas iniciales = compensadas (saldos positivos
+    # consumidos) + pendientes arrastradas.
+    assert base + losses_movable + losses_savings == (
+        positive_period + carried_movable + carried_savings
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Base liquidable (arts. 48, 50 a 55)
 # --------------------------------------------------------------------------- #
 

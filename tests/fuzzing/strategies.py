@@ -53,6 +53,7 @@ imputed_income = _bridge.module("Imputed_income")
 state_deductions = _bridge.module("State_deductions")
 state_gross_tax = _bridge.module("State_gross_tax")
 tax_base_reductions = _bridge.module("Tax_base_reductions")
+tax_bases_integration = _bridge.module("Tax_bases_integration")
 modelo100 = _bridge.module("Filing_obligation_and_modelo100")
 period_en = _bridge.module("Period_en")
 
@@ -385,6 +386,27 @@ def joint_filing_reduction_inputs(draw, negative_bases: bool = True):
         general_tax_base_in=draw(general),
         savings_tax_base_in=draw(savings),
         lives_with_parent_of_a_member_child_in=draw(_boolean()),
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Bases imponibles (arts. 48 y 49)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def savings_tax_base_inputs(draw):
+    """Entradas de `SavingsTaxBase` (art. 49): saldos del período con signo y
+    pendientes de ejercicios anteriores no negativas, con los umbrales legales
+    ±1 céntimo que fija `money`."""
+    return tax_bases_integration.SavingsTaxBaseIn(
+        net_movable_capital_income_in=draw(signed_money(20_000_000)),
+        excess_related_party_income_in=draw(money(0, 2_000_000)),
+        savings_capital_gain_or_loss_in=draw(signed_money(20_000_000)),
+        pending_movable_capital_income_loss_from_prior_years_in=draw(
+            money(0, 10_000_000)
+        ),
+        pending_savings_capital_loss_from_prior_years_in=draw(money(0, 10_000_000)),
     )
 
 

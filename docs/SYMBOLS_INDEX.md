@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14470 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14502 |
 
 ## 1. Resumen por módulo
 
@@ -14763,7 +14763,7 @@ Dependencias: `Business_objective_and_reductions`, `Capital_gains_exemptions`, `
 **`SavingsTaxBase2025`**
 
 - entradas: `excess_related_party_income` (money), `net_movable_capital_income` (money), `pending_movable_capital_income_loss_from_prior_years` (money), `pending_savings_capital_loss_from_prior_years` (money), `savings_capital_gain_or_loss` (money)
-- internos: `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `movable_capital_income_balance` (money), `savings_capital_balance` (money)
+- internos: `absorbed_movable_pending_loss` (money), `absorbed_savings_pending_loss` (money), `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `cross_compensated_movable_pending_loss` (money), `cross_compensated_savings_pending_loss` (money), `movable_balance_after_pending_absorption` (money), `movable_balance_after_period_compensation` (money), `movable_capital_compensation_limit` (money), `movable_capital_final_balance` (money), `movable_capital_income_balance` (money), `movable_compensation_limit_remaining` (money), `movable_pending_loss_remaining` (money), `savings_balance_after_pending_absorption` (money), `savings_balance_after_period_compensation` (money), `savings_capital_balance` (money), `savings_capital_compensation_limit` (money), `savings_capital_final_balance` (money), `savings_compensation_limit_remaining` (money), `savings_pending_loss_remaining` (money)
 - sub-scopes: —
 - salidas: `pending_movable_capital_income_loss_carried_forward` (money), `pending_savings_capital_loss_carried_forward` (money), `savings_tax_base` (money)
 
@@ -15597,7 +15597,7 @@ Dependencias: `Business_objective_and_reductions`, `Capital_gains_exemptions`, `
 **`SavingsTaxBase`**
 
 - entradas: `excess_related_party_income` (money), `net_movable_capital_income` (money), `pending_movable_capital_income_loss_from_prior_years` (money), `pending_savings_capital_loss_from_prior_years` (money), `savings_capital_gain_or_loss` (money)
-- internos: `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `movable_capital_income_balance` (money), `savings_capital_balance` (money)
+- internos: `absorbed_movable_pending_loss` (money), `absorbed_savings_pending_loss` (money), `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `cross_compensated_movable_pending_loss` (money), `cross_compensated_savings_pending_loss` (money), `movable_balance_after_pending_absorption` (money), `movable_balance_after_period_compensation` (money), `movable_capital_compensation_limit` (money), `movable_capital_final_balance` (money), `movable_capital_income_balance` (money), `movable_compensation_limit_remaining` (money), `movable_pending_loss_remaining` (money), `savings_balance_after_pending_absorption` (money), `savings_balance_after_period_compensation` (money), `savings_capital_balance` (money), `savings_capital_compensation_limit` (money), `savings_capital_final_balance` (money), `savings_compensation_limit_remaining` (money), `savings_pending_loss_remaining` (money)
 - sub-scopes: —
 - salidas: `pending_movable_capital_income_loss_carried_forward` (money), `pending_savings_capital_loss_carried_forward` (money), `savings_tax_base` (money)
 
