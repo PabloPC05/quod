@@ -511,3 +511,86 @@ scope Test_W2NA25_Coder_Age_50_Over:
   definition result.alimony_annuities_not_for_children equals $0.00
   assertion result.total_prevision_social_reduction = $5,000.00
 ```
+
+# Regresión precedencia `of` (art. 56 LF Navarra): el suelo 0 de `pending_negative_taxable_base`
+# debe aplicar al total (|base negativa previa| - base general + reducciones), no solo al primer
+# término. Con el agrupamiento anterior, `Decimal.max of 0.0, A - B + C` se leía como
+# `(Decimal.max of 0.0, A) - B + C` y el pendiente podía ser negativo cuando la base negativa
+# previa quedaba absorbida íntegramente por la base positiva del ejercicio.
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_PendingNegative_FullyAbsorbed:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxableBases
+scope Test_W2NA25_Coder_PendingNegative_FullyAbsorbed:
+  # Art. 56: la base negativa previa (5.000) se compensa con la base positiva del ejercicio
+  # (10.000 - 2.500 reducciones = 7.500). Queda absorbida íntegramente: pendiente = 0.
+  # Con el agrupamiento anterior: max(0, 5000) - 10000 + 2500 = -2500 (negativo, incorrecto).
+  definition result.general_tax_base equals $10,000.00
+  definition result.prior_years_negative_taxable_base equals -$5,000.00
+  definition result.savings_tax_base equals $0.00
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 40
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $0.00
+  definition result.spousal_compensation_payments equals $2,000.00
+  definition result.alimony_annuities_not_for_children equals $500.00
+  assertion result.pending_negative_taxable_base = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_PendingNegative_Boundary:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxableBases
+scope Test_W2NA25_Coder_PendingNegative_Boundary:
+  # Frontera exacta: |−7.500| − 10.000 + 2.500 = 0. Ambos agrupamientos dan 0 aquí.
+  definition result.general_tax_base equals $10,000.00
+  definition result.prior_years_negative_taxable_base equals -$7,500.00
+  definition result.savings_tax_base equals $0.00
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 40
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $0.00
+  definition result.spousal_compensation_payments equals $2,000.00
+  definition result.alimony_annuities_not_for_children equals $500.00
+  assertion result.pending_negative_taxable_base = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_PendingNegative_AboveBoundary:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxableBases
+scope Test_W2NA25_Coder_PendingNegative_AboveBoundary:
+  # Justo por encima de la frontera: |−7.500,01| − 10.000 + 2.500 = 0,01.
+  definition result.general_tax_base equals $10,000.00
+  definition result.prior_years_negative_taxable_base equals -$7,500.01
+  definition result.savings_tax_base equals $0.00
+  definition result.pension_plan_contributions equals $0.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $0.00
+  definition result.employer_collective_dependency_premiums equals $0.00
+  definition result.net_employment_and_business_income equals $100,000.00
+  definition result.participant_completed_age equals 40
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $0.00
+  definition result.spouse_net_income equals $0.00
+  definition result.spousal_compensation_payments equals $2,000.00
+  definition result.alimony_annuities_not_for_children equals $500.00
+  assertion result.pending_negative_taxable_base = $0.01
+```

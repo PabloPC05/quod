@@ -197,3 +197,68 @@ scope Test_Ip_andalucia_RequestedDifference:
   assertion result.deductions_and_bonuses_amount = $500.00
 
 ```
+
+# Regresión precedencia `of` (bonificación por diferencia ITSGF, IP Andalucía): tres puntos de
+# ambigüedad en `regional_bonus_amount`:
+# 1. El `Money.min` interior debe tomar como segundo argumento la SUMA (deducción internacional
+#    + bonificación Ceuta/Melilla), no solo la deducción internacional.
+# 2. El `Money.max of $0` exterior (primer argumento del `Money.min`) debe aplicar el suelo a la
+#    DIFERENCIA (cuota − deducciones estatales), no solo a la cuota.
+# 3. El `Money.max of $0` del segundo argumento debe aplicar el suelo a la DIFERENCIA
+#    (cuota − ITSGF), no solo a la cuota.
+# Con los agrupamientos anteriores, las deducciones estatales que superaban la cuota producían
+# una base negativa y un bonus negativo.
+
+```catala
+#[test]
+declaration scope Test_Ip_andalucia_StateDeductions_Exceed_Tax_Difference:
+  output result scope Ip_andalucia.IpAndaluciaRelief
+scope Test_Ip_andalucia_StateDeductions_Exceed_Tax_Difference:
+  # Cuota disponible tras deducciones estatales = max(0, 1.000 − min(1.000, 600 + 600)) = max(0, 0) = 0.
+  # Diferencia con ITSGF = max(0, 1.000 − 0) = 1.000.
+  # Bonus = min(0, 1.000) = 0.
+  # Con los agrupamientos anteriores: min(1.000, 600) + 600 = 1.200 → max(0, 1.000) − 1.200 = −200
+  # → min(−200, max(0, 1.000) − max(0, 0)) = min(−200, 1.000) = −200 (negativo, incorrecto).
+  definition result.net_gross_tax equals $1,000.00
+  definition result.foreign_tax_deduction equals $600.00
+  definition result.ceuta_melilla_bonus equals $600.00
+  definition result.itsgf_net_gross_tax equals $0.00
+  definition result.claims_difference_bonus equals true
+  assertion result.regional_bonus_amount = $0.00
+  assertion result.deductions_and_bonuses_amount = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ip_andalucia_ITSGF_Exceeds_Tax:
+  output result scope Ip_andalucia.IpAndaluciaRelief
+scope Test_Ip_andalucia_ITSGF_Exceeds_Tax:
+  # La cuota ITSGF (1.500) supera la cuota del impuesto (1.000): la diferencia es negativa
+  # y el suelo $0 la acota a 0. Bonus = min(disponible, 0) = 0.
+  # Sin deducciones estatales: disponible = max(0, 1.000 − min(1.000, 0 + 0)) = 1.000.
+  # Con el agrupamiento anterior en el segundo argumento: max(0, 1.000) − max(0, 1.500) = −500
+  # → min(1.000, −500) = −500 (negativo, incorrecto).
+  definition result.net_gross_tax equals $1,000.00
+  definition result.foreign_tax_deduction equals $0.00
+  definition result.ceuta_melilla_bonus equals $0.00
+  definition result.itsgf_net_gross_tax equals $1,500.00
+  definition result.claims_difference_bonus equals true
+  assertion result.regional_bonus_amount = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ip_andalucia_Difference_Positive:
+  output result scope Ip_andalucia.IpAndaluciaRelief
+scope Test_Ip_andalucia_Difference_Positive:
+  # Disponible = max(0, 1.000 − min(1.000, 100 + 0)) = max(0, 900) = 900.
+  # Diferencia ITSGF = max(0, 1.000 − 600) = 400.
+  # Bonus = min(900, 400) = 400. (Coincide con el test existente RequestedDifference.)
+  definition result.net_gross_tax equals $1,000.00
+  definition result.foreign_tax_deduction equals $100.00
+  definition result.ceuta_melilla_bonus equals $0.00
+  definition result.itsgf_net_gross_tax equals $600.00
+  definition result.claims_difference_bonus equals true
+  assertion result.regional_bonus_amount = $400.00
+  assertion result.deductions_and_bonuses_amount = $500.00
+```

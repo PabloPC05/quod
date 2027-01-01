@@ -347,3 +347,48 @@ scope Test_W2BI23_87_Under36_Housing_Account_Exclusion:
   definition result.judicially_shared_proration_coefficient equals 1.0
   assertion result.housing_acquisition_deduction = $18.00
 ```
+
+# Regresión precedencia `of` (art. 87 bis NF Bizkaia): el suelo $0 de la base de la deducción
+# por rehabilitación protegida debe aplicar a (importe rehabilitación − subvenciones exentas),
+# no solo al importe de rehabilitación. Con el agrupamiento anterior,
+# `Money.max of $0, A - B` se leía como `(Money.max of $0, A) - B`: con subvenciones superiores
+# al importe de rehabilitación, la base quedaba negativa y la deducción salía negativa.
+
+```catala
+#[test]
+declaration scope Test_W2BI23_87bis_Subsidies_Exceed_Rehabilitation:
+  output result scope Bizkaia_housing_deductions.BizkaiaProtectedRehabilitationDeduction
+scope Test_W2BI23_87bis_Subsidies_Exceed_Rehabilitation:
+  # Art. 87 bis: «de las cantidades citadas se restará el importe de las subvenciones… exentas».
+  # Base = max(0, 1.000 − 1.500) = 0 → deducción = min(3.000, 18% × 0) = 0.
+  # Con el agrupamiento anterior: max(0, 1.000) − 1.500 = −500 → 18% × (−500) = −90 → min(3.000, −90) = −90.
+  definition result.rehabilitation_amount equals $1,000.00
+  definition result.exempt_subsidies equals $1,500.00
+  definition result.income_determined_under_article_32_sections_2_to_5 equals true
+  assertion result.rehabilitation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2BI23_87bis_Subsidies_Equal_Rehabilitation:
+  output result scope Bizkaia_housing_deductions.BizkaiaProtectedRehabilitationDeduction
+scope Test_W2BI23_87bis_Subsidies_Equal_Rehabilitation:
+  # Frontera: base = max(0, 1.000 − 1.000) = 0 → deducción = 0.
+  definition result.rehabilitation_amount equals $1,000.00
+  definition result.exempt_subsidies equals $1,000.00
+  definition result.income_determined_under_article_32_sections_2_to_5 equals true
+  assertion result.rehabilitation_deduction = $0.00
+```
+
+```catala
+#[test]
+declaration scope Test_W2BI23_87bis_Subsidies_Below_Rehabilitation:
+  output result scope Bizkaia_housing_deductions.BizkaiaProtectedRehabilitationDeduction
+scope Test_W2BI23_87bis_Subsidies_Below_Rehabilitation:
+  # Base = max(0, 1.000 − 999.99) = 0,01 → 18% × 0,01 = 0,0018 → redondeo único a $0.00.
+  # Ambos agrupamientos dan lo mismo aquí (A − B > 0).
+  definition result.rehabilitation_amount equals $1,000.00
+  definition result.exempt_subsidies equals $999.99
+  definition result.income_determined_under_article_32_sections_2_to_5 equals true
+  assertion result.rehabilitation_deduction = $0.00
+```
