@@ -96,7 +96,7 @@ scope RealEstateDeductibleExpenses_2025:
   definition deductible_doubtful_balances
   under condition doubtful_balances_meet_requirements
   consequence equals Money.max of $0, doubtful_balances
-  definition deductible_amortization equals Money.max of $0, (Money.min of claimed_amortization, (Money.max of acquisition_cost_satisfied, cadastral_value_excluding_land) * 3%)
+  definition deductible_amortization equals Money.max of $0, (Money.min of claimed_amortization, ((Money.max of acquisition_cost_satisfied, cadastral_value_excluding_land) * 3%))
   definition total_deductible_expenses equals deductible_financing_and_repair_expenses + (Money.max of $0, non_state_taxes_and_charges) + deductible_doubtful_balances + (Money.max of $0, third_party_personal_services) + (Money.max of $0, other_necessary_expenses) + deductible_amortization
 ```
 
