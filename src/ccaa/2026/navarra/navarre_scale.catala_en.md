@@ -136,7 +136,7 @@ scope NavarreGeneralScale:
   definition annuities_scale.scale_brackets equals general_scale_brackets
   definition annuities_scale.base_amount equals $1.00 * (Decimal.min of annuities_limit, (Decimal.max of 0.0, (decimal of alimentary_annuities_to_children)))
   definition remaining_base_scale.scale_brackets equals general_scale_brackets
-  definition remaining_base_scale.base_amount equals Money.max of $0.00, general_taxable_base - ($1.00 * (Decimal.min of annuities_limit, (Decimal.max of 0.0, (decimal of alimentary_annuities_to_children))))
+  definition remaining_base_scale.base_amount equals (Money.max of $0.00, general_taxable_base) - ($1.00 * (Decimal.min of annuities_limit, (Decimal.max of 0.0, (decimal of alimentary_annuities_to_children))))
   definition general_gross_tax equals
     if alimentary_annuities_to_children > $0.00 and alimentary_annuities_to_children < general_taxable_base and not shared_custody and annuity_justified_by_bank_document
     then annuities_scale.scale_gross_tax + remaining_base_scale.scale_gross_tax

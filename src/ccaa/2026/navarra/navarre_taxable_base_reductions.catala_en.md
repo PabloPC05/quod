@@ -233,7 +233,7 @@ scope NavarreTaxableBases:
   definition general_taxable_base equals $1.00 * positive_general_base
   definition savings_taxable_base equals savings_tax_base
   definition pending_negative_taxable_base equals $1.00 * (Decimal.max of 0.0,
-    (- (decimal of prior_years_negative_taxable_base)) - (decimal of general_tax_base) + (decimal of reductions_scope.reductions_amount))
+    ((- (decimal of prior_years_negative_taxable_base)) - (decimal of general_tax_base) + (decimal of reductions_scope.reductions_amount)))
   definition reductions_scope.pension_plan_contributions equals pension_plan_contributions
   definition reductions_scope.employer_contributions equals employer_contributions
   definition reductions_scope.mutualidad_contributions equals mutualidad_contributions

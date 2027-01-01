@@ -76,7 +76,7 @@ scope BizkaiaProtectedRehabilitationDeduction:
   label rehabilitation_deduction
   exception no_right_to_protected_rehabilitation_deduction
   definition rehabilitation_deduction under condition income_determined_under_article_32_sections_2_to_5 consequence equals
-    Money.min of $3,000.00, ($1.00 * (18% * decimal of (Money.max of $0, rehabilitation_amount - exempt_subsidies)))
+    Money.min of $3,000.00, ($1.00 * (18% * decimal of (Money.max of $0, (rehabilitation_amount - exempt_subsidies))))
 ```
 
 ## Texto literal

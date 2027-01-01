@@ -47,7 +47,7 @@ scope IpAragonRelief:
     money of
       (((decimal of (Money.max of $0, net_gross_tax))
         - (decimal of (Money.min of (Money.max of $0, net_gross_tax),
-            (Money.max of $0, foreign_tax_deduction) + (Money.max of $0, ceuta_melilla_bonus))))
+            ((Money.max of $0, foreign_tax_deduction) + (Money.max of $0, ceuta_melilla_bonus)))))
         * (if net_wealth <= $0 then 0.0
           else if (decimal of (Money.min of $300,000.00, Money.max of $0, protected_assets_value)) >= (decimal of net_wealth) then 1.0
           else (decimal of (Money.min of $300,000.00, Money.max of $0, protected_assets_value)) / (decimal of net_wealth))
