@@ -1,0 +1,2659 @@
+{
+  "source": "AEAT. Manual práctico de Renta 2025. Parte 1.",
+  "exercise": 2025,
+  "units": "Céntimos enteros, salvo tipos racionales y entradas no monetarias identificadas en types. Los literales conservan el formato del Manual y se normalizan los espacios de HTML.",
+  "method": "Cada id es un ejemplo o supuesto numerado. Las comprobaciones de una misma operación no cuentan como ejemplos nuevos. Los datos de 2025 se reproducen sin cambiar de ejercicio en ambos paquetes. Para 2026 el contraste es de regresión. Las entradas neutras de defaults corresponden a conceptos no aplicables o ausentes. Cada ámbito recibe las magnitudes de la solución oficial, sin sustituir el esperado por el resultado de otro ámbito. En chain también se prueban las salidas reales anteriores del mismo módulo, sumadas cuando hay varios contratos. El plazo neutro de los derechos de uso se fija a 1 porque Catala evalúa el divisor incluso para inmuebles. observed_2026_12_29 registra únicamente discrepancias (Catala − AEAT) reproducidas tanto en Python como en C. No se admiten como tolerancias.",
+  "tickets": {
+    "Filing_obligation_and_modelo100": "W1-20",
+    "Filing_obligation_and_modelo100_2025": "IR25-06-FO",
+    "Employment_gross": "W1-02",
+    "Employment_gross_2025": "IR25-05-EG",
+    "Exemptions_and_accrual": "W1-01",
+    "Exemptions_and_accrual_2025": "IR25-06-EX",
+    "Employment_net": "W1-03",
+    "Real_estate_income": "W1-04",
+    "Real_estate_income_2025": "IR25-05-RE",
+    "Imputed_income": "W1-10",
+    "Imputed_income_2025": "IR25-05-IMP",
+    "Movable_capital_income": "W1-05",
+    "Movable_capital_income_2025": "IR25-05-MC",
+    "Tax_bases_integration": "W1-13",
+    "Withholdings": "W1-18",
+    "Withholdings_2025": "IR25-06-WH",
+    "Pf_payments_in_kind_on_account": "W4-PF-06",
+    "Business_direct_estimation": "W1-06",
+    "Capital_gains_rules": "W1-08",
+    "Capital_gains_rules_2025": "IR25-05-CG",
+    "Capital_gains_exemptions": "W1-09",
+    "Capital_gains_exemptions_2025": "IR25-05-CGE",
+    "Tax_base_reductions": "W1-14",
+    "Minimo_personal": "W1-11",
+    "State_gross_tax": "W1-15",
+    "State_deductions": "W1-16",
+    "Differential_deductions": "W1-17",
+    "Differential_deductions_2025": "IR25-05-DD"
+  },
+  "scopes": {
+    "FilingObligation": {
+      "targets": {
+        "Filing_obligation_and_modelo100": "FilingObligation",
+        "Filing_obligation_and_modelo100_2025": "FilingObligation2025"
+      },
+      "defaults": {
+        "gross_employment_income": 0,
+        "second_and_rest_payers_amount": 0,
+        "only_passive_benefits_with_special_withholding_procedure": false,
+        "compensatory_pension_or_food_annuities_received": false,
+        "employment_payer_not_obliged_to_withhold": false,
+        "employment_income_subject_to_fixed_withholding_rate": false,
+        "movable_capital_and_withheld_gains_amount": 0,
+        "imputed_real_estate_and_non_withheld_income_amount": 0,
+        "obtains_income_outside_art_96_2_letters": false,
+        "total_gross_income": 0,
+        "net_capital_loss_amount": 0,
+        "obtains_imputed_income": false,
+        "registered_in_reta_or_rem": false,
+        "entitled_to_international_double_taxation_deduction": false,
+        "base_reducing_contributions_made": false,
+        "requests_refund_of_payments_on_account": false,
+        "employment_from_more_than_one_payer": false
+      }
+    },
+    "InKindValuation": {
+      "targets": {
+        "Employment_gross": "InKindValuation",
+        "Employment_gross_2025": "InKindValuation2025"
+      },
+      "defaults": {
+        "payer_is_usual_provider": false,
+        "public_offer_price": 0,
+        "administration_checked_value": 0,
+        "acquisition_value": 0,
+        "vehicle_acquisition_cost": 0,
+        "vehicle_owned_by_payer": false,
+        "vehicle_market_value_as_new": 0,
+        "vehicle_valuation_reduction_rate": "0",
+        "interest_paid": 0,
+        "legal_interest_amount": 0,
+        "meal_allowance_days": 0,
+        "insured_persons": 0,
+        "insured_disabled_persons": 0,
+        "company_is_emerging_startup": false,
+        "offer_extended_to_all_employees": false,
+        "owns_over_five_percent_of_company": false,
+        "payer_delivers_cash_to_acquire_the_goods": false
+      },
+      "types": {
+        "income_class": "InKindEmploymentIncomeClass",
+        "vehicle_valuation_reduction_rate": "decimal",
+        "meal_allowance_days": "integer",
+        "insured_persons": "integer",
+        "insured_disabled_persons": "integer"
+      }
+    },
+    "GrossEmploymentIncome": {
+      "targets": {
+        "Employment_gross": "GrossEmploymentIncome",
+        "Employment_gross_2025": "GrossEmploymentIncome2025"
+      },
+      "defaults": {
+        "taxable_travel_and_subsistence_allowances": 0,
+        "reclassified_as_business_income": false
+      }
+    },
+    "SeveranceExemption": {
+      "targets": {
+        "Exemptions_and_accrual": "SeveranceExemption",
+        "Exemptions_and_accrual_2025": "SeveranceExemption2025"
+      },
+      "defaults": {
+        "is_collective_or_objective_dismissal": false,
+        "resumed_service_with_same_or_linked_employer": false
+      }
+    },
+    "IrregularWorkReduction": {
+      "targets": {
+        "Employment_gross": "IrregularWorkReduction",
+        "Employment_gross_2025": "IrregularWorkReduction2025"
+      },
+      "defaults": {
+        "notoriously_irregular_in_time": false,
+        "paid_as_income_stream": false,
+        "article_17_2_a_benefit": false,
+        "reduction_applied_in_previous_five_tax_periods": false,
+        "is_article_17_2_a_1_or_2_benefit": false,
+        "received_in_capital_form": false,
+        "more_than_two_years_since_first_contribution": false,
+        "invalidity_benefit": false,
+        "employer_contributions_imputed_reducing_tax_base": false
+      }
+    },
+    "DeductibleEmploymentExpenses": {
+      "targets": {
+        "Employment_net": "DeductibleEmploymentExpenses"
+      },
+      "defaults": {
+        "passive_rights_deductions": 0,
+        "orphan_school_contributions": 0,
+        "union_fees": 0,
+        "professional_college_fees": 0,
+        "legal_defence_expenses": 0,
+        "requires_assistance_or_reduced_mobility": false,
+        "unemployed_registered_at_employment_office": false,
+        "relocation_requires_change_of_residence": false,
+        "relocation_period_offset": null
+      },
+      "types": {
+        "disability_level": "Fiscal_types.DisabilityLevel",
+        "relocation_period_offset": "optional of integer"
+      }
+    },
+    "EmploymentIncomeReduction": {
+      "targets": {
+        "Employment_net": "EmploymentIncomeReduction"
+      }
+    },
+    "NetEmploymentIncome": {
+      "targets": {
+        "Employment_net": "NetEmploymentIncome"
+      }
+    },
+    "RealEstateDeductibleExpenses": {
+      "targets": {
+        "Real_estate_income": "RealEstateDeductibleExpenses",
+        "Real_estate_income_2025": "RealEstateDeductibleExpenses_2025"
+      },
+      "defaults": {
+        "doubtful_balances": 0,
+        "doubtful_balances_meet_requirements": false
+      }
+    },
+    "ResidentialLeaseReduction_2025": {
+      "targets": {
+        "Real_estate_income_2025": "ResidentialLeaseReduction_2025"
+      },
+      "defaults": {
+        "first_lease_in_tensioned_zone_with_young_tenant": false,
+        "qualifying_social_housing_arrangement": false,
+        "rehabilitated_in_previous_two_years": false
+      },
+      "types": {
+        "rent_reduction_percentage": "decimal"
+      }
+    },
+    "NetRealEstateIncome_2025": {
+      "targets": {
+        "Real_estate_income_2025": "NetRealEstateIncome_2025"
+      },
+      "defaults": {
+        "value_added_tax_or_igic": 0
+      }
+    },
+    "NetRealEstateIncome": {
+      "targets": {
+        "Real_estate_income": "NetRealEstateIncome"
+      },
+      "defaults": {
+        "value_added_tax_or_igic": 0,
+        "doubtful_balances": 0,
+        "doubtful_balances_meet_requirements": false,
+        "simplified_amortization_coefficient": "0",
+        "use_right_is_lifelong": false,
+        "first_lease_of_the_dwelling": false,
+        "landlord_is_gran_tenedor": false,
+        "minimum_term_or_last_extension_completed_with_same_tenant": false,
+        "maximum_applicable_price_index_limit": 0,
+        "tenant_age": 0,
+        "age_qualifying_tenant_share": "0",
+        "qualifying_social_housing_arrangement": false,
+        "dwelling_rehabilitated_in_previous_two_years": false,
+        "tacit_extension_of_lease": false
+      },
+      "types": {
+        "asset": "RealEstateIncomeAsset",
+        "simplified_amortization_coefficient": "decimal",
+        "use_right_term_years": "integer",
+        "tenant_age": "integer",
+        "age_qualifying_tenant_share": "decimal"
+      }
+    },
+    "ImputedRealEstateIncome": {
+      "targets": {
+        "Imputed_income": "ImputedRealEstateIncome",
+        "Imputed_income_2025": "ImputedRealEstateIncome2025"
+      },
+      "defaults": {
+        "is_rustic_estate_with_non_essential_constructions": false,
+        "affected_to_economic_activity": false,
+        "generates_capital_income": false,
+        "is_non_built_land": false,
+        "under_construction_or_not_susceptible_of_use": false,
+        "value_verified_by_administration": 0,
+        "is_shared_use_right": false,
+        "shared_use_right_annual_days": 0,
+        "shared_use_right_acquisition_price": 0
+      },
+      "types": {
+        "cadastral_value": "optional of money",
+        "periods_since_collective_valuation_in_force": "optional of integer",
+        "imputed_days": "integer",
+        "tax_period_days": "integer",
+        "shared_use_right_annual_days": "integer"
+      }
+    },
+    "SavingsMovableCapital": {
+      "targets": {
+        "Movable_capital_income": "SavingsMovableCapital",
+        "Movable_capital_income_2025": "SavingsMovableCapital2025"
+      },
+      "defaults": {
+        "profit_participation_income": 0,
+        "share_premium_distribution_amount": 0,
+        "share_acquisition_value": 0,
+        "share_premium_from_unlisted_securities": false,
+        "equity_value_of_last_closed_year": 0,
+        "benefits_distributed_from_equity_reserves": 0,
+        "unavailable_reserves_generated_after_acquisition": 0,
+        "interest_income": 0,
+        "price_deferral_consideration": 0,
+        "deferred_price_in_habitual_economic_activity": false,
+        "transmission_by_reason_of_death": false,
+        "gratuitous_inter_vivos_transmission": false,
+        "capitalization_insurance_and_annuity_income": 0,
+        "debt_securities_transfer_value": 0,
+        "debt_securities_acquisition_value": 0,
+        "debt_securities_accessory_expenses": 0
+      }
+    },
+    "NetMovableCapitalIncome": {
+      "targets": {
+        "Movable_capital_income": "NetMovableCapitalIncome",
+        "Movable_capital_income_2025": "NetMovableCapitalIncome2025"
+      },
+      "defaults": {
+        "gross_general_movable_capital_income": 0,
+        "assistance_technical_and_lease_expenses": 0,
+        "generation_period_exceeds_two_years": false,
+        "irregularly_obtained_in_time": false,
+        "accrued_in_single_tax_period": false,
+        "administration_and_deposit_expenses": 0
+      }
+    },
+    "RelatedEntityCapitalIncomeSplit": {
+      "targets": {
+        "Tax_bases_integration": "RelatedEntityCapitalIncomeSplit"
+      },
+      "types": {
+        "participation_percentage": "decimal"
+      }
+    },
+    "FixedWithholdings": {
+      "targets": {
+        "Withholdings": "FixedWithholdings",
+        "Withholdings_2025": "FixedWithholdings2025"
+      },
+      "defaults": {
+        "payer_net_turnover": 0,
+        "prior_year_arts_works_gross_income": 0,
+        "prior_year_economic_and_employment_gross_income": 0,
+        "seven_percent_intellectual_property_rate_applies": false,
+        "professional_seven_percent_rate_applies": false,
+        "pork_or_poultry_fattening_livestock": false,
+        "capital_gain_not_computed_under_art_94_1_a": false,
+        "income_obtained_in_ceuta_or_melilla_with_deduction": false,
+        "payment_on_account_art_92_8": false
+      },
+      "types": {
+        "income_class": "WithholdingIncomeClass"
+      }
+    },
+    "PfMovableCapitalPaymentInKindOnAccount": {
+      "targets": {
+        "Pf_payments_in_kind_on_account": "PfMovableCapitalPaymentInKindOnAccount"
+      },
+      "defaults": {
+        "secondary_adjustment_under_article_18_11_lis": false,
+        "agreed_value": 0
+      },
+      "types": {
+        "movable_capital_withholding_rate": "decimal"
+      }
+    },
+    "SimplifiedDirectExpenses": {
+      "targets": {
+        "Business_direct_estimation": "SimplifiedDirectExpenses"
+      }
+    },
+    "DirectBusinessNetIncome": {
+      "targets": {
+        "Business_direct_estimation": "DirectBusinessNetIncome"
+      }
+    },
+    "IncomeAttributionRegime": {
+      "targets": {
+        "Imputed_income": "IncomeAttributionRegime",
+        "Imputed_income_2025": "IncomeAttributionRegime2025"
+      },
+      "defaults": {
+        "is_agrarian_transformation_company": false,
+        "country_has_convention_with_information_exchange_clause": false,
+        "foreign_positive_income": 0,
+        "foreign_negative_income": 0
+      },
+      "types": {
+        "members_count": "integer",
+        "pact_attribution_share": "decimal"
+      }
+    },
+    "CapitalGainOrLoss": {
+      "targets": {
+        "Capital_gains_rules": "CapitalGainOrLoss",
+        "Capital_gains_rules_2025": "CapitalGainOrLoss2025"
+      },
+      "defaults": {
+        "isd_acquisition_value": 0,
+        "acquisition_market_value": 0,
+        "investment_and_improvement_costs": 0,
+        "amortizations": 0,
+        "isd_transmission_value": 0,
+        "normal_market_value": 0,
+        "quotation_value": 0,
+        "net_equity_value": 0,
+        "three_year_average_results": 0,
+        "independent_parties_price_evidence": false,
+        "acquisition_expenses_and_taxes": 0,
+        "transmission_expenses_and_taxes": 0
+      },
+      "types": {
+        "asset_kind": "CapitalAssetKind",
+        "acquisition_title": "TransferTitle",
+        "transmission_title": "TransferTitle"
+      }
+    },
+    "AbatementCoefficientsDT9": {
+      "targets": {
+        "Capital_gains_exemptions": "AbatementCoefficientsDT9",
+        "Capital_gains_exemptions_2025": "AbatementCoefficientsDT92025"
+      },
+      "types": {
+        "years_of_prior_holding": "integer",
+        "asset_type": "DT9AssetType"
+      }
+    },
+    "NetCapitalGainsAndLosses": {
+      "targets": {
+        "Capital_gains_exemptions": "NetCapitalGainsAndLosses",
+        "Capital_gains_exemptions_2025": "NetCapitalGainsAndLosses2025"
+      },
+      "defaults": {
+        "unjustified_capital_gain": 0,
+        "primary_residence_exemption": 0,
+        "primary_residence_reinvestment_exemption": 0,
+        "startup_reinvestment_exemption": 0,
+        "over65_annuity_reinvestment_exemption": 0
+      }
+    },
+    "Over65AnnuityReinvestment": {
+      "targets": {
+        "Capital_gains_exemptions": "Over65AnnuityReinvestment",
+        "Capital_gains_exemptions_2025": "Over65AnnuityReinvestment2025"
+      },
+      "types": {
+        "taxpayer_age": "integer"
+      }
+    },
+    "GeneralTaxBase": {
+      "targets": {
+        "Tax_bases_integration": "GeneralTaxBase"
+      },
+      "defaults": {
+        "net_real_estate_income": 0,
+        "net_general_movable_capital_income": 0,
+        "cfc_imputed_income": 0,
+        "image_rights_imputed_income": 0,
+        "tax_haven_iic_imputed_income": 0,
+        "corporate_transparency_imputed_income": 0,
+        "excess_related_party_income": 0
+      }
+    },
+    "SavingsTaxBase": {
+      "targets": {
+        "Tax_bases_integration": "SavingsTaxBase"
+      },
+      "defaults": {
+        "excess_related_party_income": 0,
+        "pending_movable_capital_income_loss_from_prior_years": 0,
+        "pending_savings_capital_loss_from_prior_years": 0
+      }
+    },
+    "PensionPlanReductionLimit": {
+      "targets": {
+        "Tax_base_reductions": "PensionPlanReductionLimit"
+      },
+      "defaults": {
+        "sectoral_and_own_business_plan_contributions": 0,
+        "dependency_insurance_premiums": 0,
+        "spouse_prevision_social_contributions": 0,
+        "spouse_net_employment_and_business_income": 0,
+        "disability_plan_contributions_by_taxpayer": 0,
+        "disability_plan_contributions_by_related_persons": 0,
+        "other_declarants_disability_plan_reductions": 0,
+        "protected_patrimony_contributions": 0,
+        "other_declarants_protected_patrimony_reductions": 0,
+        "business_contributions": 0,
+        "employee_contributions_to_same_instrument": 0,
+        "gross_employment_income_from_contributing_employer": 0,
+        "carried_forward_contributions": 0,
+        "company_collective_dependency_premiums": 0,
+        "net_employment_and_business_income": 0,
+        "pension_plan_contributions": 0
+      }
+    },
+    "TaxableBases": {
+      "targets": {
+        "Tax_base_reductions": "TaxableBases"
+      },
+      "defaults": {
+        "savings_tax_base": 0,
+        "lives_with_parent_of_a_member_child": false,
+        "disability_plan_reduction": 0,
+        "protected_patrimony_reduction": 0,
+        "compensatory_pension_and_alimony_reduction": 0,
+        "professional_athletes_mutuality_reduction": 0
+      },
+      "types": {
+        "filing_mode": "Fiscal_types.FilingMode",
+        "family_unit_modality": "Joint_filing.FamilyUnitModality"
+      }
+    },
+    "TotalPersonalAndFamilyAllowance": {
+      "targets": {
+        "Minimo_personal": "TotalPersonalAndFamilyAllowance"
+      },
+      "defaults": {
+        "regional_allowance_adjustment": 0
+      }
+    },
+    "StateGrossTax": {
+      "targets": {
+        "State_gross_tax": "StateGrossTax"
+      }
+    },
+    "StartupInvestmentDeduction": {
+      "targets": {
+        "State_deductions": "StartupInvestmentDeduction"
+      }
+    },
+    "PrimaryResidenceTransitionalDeduction": {
+      "targets": {
+        "State_deductions": "PrimaryResidenceTransitionalDeduction"
+      },
+      "defaults": {
+        "rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017": false,
+        "disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017": false,
+        "deduction_practiced_before_2013": false,
+        "article_68_1_2_2012_wording_applied": false
+      },
+      "types": {
+        "transitional_housing_deduction_rate": "decimal"
+      }
+    },
+    "InternationalDoubleTaxation": {
+      "targets": {
+        "Differential_deductions": "InternationalDoubleTaxation",
+        "Differential_deductions_2025": "InternationalDoubleTaxation2025"
+      }
+    },
+    "LargeFamilyAndDisabilityDeduction": {
+      "targets": {
+        "Differential_deductions": "LargeFamilyAndDisabilityDeduction",
+        "Differential_deductions_2025": "LargeFamilyAndDisabilityDeduction2025"
+      },
+      "types": {
+        "disabled_relatives": "list of DisabledRelative",
+        "large_family_situations": "list of LargeFamilySituation",
+        "disabled_spouse": "optional of DisabledSpouse"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "pagador-unico",
+      "chapter": 1,
+      "section": "Ejemplos de contribuyentes obligados a declarar. Un solo pagador",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c01-campana-declaracion-renta/quienes-estan-obligados-presentar-declaracion-irpf/ejemplos-contribuyentes-obligados-declarar.html",
+      "literal": [
+        "de un mismo pagador por importe superior a 22.000 euros"
+      ],
+      "notes": "Solo se contrasta el umbral publicado. El ejemplo no proporciona un salario ni una declaración completa.",
+      "checks": [
+        {
+          "scope": "FilingObligation",
+          "inputs": {
+            "employment_from_more_than_one_payer": false
+          },
+          "expected": {
+            "applicable_employment_income_limit": 2200000
+          }
+        }
+      ]
+    },
+    {
+      "id": "pagador-sin-retencion",
+      "chapter": 1,
+      "section": "Ejemplos de contribuyentes obligados a declarar. Pagador sin obligación de retener",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c01-campana-declaracion-renta/quienes-estan-obligados-presentar-declaracion-irpf/ejemplos-contribuyentes-obligados-declarar.html",
+      "literal": [
+        "15.876 euros",
+        "Cuando el pagador de los rendimientos del trabajo no esté obligado a retener."
+      ],
+      "notes": "Solo se contrasta el umbral publicado. El ejemplo no proporciona un salario ni una declaración completa.",
+      "checks": [
+        {
+          "scope": "FilingObligation",
+          "inputs": {
+            "employment_payer_not_obliged_to_withhold": true
+          },
+          "expected": {
+            "applicable_employment_income_limit": 1587600
+          }
+        }
+      ]
+    },
+    {
+      "id": "vivienda-pagador-1",
+      "chapter": 3,
+      "section": "Utilización de vivienda. Ejemplo 1",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimientos-trabajo-especie/computo-rendimientos-trabajo-especie/reglas-especiales/utilizacion-vivienda.html",
+      "literal": [
+        "(5% x 80.000) = 4.000",
+        "(4.000 + 928) = 4.928",
+        "45.000 + 4.928 = 49.928"
+      ],
+      "notes": "Vivienda de la empresa, revisión en 2015. Ingreso a cuenta no repercutido.",
+      "checks": [
+        {
+          "scope": "InKindValuation",
+          "inputs": {
+            "income_class": "PayerOwnedHousing",
+            "amount_satisfied_by_payer": 0,
+            "catastral_value": 8000000,
+            "catastral_value_available": true,
+            "catastral_value_revised_last_ten_years": true,
+            "remaining_employment_compensations": 4500000,
+            "withholding_on_account": 92800,
+            "withholding_repercutido_to_recipient": false
+          },
+          "expected": {
+            "valuation_amount": 400000,
+            "taxable_in_kind_income": 492800
+          }
+        },
+        {
+          "scope": "GrossEmploymentIncome",
+          "inputs": {
+            "monetary_compensations": 4500000,
+            "in_kind_income": 492800
+          },
+          "expected": {
+            "gross_employment_income": 4992800
+          },
+          "chain": {
+            "in_kind_income": "taxable_in_kind_income"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vivienda-pagador-2",
+      "chapter": 3,
+      "section": "Utilización de vivienda. Ejemplo 2",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimientos-trabajo-especie/computo-rendimientos-trabajo-especie/reglas-especiales/utilizacion-vivienda.html",
+      "literal": [
+        "(600 x 12) = 7.200",
+        "(7.200+1.385) = 8.585",
+        "33.000 + 8.585 = 41.585"
+      ],
+      "notes": "Vivienda alquilada por la empresa, revisión en 2016. Ingreso a cuenta no repercutido.",
+      "checks": [
+        {
+          "scope": "InKindValuation",
+          "inputs": {
+            "income_class": "RentedHousing",
+            "amount_satisfied_by_payer": 720000,
+            "catastral_value": 12000000,
+            "catastral_value_available": true,
+            "catastral_value_revised_last_ten_years": true,
+            "remaining_employment_compensations": 3300000,
+            "withholding_on_account": 138500,
+            "withholding_repercutido_to_recipient": false
+          },
+          "expected": {
+            "valuation_amount": 720000,
+            "taxable_in_kind_income": 858500
+          }
+        },
+        {
+          "scope": "GrossEmploymentIncome",
+          "inputs": {
+            "monetary_compensations": 3300000,
+            "in_kind_income": 858500
+          },
+          "expected": {
+            "gross_employment_income": 4158500
+          },
+          "chain": {
+            "in_kind_income": "taxable_in_kind_income"
+          }
+        }
+      ]
+    },
+    {
+      "id": "despido",
+      "chapter": 3,
+      "section": "Caso práctico. L.M.H., indemnización por despido y rendimiento neto reducido",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/caso-practico.html",
+      "literal": [
+        "(75.000 – 64.800) = 10.200",
+        "(10.100 + 10.200) = 20.300",
+        "(30% s/ 10.200) = 3.060",
+        "(13.640 – 2.000 – 3.500) = 8.140",
+        "(8.140 - 7.302) = 838"
+      ],
+      "notes": "El certificado recoge 3.600 € de cotizaciones y el enunciado, 5.500 € de otras rentas no exentas. Discapacidad del 33 %. Los gastos suman 3.600 + 2.000 + 3.500.",
+      "checks": [
+        {
+          "scope": "SeveranceExemption",
+          "inputs": {
+            "severance_paid": 7500000,
+            "mandatory_severance_amount": 6480000,
+            "improper_dismissal_mandatory_amount": 6480000
+          },
+          "expected": {
+            "exempt_severance_income": 6480000,
+            "taxable_severance_income": 1020000
+          }
+        },
+        {
+          "scope": "GrossEmploymentIncome",
+          "inputs": {
+            "monetary_compensations": 2030000,
+            "in_kind_income": 0
+          },
+          "expected": {
+            "gross_employment_income": 2030000
+          }
+        },
+        {
+          "scope": "IrregularWorkReduction",
+          "inputs": {
+            "gross_amount": 1020000,
+            "generation_period_over_two_years": true,
+            "imputed_in_single_tax_period": true,
+            "derives_from_termination_of_employment_or_mercantile_relationship": true
+          },
+          "expected": {
+            "irregular_work_reduction": 306000
+          }
+        },
+        {
+          "scope": "DeductibleEmploymentExpenses",
+          "inputs": {
+            "gross_employment_income": 2030000,
+            "irregular_work_reduction": 306000,
+            "social_security_contributions": 360000,
+            "disability_level": "Between33And65",
+            "active_worker": true
+          },
+          "expected": {
+            "expenses_excluding_other_expenses": 360000,
+            "other_deductible_expenses": 550000,
+            "deductible_employment_expenses": 910000
+          }
+        },
+        {
+          "scope": "EmploymentIncomeReduction",
+          "inputs": {
+            "gross_employment_income": 2030000,
+            "irregular_work_reduction": 306000,
+            "expenses_excluding_other_expenses": 360000,
+            "non_employment_income_excluding_exempt": 550000
+          },
+          "expected": {
+            "employment_income_reduction": 730200
+          }
+        },
+        {
+          "scope": "NetEmploymentIncome",
+          "inputs": {
+            "gross_employment_income": 2030000,
+            "irregular_work_reduction": 306000,
+            "deductible_employment_expenses": 910000,
+            "employment_income_reduction": 730200
+          },
+          "expected": {
+            "net_employment_income": 83800
+          }
+        }
+      ]
+    },
+    {
+      "id": "granollers",
+      "chapter": 4,
+      "section": "Caso práctico, vivienda 2. Granollers",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "literal": [
+        "(5.850 - 2.562,91) = 3.287,09",
+        "(3.287,09 - 2.958,38) = 328,71",
+        "1,1% (46.200 euros x (90/365) = 125,31"
+      ],
+      "notes": "La renta baja de 700 a 650 €. Se usa la caída (700 − 650) / 700 para el umbral de 2025. En 2026 se ensaya la rama general de la zona tensionada, sin ventajas por edad. Revisión en 2012, 13 períodos hasta 2025. Gastos ya prorrateados por la AEAT, incluidos los 388,13 € publicados por muebles en otros gastos.",
+      "checks": [
+        {
+          "scope": "RealEstateDeductibleExpenses",
+          "inputs": {
+            "gross_real_estate_income": 585000,
+            "financing_and_repair_expenses": 30750,
+            "non_state_taxes_and_charges": 19500,
+            "third_party_personal_services": 63750,
+            "other_necessary_expenses": 38813,
+            "claimed_amortization": 103478,
+            "acquisition_cost_satisfied": 4599000,
+            "cadastral_value_excluding_land": 2912000
+          },
+          "expected": {
+            "deductible_amortization": 103478,
+            "total_deductible_expenses": 256291
+          },
+          "observed_2026_12_29": {
+            "Real_estate_income_2025": {
+              "deductible_amortization": {
+                "catala_cents": 3104,
+                "delta_cents": -100374
+              },
+              "total_deductible_expenses": {
+                "catala_cents": 155917,
+                "delta_cents": -100374
+              }
+            }
+          }
+        },
+        {
+          "scope": "ResidentialLeaseReduction_2025",
+          "inputs": {
+            "net_income_before_reduction": 328709,
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "contract_signed_before_2023_05_26": false,
+            "new_contract_by_same_lessor": true,
+            "rent_reduction_percentage": "0.0714285714285714"
+          },
+          "expected": {
+            "residential_lease_reduction": 295838,
+            "net_income_after_reduction": 32871
+          }
+        },
+        {
+          "scope": "NetRealEstateIncome_2025",
+          "inputs": {
+            "amount_paid_for_all_concepts": 585000,
+            "total_deductible_expenses": 256291,
+            "residential_lease_reduction": 295838,
+            "imputed_income": 0,
+            "tenant_is_relative_up_to_third_degree": false
+          },
+          "expected": {
+            "gross_real_estate_income": 585000,
+            "net_real_estate_income": 32871
+          },
+          "chain": {
+            "total_deductible_expenses": "total_deductible_expenses",
+            "residential_lease_reduction": "residential_lease_reduction"
+          },
+          "observed_2026_12_29": {
+            "Real_estate_income_2025": {
+              "net_real_estate_income.chain": {
+                "catala_cents": 133245,
+                "delta_cents": 100374
+              }
+            }
+          }
+        },
+        {
+          "scope": "NetRealEstateIncome",
+          "inputs": {
+            "amount_paid_for_all_concepts": 585000,
+            "financing_and_repair_expenses": 30750,
+            "non_state_taxes_and_charges": 19500,
+            "third_party_personal_services": 63750,
+            "other_necessary_expenses": 38813,
+            "claimed_amortization": 103478,
+            "acquisition_cost_satisfied": 4599000,
+            "cadastral_value_excluding_land": 2912000,
+            "asset": "Property",
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "initial_rent": 65000,
+            "previous_contract_rent": 70000,
+            "new_contract_by_same_lessor": true,
+            "new_contract_with_a_different_tenant": true,
+            "dwelling_in_tensioned_residential_market_zone": true,
+            "lessee_is_related_party": false,
+            "imputed_income": 0,
+            "use_right_term_years": 1
+          },
+          "expected": {
+            "gross_real_estate_income": 585000,
+            "net_income_before_reduction": 328709,
+            "residential_lease_reduction": 295838,
+            "net_real_estate_income": 32871
+          }
+        },
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": false,
+            "cadastral_value": 4620000,
+            "cadastral_value_notified": true,
+            "acquisition_or_consideration_value": 0,
+            "periods_since_collective_valuation_in_force": 13,
+            "imputed_days": 90,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 12531
+          },
+          "observed_2026_12_29": {
+            "Imputed_income": {
+              "imputed_real_estate_income": {
+                "catala_cents": 22784,
+                "delta_cents": 10253
+              }
+            },
+            "Imputed_income_2025": {
+              "imputed_real_estate_income": {
+                "catala_cents": 22784,
+                "delta_cents": 10253
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "hermano",
+      "chapter": 4,
+      "section": "Caso práctico, vivienda 3. Parentesco",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "literal": [
+        "4.200 -3.600 = 600",
+        "(3.600 – 5.311) = -1.711",
+        "(1,1% x 13.800) = 151,80"
+      ],
+      "notes": "Contrato de 2020. Base amortizable sin suelo de 29.250 + 1.500 × 6/12. Se contrasta el suelo de parentesco con la imputación que publica la AEAT. El cálculo separado del art. 85 utiliza la revisión de 2012 y los 13 períodos hasta 2025.",
+      "checks": [
+        {
+          "scope": "RealEstateDeductibleExpenses",
+          "inputs": {
+            "gross_real_estate_income": 360000,
+            "financing_and_repair_expenses": 420000,
+            "non_state_taxes_and_charges": 9100,
+            "third_party_personal_services": 72000,
+            "other_necessary_expenses": 0,
+            "claimed_amortization": 90000,
+            "acquisition_cost_satisfied": 3000000,
+            "cadastral_value_excluding_land": 897000
+          },
+          "expected": {
+            "deductible_financing_and_repair_expenses": 360000,
+            "financing_and_repair_carryforward": 60000,
+            "deductible_amortization": 90000,
+            "total_deductible_expenses": 531100
+          },
+          "observed_2026_12_29": {
+            "Real_estate_income_2025": {
+              "deductible_amortization": {
+                "catala_cents": 2700,
+                "delta_cents": -87300
+              },
+              "total_deductible_expenses": {
+                "catala_cents": 443800,
+                "delta_cents": -87300
+              }
+            }
+          }
+        },
+        {
+          "scope": "ResidentialLeaseReduction_2025",
+          "inputs": {
+            "net_income_before_reduction": -171100,
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "contract_signed_before_2023_05_26": true,
+            "new_contract_by_same_lessor": false,
+            "rent_reduction_percentage": "0"
+          },
+          "expected": {
+            "residential_lease_reduction": 0,
+            "net_income_after_reduction": -171100
+          }
+        },
+        {
+          "scope": "NetRealEstateIncome_2025",
+          "inputs": {
+            "amount_paid_for_all_concepts": 360000,
+            "total_deductible_expenses": 531100,
+            "residential_lease_reduction": 0,
+            "imputed_income": 15180,
+            "tenant_is_relative_up_to_third_degree": true
+          },
+          "expected": {
+            "gross_real_estate_income": 360000,
+            "net_real_estate_income": 15180
+          },
+          "chain": {
+            "total_deductible_expenses": "total_deductible_expenses",
+            "residential_lease_reduction": "residential_lease_reduction"
+          }
+        },
+        {
+          "scope": "NetRealEstateIncome",
+          "inputs": {
+            "amount_paid_for_all_concepts": 360000,
+            "financing_and_repair_expenses": 420000,
+            "non_state_taxes_and_charges": 9100,
+            "third_party_personal_services": 72000,
+            "other_necessary_expenses": 0,
+            "claimed_amortization": 90000,
+            "acquisition_cost_satisfied": 3000000,
+            "cadastral_value_excluding_land": 897000,
+            "asset": "Property",
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "initial_rent": 30000,
+            "previous_contract_rent": 0,
+            "new_contract_by_same_lessor": false,
+            "new_contract_with_a_different_tenant": false,
+            "dwelling_in_tensioned_residential_market_zone": false,
+            "lessee_is_related_party": true,
+            "imputed_income": 15180,
+            "use_right_term_years": 1
+          },
+          "expected": {
+            "gross_real_estate_income": 360000,
+            "net_income_before_reduction": -171100,
+            "residential_lease_reduction": 0,
+            "net_real_estate_income": 15180
+          }
+        },
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": false,
+            "cadastral_value": 1380000,
+            "cadastral_value_notified": true,
+            "acquisition_or_consideration_value": 0,
+            "periods_since_collective_valuation_in_force": 13,
+            "imputed_days": 365,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 15180
+          },
+          "observed_2026_12_29": {
+            "Imputed_income": {
+              "imputed_real_estate_income": {
+                "catala_cents": 27600,
+                "delta_cents": 12420
+              }
+            },
+            "Imputed_income_2025": {
+              "imputed_real_estate_income": {
+                "catala_cents": 27600,
+                "delta_cents": 12420
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "dos-contratos",
+      "chapter": 4,
+      "section": "Caso práctico, vivienda 1. Contratos sucesivos fuera de zona tensionada",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c04-rendimientos-capital-inmobiliario/caso-practico.html",
+      "literal": [
+        "(60% x 2.434,64) = 1.460,78",
+        "(50% x 4.108,50) = 2.054,25",
+        "(6.543,14 - 1.460,78 - 2.054,25) = 3.028,11"
+      ],
+      "notes": "En el paquete 2025 se aplica el régimen transitorio al primer contrato y el ordinario al segundo, sin bajada de renta. El ámbito de 2026 no admite la fecha de corte. El total del año usa los 4.956,86 € de gastos publicados.",
+      "checks": [
+        {
+          "scope": "ResidentialLeaseReduction_2025",
+          "inputs": {
+            "net_income_before_reduction": 243464,
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "contract_signed_before_2023_05_26": true,
+            "new_contract_by_same_lessor": false,
+            "rent_reduction_percentage": "0"
+          },
+          "expected": {
+            "residential_lease_reduction": 146078
+          }
+        },
+        {
+          "scope": "ResidentialLeaseReduction_2025",
+          "inputs": {
+            "net_income_before_reduction": 410850,
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "contract_signed_before_2023_05_26": false,
+            "new_contract_by_same_lessor": true,
+            "rent_reduction_percentage": "0"
+          },
+          "expected": {
+            "residential_lease_reduction": 205425
+          }
+        },
+        {
+          "scope": "NetRealEstateIncome_2025",
+          "inputs": {
+            "amount_paid_for_all_concepts": 1150000,
+            "total_deductible_expenses": 495686,
+            "residential_lease_reduction": 351503,
+            "imputed_income": 0,
+            "tenant_is_relative_up_to_third_degree": false
+          },
+          "expected": {
+            "gross_real_estate_income": 1150000,
+            "net_real_estate_income": 302811
+          },
+          "chain": {
+            "residential_lease_reduction": "residential_lease_reduction"
+          }
+        }
+      ]
+    },
+    {
+      "id": "obligaciones",
+      "chapter": 5,
+      "section": "Cesión a terceros de capitales propios. M.L.H., apartados 1, 2, 3 y 7",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c05-rendimientos-capital-mobiliario/rendimientos-integrar-base-imponible-ahorro/rendimientos-procedentes-cesion-terceros-capitales-propios/ejemplo-rendimientos-procedentes-cesion-terceros.html",
+      "literal": [
+        "(19% s/400) = 76",
+        "(5.800 – 30) = 5.770",
+        "(1/2 x 10.800) = 5.400",
+        "(=) Rendimiento íntegro = 370",
+        "5.000 x 14,29% = 714,50",
+        "Rendimiento neto = 7.674,50"
+      ],
+      "notes": "Para el neto del ahorro se toman los 7.715,50 € íntegros y 41 € de gastos del apartado 7. El préstamo de 70.000 € se contrasta por separado con los 50.000 € de fondos propios y el 40 % de participación.",
+      "checks": [
+        {
+          "scope": "SavingsMovableCapital",
+          "inputs": {
+            "debt_securities_transfer_value": 580000,
+            "debt_securities_acquisition_value": 540000,
+            "debt_securities_accessory_expenses": 3000
+          },
+          "expected": {
+            "gross_savings_movable_capital_income": 37000
+          }
+        },
+        {
+          "scope": "NetMovableCapitalIncome",
+          "inputs": {
+            "gross_movable_capital_income": 771550,
+            "administration_and_deposit_expenses": 4100
+          },
+          "expected": {
+            "net_movable_capital_income": 767450
+          }
+        },
+        {
+          "scope": "RelatedEntityCapitalIncomeSplit",
+          "inputs": {
+            "related_party_capital_ceded": 7000000,
+            "related_party_equity_value": 5000000,
+            "shareholding_relationship": true,
+            "participation_percentage": "0.4",
+            "related_party_movable_capital_income": 500000
+          },
+          "expected": {
+            "excess_related_party_income": 71450
+          },
+          "observed_2026_12_29": {
+            "Tax_bases_integration": {
+              "excess_related_party_income": {
+                "catala_cents": 71429,
+                "delta_cents": -21
+              }
+            }
+          }
+        },
+        {
+          "scope": "FixedWithholdings",
+          "inputs": {
+            "income_class": "MovableCapitalIncome"
+          },
+          "expected": {
+            "withholding_rate": "19/100"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ordenador",
+      "chapter": 5,
+      "section": "Valoración de rendimientos del capital mobiliario en especie. B.L.H.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c05-rendimientos-capital-mobiliario/valoracion-rendimientos-capital-mobiliario-especie.html",
+      "literal": [
+        "Coste de adquisición: 1.200,00",
+        "Base del ingreso a cuenta: 1.440,00",
+        "Importe del ingreso a cuenta (19% s/1.440): 273,60"
+      ],
+      "notes": "La entidad financiera entrega un equipo informático. El tipo se contrasta aparte del importe del ingreso a cuenta.",
+      "checks": [
+        {
+          "scope": "FixedWithholdings",
+          "inputs": {
+            "income_class": "MovableCapitalIncome"
+          },
+          "expected": {
+            "withholding_rate": "19/100"
+          }
+        },
+        {
+          "scope": "PfMovableCapitalPaymentInKindOnAccount",
+          "inputs": {
+            "acquisition_value_or_cost_for_payer": 120000,
+            "movable_capital_withholding_rate": "0.19",
+            "market_value": 180000
+          },
+          "expected": {
+            "payment_on_account_amount": 27360
+          }
+        }
+      ]
+    },
+    {
+      "id": "convertibles",
+      "chapter": 5,
+      "section": "Caso práctico. Obligaciones convertibles, ahorro y arrendamiento de negocio",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c05-rendimientos-capital-mobiliario/caso-practico.html",
+      "literal": [
+        "(7.500 – 6.060) = 1.440",
+        "(3.929 - 90) = 3.839",
+        "(15.600 - 4.660) = 10.940",
+        "(19% s/15.600) (*) = 2.964"
+      ],
+      "notes": "Se prueban por separado la conversión (coste de 6.000 más 60 de gastos), el neto del ahorro y el del negocio arrendado. La retención del negocio se contrasta solo en cuanto al tipo.",
+      "checks": [
+        {
+          "scope": "SavingsMovableCapital",
+          "inputs": {
+            "debt_securities_transfer_value": 750000,
+            "debt_securities_acquisition_value": 600000,
+            "debt_securities_accessory_expenses": 6000
+          },
+          "expected": {
+            "gross_savings_movable_capital_income": 144000
+          }
+        },
+        {
+          "scope": "NetMovableCapitalIncome",
+          "inputs": {
+            "gross_movable_capital_income": 392900,
+            "administration_and_deposit_expenses": 9000
+          },
+          "expected": {
+            "net_movable_capital_income": 383900
+          }
+        },
+        {
+          "scope": "NetMovableCapitalIncome",
+          "inputs": {
+            "gross_movable_capital_income": 1560000,
+            "gross_general_movable_capital_income": 1560000,
+            "assistance_technical_and_lease_expenses": 466000,
+            "accrued_in_single_tax_period": true
+          },
+          "expected": {
+            "net_general_movable_capital_income": 1094000,
+            "movable_capital_income_reduction": 0,
+            "net_movable_capital_income": 1094000
+          }
+        },
+        {
+          "scope": "FixedWithholdings",
+          "inputs": {
+            "income_class": "MovableCapitalIncome"
+          },
+          "expected": {
+            "withholding_rate": "19/100"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prima-emision",
+      "chapter": 5,
+      "section": "Prima de emisión de valores no cotizados. Max, S.A.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c05-rendimientos-capital-mobiliario/rendimientos-integrar-base-imponible-ahorro/rendimientos-obtenidos-participacion-fondos-propios-entidad/concreto-distribucion-prima-emision/ejemplo.html",
+      "literal": [
+        "(25.000 + 2.500 - 1.250) = 26.250",
+        "(300 accs. x 2) = 600",
+        "Límite (3.150 -3.000) = 150",
+        "Importe que tributa como rendimiento de capital mobiliario (2): 150"
+      ],
+      "notes": "Se atribuye al socio su fracción de 300/2.500 tanto de los fondos propios antes del ajuste como de las reservas indisponibles. El coste de adquisición es 3.000 €.",
+      "checks": [
+        {
+          "scope": "SavingsMovableCapital",
+          "inputs": {
+            "share_premium_distribution_amount": 60000,
+            "share_acquisition_value": 300000,
+            "share_premium_from_unlisted_securities": true,
+            "equity_value_of_last_closed_year": 330000,
+            "unavailable_reserves_generated_after_acquisition": 15000
+          },
+          "expected": {
+            "gross_savings_movable_capital_income": 15000
+          }
+        }
+      ]
+    },
+    {
+      "id": "usufructo",
+      "chapter": 5,
+      "section": "Participación en fondos propios. L.H.L., dividendos, prima y usufructo temporal",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c05-rendimientos-capital-mobiliario/rendimientos-integrar-base-imponible-ahorro/rendimientos-obtenidos-participacion-fondos-propios-entidad/ejemplo.html",
+      "literal": [
+        "(19% s/2.100): 399",
+        "(1.020 + 300 + 2.100) = 3.420",
+        "(3.420 - 31) = 3.389"
+      ],
+      "notes": "Se contrastan el neto del ahorro y el tipo de retención sobre el usufructo.",
+      "checks": [
+        {
+          "scope": "NetMovableCapitalIncome",
+          "inputs": {
+            "gross_movable_capital_income": 342000,
+            "administration_and_deposit_expenses": 3100
+          },
+          "expected": {
+            "net_movable_capital_income": 338900
+          }
+        },
+        {
+          "scope": "FixedWithholdings",
+          "inputs": {
+            "income_class": "MovableCapitalIncome"
+          },
+          "expected": {
+            "withholding_rate": "19/100"
+          }
+        }
+      ]
+    },
+    {
+      "id": "radiologia",
+      "chapter": 7,
+      "section": "Caso práctico. Estimación directa simplificada, columna fiscal y nota 9",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c07-rendimientos-actividades-economicas-estimacion-directa/caso-practico.html",
+      "literal": [
+        "5% (138.400 – 78.300) = 3.005 euros.",
+        "2.000 (9)",
+        "Rendimiento neto",
+        "58.100"
+      ],
+      "notes": "Se usan los ingresos y gastos fiscales de la tabla antes de provisiones. La cifra contable de 58.300 € no es el rendimiento fiscal.",
+      "checks": [
+        {
+          "scope": "SimplifiedDirectExpenses",
+          "inputs": {
+            "net_income_before_provisions": 6010000,
+            "opts_for_art_26_1_reduction": false
+          },
+          "expected": {
+            "five_percent_of_net_income": 300500,
+            "provisions_and_hard_to_justify_expenses": 200000
+          }
+        },
+        {
+          "scope": "DirectBusinessNetIncome",
+          "inputs": {
+            "gross_business_income": 13840000,
+            "deductible_business_expenses": 7830000,
+            "simplified_modality_applies": true,
+            "opts_for_art_26_1_reduction": false
+          },
+          "expected": {
+            "direct_business_net_income": 5810000
+          }
+        }
+      ]
+    },
+    {
+      "id": "jvc",
+      "chapter": 10,
+      "section": "Ejemplo de imputación de rentas inmobiliarias. J.V.C.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c10-regimenes-especiales-imputacion-atribucion-rentas/regimen-imputacion-rentas-inmobiliarias/ejemplo-imputacion-rentas-inmobiliarias.html",
+      "literal": [
+        "1,1 por 100 s/40.800 = 448,80 (1)",
+        "1,1 por 100 s/ (50% x 105.000) x 62 ÷ 365 = 98,10 (2)",
+        "Total rentas inmobiliarias imputadas (448,80 + 98,10) = 546,90"
+      ],
+      "notes": "Se conserva un único ejemplo para los cuatro inmuebles. La vivienda habitual y su garaje no generan imputación. Revisión en 2015 para la playa. El apartamento adquirido el 1 de julio carece de valor notificado durante los 62 días previos al alquiler.",
+      "checks": [
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": true,
+            "cadastral_value": 3480000,
+            "cadastral_value_notified": true,
+            "acquisition_or_consideration_value": 0,
+            "periods_since_collective_valuation_in_force": null,
+            "imputed_days": 365,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 0
+          }
+        },
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": true,
+            "cadastral_value": 390000,
+            "cadastral_value_notified": true,
+            "acquisition_or_consideration_value": 0,
+            "periods_since_collective_valuation_in_force": null,
+            "imputed_days": 365,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 0
+          }
+        },
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": false,
+            "cadastral_value": 4080000,
+            "cadastral_value_notified": true,
+            "acquisition_or_consideration_value": 0,
+            "periods_since_collective_valuation_in_force": 10,
+            "imputed_days": 365,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 44880
+          }
+        },
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": false,
+            "cadastral_value": null,
+            "cadastral_value_notified": false,
+            "acquisition_or_consideration_value": 10500000,
+            "periods_since_collective_valuation_in_force": null,
+            "imputed_days": 62,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 9810
+          }
+        }
+      ],
+      "total": {
+        "field": "imputed_real_estate_income",
+        "expected_cents": 54690
+      }
+    },
+    {
+      "id": "comunidad-x",
+      "chapter": 10,
+      "section": "Caso práctico. Comunidad de bienes X, apartados 1.1 a 1.7 y 2.1",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c10-regimenes-especiales-imputacion-atribucion-rentas/caso-practico.html",
+      "literal": [
+        "(12.200 – 7.260) = 4.940",
+        "(2.470 - 1482) = 988",
+        "(1.800 - 10) = 1.790",
+        "(50.000 - 20.000) = 30.000",
+        "(2% s/30.500) x (317 ÷ 365) = 529,78",
+        "(50% s/ 529,78) = 264,89"
+      ],
+      "notes": "Inmueble alquilado sin suelo al 60 % de 250.000 € y 58.500 €. La entidad deduce gastos. Solo el comunero Y aplica el 60 % transitorio, previsto en la interfaz de 2025. El inmueble desocupado no se revisa desde 2011. Cada comunero participa al 50 % y recibe 285 € de retenciones sobre 570 €.",
+      "checks": [
+        {
+          "scope": "RealEstateDeductibleExpenses",
+          "inputs": {
+            "gross_real_estate_income": 1220000,
+            "financing_and_repair_expenses": 130000,
+            "non_state_taxes_and_charges": 36000,
+            "third_party_personal_services": 110000,
+            "other_necessary_expenses": 0,
+            "claimed_amortization": 450000,
+            "acquisition_cost_satisfied": 15000000,
+            "cadastral_value_excluding_land": 3510000
+          },
+          "expected": {
+            "deductible_amortization": 450000,
+            "total_deductible_expenses": 726000
+          },
+          "observed_2026_12_29": {
+            "Real_estate_income_2025": {
+              "deductible_amortization": {
+                "catala_cents": 13500,
+                "delta_cents": -436500
+              },
+              "total_deductible_expenses": {
+                "catala_cents": 289500,
+                "delta_cents": -436500
+              }
+            }
+          }
+        },
+        {
+          "scope": "ResidentialLeaseReduction_2025",
+          "inputs": {
+            "net_income_before_reduction": 247000,
+            "dwelling_lease": true,
+            "net_income_self_assessed_before_verification": true,
+            "contract_signed_before_2023_05_26": true,
+            "new_contract_by_same_lessor": false,
+            "rent_reduction_percentage": "0"
+          },
+          "expected": {
+            "residential_lease_reduction": 148200,
+            "net_income_after_reduction": 98800
+          }
+        },
+        {
+          "scope": "NetMovableCapitalIncome",
+          "inputs": {
+            "gross_movable_capital_income": 180000,
+            "administration_and_deposit_expenses": 1000
+          },
+          "expected": {
+            "net_movable_capital_income": 179000
+          }
+        },
+        {
+          "scope": "DirectBusinessNetIncome",
+          "inputs": {
+            "gross_business_income": 5000000,
+            "deductible_business_expenses": 2000000,
+            "simplified_modality_applies": false,
+            "opts_for_art_26_1_reduction": false
+          },
+          "expected": {
+            "direct_business_net_income": 3000000
+          }
+        },
+        {
+          "scope": "ImputedRealEstateIncome",
+          "inputs": {
+            "is_urban_estate": true,
+            "is_habitual_dwelling": false,
+            "cadastral_value": 3050000,
+            "cadastral_value_notified": true,
+            "acquisition_or_consideration_value": 10000000,
+            "periods_since_collective_valuation_in_force": 14,
+            "imputed_days": 317,
+            "tax_period_days": 365
+          },
+          "expected": {
+            "imputed_real_estate_income": 52978
+          }
+        },
+        {
+          "scope": "IncomeAttributionRegime",
+          "inputs": {
+            "is_income_attribution_entity": true,
+            "entity_total_income": 52978,
+            "members_count": 2,
+            "attribution_pacts_recorded": true,
+            "pact_attribution_share": "0.5",
+            "withholding_on_entity_income": 57000,
+            "exercises_economic_activity": true
+          },
+          "expected": {
+            "attributed_income": 26489,
+            "member_withholding_share": 28500
+          }
+        }
+      ]
+    },
+    {
+      "id": "chalet",
+      "chapter": 11,
+      "section": "Reglas generales. Ejemplo 1, chalet de B.P.T. y mejora",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/determinacion-importe-ganancias-perdidas-patrimon-generales/ejemplos/ejemplo-1.html",
+      "literal": [
+        "(335.000 – 108.000) = 227.000",
+        "(33,33% x 93.257,90) = 31.082,86",
+        "(62.175,04 + 133.703,64 + 75.000,00) = 270.878,68"
+      ],
+      "notes": "De 500.000 € se separan 150.000 € de la mejora. Gastos de compra de 7.000 + 1.000 € y de transmisión de 15.000 €. Cinco años hasta 1996. Se conserva el total publicado aunque la resta de la nota 5 no cuadra.",
+      "checks": [
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "OtherAsset",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 10000000,
+            "transmission_amount": 35000000,
+            "acquisition_expenses_and_taxes": 800000,
+            "transmission_expenses_and_taxes": 1500000
+          },
+          "expected": {
+            "capital_gain_or_loss": 22700000
+          }
+        },
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "OtherAsset",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 7500000,
+            "transmission_amount": 15000000
+          },
+          "expected": {
+            "capital_gain_or_loss": 7500000
+          }
+        },
+        {
+          "scope": "AbatementCoefficientsDT9",
+          "inputs": {
+            "asset_type": "RealEstate",
+            "transmission_value": 33500000,
+            "pre_2006_gain": 9325790,
+            "previous_transmissions_value_from_2015": 0,
+            "years_of_prior_holding": 5
+          },
+          "expected": {
+            "protected_transmission_value": 33500000,
+            "abatement_amount": 3108286,
+            "taxable_pre_2006_gain": 6217504
+          }
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "inputs": {
+            "computed_capital_gain_or_loss": 30200000,
+            "abatement_amount": 3108286
+          },
+          "expected": {
+            "savings_capital_gain_or_loss": 27087868
+          },
+          "chain": {
+            "abatement_amount": "abatement_amount"
+          },
+          "observed_2026_12_29": {
+            "Capital_gains_exemptions": {
+              "savings_capital_gain_or_loss.chain": {
+                "catala_cents": 27091714,
+                "delta_cents": 3846
+              },
+              "savings_capital_gain_or_loss": {
+                "catala_cents": 27091714,
+                "delta_cents": 3846
+              }
+            },
+            "Capital_gains_exemptions_2025": {
+              "savings_capital_gain_or_loss.chain": {
+                "catala_cents": 27091714,
+                "delta_cents": 3846
+              },
+              "savings_capital_gain_or_loss": {
+                "catala_cents": 27091714,
+                "delta_cents": 3846
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tasa",
+      "chapter": 11,
+      "section": "Reglas generales. Ejemplo 2, acciones cotizadas de TASA",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/determinacion-importe-ganancias-perdidas-patrimon-generales/ejemplos/ejemplo-2.html",
+      "literal": [
+        "(66.000 -57.000) = 9.000",
+        "(9.000 x 65.000) ÷ 75.000 = 7.800",
+        "(9.000 – 7.800) = 1.200",
+        "(1.200 + 9.000) (2) = 10.200"
+      ],
+      "notes": "Se han consumido 335.000 € por el chalet del ejemplo 1. Permanencia de seis años hasta 1996. Se usa el importe de la venta en bolsa como cotización.",
+      "checks": [
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "ListedSecurity",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 5700000,
+            "transmission_amount": 7500000,
+            "quotation_value": 7500000
+          },
+          "expected": {
+            "capital_gain_or_loss": 1800000
+          }
+        },
+        {
+          "scope": "AbatementCoefficientsDT9",
+          "inputs": {
+            "asset_type": "ListedShares",
+            "transmission_value": 7500000,
+            "pre_2006_gain": 900000,
+            "previous_transmissions_value_from_2015": 33500000,
+            "years_of_prior_holding": 6
+          },
+          "expected": {
+            "protected_transmission_value": 6500000,
+            "abatement_amount": 780000,
+            "taxable_pre_2006_gain": 120000
+          }
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "inputs": {
+            "computed_capital_gain_or_loss": 1800000,
+            "abatement_amount": 780000
+          },
+          "expected": {
+            "savings_capital_gain_or_loss": 1020000
+          },
+          "chain": {
+            "abatement_amount": "abatement_amount"
+          }
+        }
+      ]
+    },
+    {
+      "id": "beta",
+      "chapter": 11,
+      "section": "Reglas específicas. Transmisión de acciones no cotizadas de Beta",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/determinacion-importe-ganancias-perdidas-patrimon-especificas/transmisiones-onerosas-valores-no-admitidos/ejemplo-transmisiones-onerosas-valores-no-cotizados.html",
+      "literal": [
+        "(1.500 x 25)",
+        "(57,12% s/12.309,31) = 7.301,07",
+        "(12.309,31– 7.301,07) = 5.008,23",
+        "5.008,23 + 16.190,69 + 18.750 = 39.948,92"
+      ],
+      "notes": "Por lote de 1.500 acciones, precio pactado de 22 €/acción y patrimonio de 21 €/acción. Resultados medios imputables de 60.000 × 1.500 / 12.000. El primer lote se adquirió en 1991. Se mantienen los importes de la solución, incluidos el abatimiento y el saldo impreso.",
+      "checks": [
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "UnlistedSecurity",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 900000,
+            "transmission_amount": 3300000,
+            "net_equity_value": 3150000,
+            "three_year_average_results": 750000,
+            "independent_parties_price_evidence": false
+          },
+          "expected": {
+            "capital_gain_or_loss": 2850000
+          }
+        },
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "UnlistedSecurity",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 1875000,
+            "transmission_amount": 3300000,
+            "net_equity_value": 3150000,
+            "three_year_average_results": 750000,
+            "independent_parties_price_evidence": false
+          },
+          "expected": {
+            "capital_gain_or_loss": 1875000
+          }
+        },
+        {
+          "scope": "AbatementCoefficientsDT9",
+          "inputs": {
+            "asset_type": "OtherAssets",
+            "transmission_value": 3750000,
+            "pre_2006_gain": 1230931,
+            "previous_transmissions_value_from_2015": 0,
+            "years_of_prior_holding": 6
+          },
+          "expected": {
+            "protected_transmission_value": 3750000,
+            "abatement_amount": 730107,
+            "taxable_pre_2006_gain": 500823
+          },
+          "observed_2026_12_29": {
+            "Capital_gains_exemptions": {
+              "abatement_amount": {
+                "catala_cents": 703108,
+                "delta_cents": -26999
+              },
+              "taxable_pre_2006_gain": {
+                "catala_cents": 527823,
+                "delta_cents": 27000
+              }
+            },
+            "Capital_gains_exemptions_2025": {
+              "abatement_amount": {
+                "catala_cents": 703108,
+                "delta_cents": -26999
+              },
+              "taxable_pre_2006_gain": {
+                "catala_cents": 527823,
+                "delta_cents": 27000
+              }
+            }
+          }
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "inputs": {
+            "computed_capital_gain_or_loss": 4725000,
+            "abatement_amount": 730107
+          },
+          "expected": {
+            "savings_capital_gain_or_loss": 3994892
+          },
+          "chain": {
+            "abatement_amount": "abatement_amount"
+          },
+          "observed_2026_12_29": {
+            "Capital_gains_exemptions": {
+              "savings_capital_gain_or_loss.chain": {
+                "catala_cents": 4021892,
+                "delta_cents": 27000
+              },
+              "savings_capital_gain_or_loss": {
+                "catala_cents": 3994893,
+                "delta_cents": 1
+              }
+            },
+            "Capital_gains_exemptions_2025": {
+              "savings_capital_gain_or_loss.chain": {
+                "catala_cents": 4021892,
+                "delta_cents": 27000
+              },
+              "savings_capital_gain_or_loss": {
+                "catala_cents": 3994893,
+                "delta_cents": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "renta-vitalicia",
+      "chapter": 11,
+      "section": "Reinversión en rentas vitalicias. P.P.G., acciones e inmueble",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/ganancias-excluidas-gravamen-supuestos-reinversion/transmision-elementos-patrimoniales-contribuyentes-mayores/ejemplo-reinversion-rentas-vitalicias.html",
+      "literal": [
+        "(50.000 - 20.000) = 30.000",
+        "Ganancia patrimonial exenta por reinversión: 30.000",
+        "(250.000 - 110.000) = 140.000",
+        "(190.000 x 140.000) ÷ 250.000 = 106.400"
+      ],
+      "notes": "La sección establece que la contribuyente es mayor de 65 años. Se codifica esa condición como 66 (mínimo entero superior a 65), sin atribuirle una edad concreta. Se reinvierte cada venta íntegramente. La primera consume 50.000 € del límite de 240.000 €.",
+      "checks": [
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "ListedSecurity",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 2000000,
+            "transmission_amount": 5000000,
+            "quotation_value": 5000000
+          },
+          "expected": {
+            "capital_gain_or_loss": 3000000
+          }
+        },
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "OtherAsset",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 11000000,
+            "transmission_amount": 25000000
+          },
+          "expected": {
+            "capital_gain_or_loss": 14000000
+          }
+        },
+        {
+          "scope": "Over65AnnuityReinvestment",
+          "inputs": {
+            "taxpayer_age": 66,
+            "capital_gain": 3000000,
+            "total_amount_obtained": 5000000,
+            "reinvested_amount": 5000000,
+            "previous_reinvested_amount": 0,
+            "annuity_conditions_met": true,
+            "annuity_rights_advanced": false
+          },
+          "expected": {
+            "eligible_reinvested_amount": 5000000,
+            "exempt_capital_gain": 3000000
+          }
+        },
+        {
+          "scope": "Over65AnnuityReinvestment",
+          "inputs": {
+            "taxpayer_age": 66,
+            "capital_gain": 14000000,
+            "total_amount_obtained": 25000000,
+            "reinvested_amount": 25000000,
+            "previous_reinvested_amount": 5000000,
+            "annuity_conditions_met": true,
+            "annuity_rights_advanced": false
+          },
+          "expected": {
+            "eligible_reinvested_amount": 19000000,
+            "exempt_capital_gain": 10640000
+          }
+        }
+      ]
+    },
+    {
+      "id": "toledo",
+      "chapter": 11,
+      "section": "Caso práctico. Piso de la calle Toledo y acciones de T.S.A.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c11-ganancias-perdidas-patrimoniales/caso-practico.html",
+      "literal": [
+        "(148.100,00 – 96.380,00) = 51.720",
+        "(18.779,87 x 11,11%) = 2.086,44",
+        "(51.720 –2.086,44) = 49.633,56",
+        "(12.000 - 16.800) = - 4.800"
+      ],
+      "notes": "Piso adquirido en 1994. Gastos de compra de 8.000 €, amortización de 1.620 € e impuesto de 1.900 € a la venta. La DT 9.ª toma tres años. Para T.S.A. se usa el valor en bolsa neto de gastos publicado.",
+      "checks": [
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "OtherAsset",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 9000000,
+            "transmission_amount": 15000000,
+            "acquisition_expenses_and_taxes": 800000,
+            "amortizations": 162000,
+            "transmission_expenses_and_taxes": 190000
+          },
+          "expected": {
+            "capital_gain_or_loss": 5172000
+          }
+        },
+        {
+          "scope": "AbatementCoefficientsDT9",
+          "inputs": {
+            "asset_type": "RealEstate",
+            "transmission_value": 14810000,
+            "pre_2006_gain": 1877987,
+            "previous_transmissions_value_from_2015": 0,
+            "years_of_prior_holding": 3
+          },
+          "expected": {
+            "protected_transmission_value": 14810000,
+            "abatement_amount": 208644
+          }
+        },
+        {
+          "scope": "NetCapitalGainsAndLosses",
+          "inputs": {
+            "computed_capital_gain_or_loss": 5172000,
+            "abatement_amount": 208644
+          },
+          "expected": {
+            "savings_capital_gain_or_loss": 4963356
+          },
+          "chain": {
+            "abatement_amount": "abatement_amount"
+          }
+        },
+        {
+          "scope": "CapitalGainOrLoss",
+          "inputs": {
+            "asset_kind": "ListedSecurity",
+            "is_transmission": true,
+            "acquisition_title": "Onerous",
+            "transmission_title": "Onerous",
+            "acquisition_amount": 1680000,
+            "transmission_amount": 1200000,
+            "quotation_value": 1200000
+          },
+          "expected": {
+            "capital_gain_or_loss": -480000
+          }
+        }
+      ]
+    },
+    {
+      "id": "compensacion",
+      "chapter": 12,
+      "section": "Caso práctico. Saldos de 2025 y pérdidas pendientes de 2021 y 2022",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c12-integracion-compensacion-rentas/caso-practico.html",
+      "literal": [
+        "(50.000 – 5.000 + 300) = 45.300",
+        "(4.500 -9.600) = –5.100",
+        "(45.300 – 5.700) = 39.600",
+        "(4.000 – 3.800) = 200"
+      ],
+      "notes": "Pendientes de 2021, 600 € de pérdidas generales, 700 € de pérdidas del ahorro y 500 € de capital mobiliario. Otros 2.100 € de pérdidas del ahorro de 2022. El Manual compensa 800 € actuales y 200 € de los 500 € pendientes.",
+      "checks": [
+        {
+          "scope": "GeneralTaxBase",
+          "inputs": {
+            "net_employment_income": 5000000,
+            "business_net_income_after_reductions": -500000,
+            "imputed_real_estate_income": 30000,
+            "general_capital_gain_or_loss": -510000,
+            "pending_capital_losses_from_prior_years": 60000
+          },
+          "expected": {
+            "general_tax_base": 3960000
+          }
+        },
+        {
+          "scope": "SavingsTaxBase",
+          "inputs": {
+            "net_movable_capital_income": -80000,
+            "savings_capital_gain_or_loss": 400000,
+            "pending_movable_capital_income_loss_from_prior_years": 50000,
+            "pending_savings_capital_loss_from_prior_years": 280000
+          },
+          "expected": {
+            "savings_tax_base": 20000,
+            "pending_movable_capital_income_loss_carried_forward": 30000
+          },
+          "observed_2026_12_29": {
+            "Tax_bases_integration": {
+              "savings_tax_base": {
+                "catala_cents": 90000,
+                "delta_cents": 70000
+              },
+              "pending_movable_capital_income_loss_carried_forward": {
+                "catala_cents": 100000,
+                "delta_cents": 70000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "retribucion-flexible",
+      "chapter": 13,
+      "section": "Aportaciones a sistemas de previsión social. S.M.G.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/reducciones-base-imponible-general/reducciones-aportaciones-contribuciones-sistemas-prevision-social/normas-comunes-aplicables-aportaciones-sistemas-social/ejemplo-aportaciones-sistemas-prevision-social.html",
+      "literal": [
+        "1.250 euros + 0,25 (1.400 euros - 500 euros) = 1.475 euros.",
+        "(500 + 1.400 + 2.300 + 1.000) = 5.200",
+        "(30.500 - 5.000 - 4.150) = 21.350"
+      ],
+      "notes": "Aportaciones al plan de 500 + 1.400 + 2.300 €. Prima colectiva de 1.000 € separada. Los excesos de 2024 suman 3.500 + 1.500 €. La AEAT da prioridad al plan y deja pendiente la prima completa.",
+      "checks": [
+        {
+          "scope": "PensionPlanReductionLimit",
+          "inputs": {
+            "net_employment_and_business_income": 3050000,
+            "business_contributions": 140000,
+            "employee_contributions_to_same_instrument": 230000,
+            "gross_employment_income_from_contributing_employer": 3500000,
+            "pension_plan_contributions": 420000,
+            "carried_forward_contributions": 500000,
+            "company_collective_dependency_premiums": 100000
+          },
+          "expected": {
+            "net_income_percentage_limit": 915000,
+            "employee_contribution_cap": 147500,
+            "prevision_social_limit": 915000,
+            "reduction_applied_to_carried_forward_contributions": 500000,
+            "reduction_applied_to_current_year_contributions": 415000,
+            "company_collective_dependency_premium_reduction": 0,
+            "prevision_social_reduction": 915000,
+            "total_prevision_social_reduction": 915000
+          },
+          "observed_2026_12_29": {
+            "Tax_base_reductions": {
+              "prevision_social_limit": {
+                "catala_cents": 1000000,
+                "delta_cents": 85000
+              },
+              "reduction_applied_to_current_year_contributions": {
+                "catala_cents": 420000,
+                "delta_cents": 5000
+              },
+              "company_collective_dependency_premium_reduction": {
+                "catala_cents": 100000,
+                "delta_cents": 100000
+              },
+              "prevision_social_reduction": {
+                "catala_cents": 920000,
+                "delta_cents": 5000
+              },
+              "total_prevision_social_reduction": {
+                "catala_cents": 1020000,
+                "delta_cents": 105000
+              }
+            }
+          }
+        },
+        {
+          "scope": "TaxableBases",
+          "inputs": {
+            "general_tax_base": 3050000,
+            "filing_mode": "Individual",
+            "family_unit_modality": "NotInFamilyUnit",
+            "prevision_social_reduction": 915000
+          },
+          "expected": {
+            "general_reductions_applied": 915000,
+            "general_taxable_base": 2135000
+          },
+          "chain": {
+            "prevision_social_reduction": "total_prevision_social_reduction"
+          },
+          "observed_2026_12_29": {
+            "Tax_base_reductions": {
+              "general_reductions_applied.chain": {
+                "catala_cents": 1020000,
+                "delta_cents": 105000
+              },
+              "general_taxable_base.chain": {
+                "catala_cents": 2030000,
+                "delta_cents": -105000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "plan-conyuge",
+      "chapter": 13,
+      "section": "Aportaciones al plan del cónyuge. Opción 1 y notas 1 y 2",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/reducciones-base-imponible-general/reducciones-aportaciones-contribuciones-sistemas-prevision-social/aportaciones-sistemas-prevision-social-conyuge.html",
+      "literal": [
+        "4.500 x 30% = 1.350",
+        "Opción 2",
+        "Reducción aplicable por el contribuyente"
+      ],
+      "notes": "Se prueban ambas declaraciones de la opción 1. El titular aporta 1.500 € y el contribuyente puede reducir los 150 € restantes.",
+      "checks": [
+        {
+          "scope": "PensionPlanReductionLimit",
+          "inputs": {
+            "net_employment_and_business_income": 450000,
+            "pension_plan_contributions": 150000
+          },
+          "expected": {
+            "net_income_percentage_limit": 135000,
+            "prevision_social_limit": 135000,
+            "prevision_social_reduction": 135000
+          }
+        },
+        {
+          "scope": "PensionPlanReductionLimit",
+          "inputs": {
+            "net_employment_and_business_income": 4500000,
+            "pension_plan_contributions": 125000,
+            "spouse_prevision_social_contributions": 15000,
+            "spouse_net_employment_and_business_income": 450000
+          },
+          "expected": {
+            "spouse_prevision_social_reduction": 15000
+          }
+        }
+      ]
+    },
+    {
+      "id": "patrimonio-protegido",
+      "chapter": 13,
+      "section": "Caso práctico. Declaraciones individuales de P.J.J. y su hijo",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/caso-practico.html",
+      "literal": [
+        "(30.000 - 20.000) = 10.000",
+        "(1.500 + 2.500) = 4.000",
+        "(30% s/55.500) = 16.650",
+        "(24.250 ÷ 26.250) x 6.250 (2) = 5.773,81",
+        "(47.250 – 5.773,81) = 41.476,19"
+      ],
+      "notes": "Para el prorrateo del patrimonio protegido se introducen las cuatro aportaciones de 5.000 €. La base liquidable del padre usa también los 4.250 € del plan del hijo. Se verifican los importes de cada ámbito por separado.",
+      "checks": [
+        {
+          "scope": "PensionPlanReductionLimit",
+          "inputs": {
+            "net_employment_and_business_income": 5550000,
+            "business_contributions": 250000,
+            "employee_contributions_to_same_instrument": 150000,
+            "gross_employment_income_from_contributing_employer": 6100000,
+            "pension_plan_contributions": 400000,
+            "protected_patrimony_contributions": 625000,
+            "other_declarants_protected_patrimony_reductions": 2000000
+          },
+          "expected": {
+            "net_income_percentage_limit": 1665000,
+            "prevision_social_reduction": 400000,
+            "protected_patrimony_reduction": 577381
+          }
+        },
+        {
+          "scope": "PensionPlanReductionLimit",
+          "inputs": {
+            "disability_plan_contributions_by_taxpayer": 2000000
+          },
+          "expected": {
+            "disability_plan_reduction": 2000000
+          }
+        },
+        {
+          "scope": "TaxableBases",
+          "inputs": {
+            "general_tax_base": 5550000,
+            "filing_mode": "Individual",
+            "family_unit_modality": "ParentAndChildrenModality",
+            "prevision_social_reduction": 400000,
+            "disability_plan_reduction": 425000,
+            "protected_patrimony_reduction": 577381
+          },
+          "expected": {
+            "general_taxable_base": 4147619
+          }
+        },
+        {
+          "scope": "TaxableBases",
+          "inputs": {
+            "general_tax_base": 3000000,
+            "filing_mode": "Individual",
+            "family_unit_modality": "ParentAndChildrenModality",
+            "prevision_social_reduction": 0,
+            "disability_plan_reduction": 2000000,
+            "protected_patrimony_reduction": 0
+          },
+          "expected": {
+            "general_taxable_base": 1000000
+          }
+        }
+      ]
+    },
+    {
+      "id": "minimo-1",
+      "chapter": 14,
+      "section": "Ejemplos prácticos, 1. Cantabria. Declaración individual de A.T.C.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-1.html",
+      "literal": [
+        "5.550",
+        "4.550",
+        "1.500",
+        "Total mínimo personal y familiar",
+        "11.600"
+      ],
+      "notes": "Suma de los mínimos parciales de la columna estatal. No se contrastan los mínimos autonómicos.",
+      "checks": [
+        {
+          "scope": "TotalPersonalAndFamilyAllowance",
+          "inputs": {
+            "taxpayer_personal_allowance": 555000,
+            "descendants_allowance": 455000,
+            "ascendants_allowance": 0,
+            "disability_allowance": 150000
+          },
+          "expected": {
+            "state_personal_and_family_allowance": 1160000
+          }
+        }
+      ]
+    },
+    {
+      "id": "minimo-2",
+      "chapter": 14,
+      "section": "Ejemplos prácticos, 2. Comunitat Valenciana. Declaración individual",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-2.html",
+      "literal": [
+        "5.550",
+        "2.550",
+        "Total mínimo personal y familiar",
+        "8.100"
+      ],
+      "notes": "Suma de los mínimos parciales de la columna estatal. No se contrastan los mínimos autonómicos.",
+      "checks": [
+        {
+          "scope": "TotalPersonalAndFamilyAllowance",
+          "inputs": {
+            "taxpayer_personal_allowance": 555000,
+            "descendants_allowance": 255000,
+            "ascendants_allowance": 0,
+            "disability_allowance": 0
+          },
+          "expected": {
+            "state_personal_and_family_allowance": 810000
+          }
+        }
+      ]
+    },
+    {
+      "id": "minimo-3",
+      "chapter": 14,
+      "section": "Ejemplos prácticos, 3. Aragón. Declaración conjunta",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c14-adecuacion-impuesto-circunstancias-personales/ejemplos-practicos/ejemplo-3.html",
+      "literal": [
+        "7.850",
+        "16.400",
+        "2.550",
+        "27.000",
+        "Total mínimo personal y familiar (2)",
+        "53.800"
+      ],
+      "notes": "Suma de los mínimos parciales de la columna estatal. No se contrastan los mínimos autonómicos.",
+      "checks": [
+        {
+          "scope": "TotalPersonalAndFamilyAllowance",
+          "inputs": {
+            "taxpayer_personal_allowance": 785000,
+            "descendants_allowance": 1640000,
+            "ascendants_allowance": 255000,
+            "disability_allowance": 2700000
+          },
+          "expected": {
+            "state_personal_and_family_allowance": 5380000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aragon",
+      "chapter": 15,
+      "section": "Cuotas íntegras. A.B.C., Aragón",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/ejemplo-practico-calculo-cuotas-integras-autonomica.html",
+      "literal": [
+        "Cuota íntegra general estatal (Cuota 1 - Cuota 3): 2.667,75 − 527,25 = 2.140,50",
+        "Gravamen estatal 2.800 x 9,50% = 266",
+        "Cuota íntegra estatal (2.140,50 + 266) = 2.406,50"
+      ],
+      "notes": "Se toma el mínimo estatal de 5.550 € antes del incremento específico por anualidades.",
+      "checks": [
+        {
+          "scope": "StateGrossTax",
+          "inputs": {
+            "general_taxable_base": 2390000,
+            "savings_taxable_base": 280000,
+            "state_personal_and_family_allowance": 555000,
+            "food_annuities_to_children": 0,
+            "children_entitled_to_descendants_allowance": false
+          },
+          "expected": {
+            "minimum_in_general_base": 555000,
+            "general_base_gross_tax": 214050,
+            "savings_base_gross_tax": 26600,
+            "state_gross_tax": 240650
+          }
+        }
+      ]
+    },
+    {
+      "id": "anualidades",
+      "chapter": 15,
+      "section": "Anualidades por alimentos a hijos. L.D.Z.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c15-calculo-impuesto-determinacion-cuotas-integras/especialidades-determinacion-cuota-integra-estatal-autonomica/anualidades-alimentos-favor-hijos/ejemplo-anualidades-alimentos-favor-hijos.html",
+      "literal": [
+        "Cuota general estatal (Cuota 5 − Cuota 7): 8.425,75 − 715,35 = 7.710,40",
+        "Gravamen estatal (5.000 x 9,50%) = 475",
+        "Cuota íntegra estatal (7.710,40 + 475) = 8.185,40"
+      ],
+      "notes": "Se toma el mínimo estatal de 5.550 € antes del incremento específico por anualidades.",
+      "checks": [
+        {
+          "scope": "StateGrossTax",
+          "inputs": {
+            "general_taxable_base": 6300000,
+            "savings_taxable_base": 500000,
+            "state_personal_and_family_allowance": 555000,
+            "food_annuities_to_children": 1200000,
+            "children_entitled_to_descendants_allowance": false
+          },
+          "expected": {
+            "minimum_in_general_base": 555000,
+            "general_base_gross_tax": 771040,
+            "savings_base_gross_tax": 47500,
+            "state_gross_tax": 818540
+          }
+        }
+      ]
+    },
+    {
+      "id": "optica",
+      "chapter": 16,
+      "section": "Inversión en empresas de nueva creación. Óptica de Zaragoza",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c16-deducciones-generales-cuota/deduccion-inversion-empresas-nueva-reciente-creacion/ejemplo-aplicacion-deduccion-inversion.html",
+      "literal": [
+        "Importe total invertido en 2025 (50.000 + 60.000) = 110.000",
+        "Base máxima de deducción: 100.000",
+        "Base efectiva de deducción: 110.000",
+        "Importe de la deducción (100.000 x 50%) = 50.000"
+      ],
+      "notes": "La AEAT da por cumplidos los requisitos y publica 110.000 € de base efectiva. Se representa únicamente el incremento de patrimonio respecto del origen cero. Se separan los 10.000 € con deducción autonómica.",
+      "checks": [
+        {
+          "scope": "StartupInvestmentDeduction",
+          "inputs": {
+            "subscription_amounts_paid": 11000000,
+            "amounts_with_regional_deduction": 1000000,
+            "entity_and_holding_requirements_met": true,
+            "patrimony_at_period_start": 0,
+            "patrimony_at_period_end": 11000000
+          },
+          "expected": {
+            "startup_investment_deduction_base": 10000000,
+            "startup_investment_deduction": 5000000
+          }
+        }
+      ]
+    },
+    {
+      "id": "vivienda-2006",
+      "chapter": 16,
+      "section": "Comprobación de la situación patrimonial. Ejemplo de A.G.E.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c16-deducciones-generales-cuota/deduccion-inversion-vivienda-habitual-regimen-transitorio/condiciones-requisitos-caracter-general/comprobacion-situacion-patrimonial.html",
+      "literal": [
+        "Aumento de patrimonio = 5.300",
+        "Inversión realizada en 2025= 9.000",
+        "el resultado (6.300 euros)"
+      ],
+      "notes": "De 9.000 € pagados, 1.000 € son intereses. El incremento patrimonial limita el principal a 5.300 €. Solo se contrasta la base. El módulo carece de entradas para los dos patrimonios y los intereses. El tipo y el máximo anual proceden del cuadro de porcentajes.",
+      "checks": [
+        {
+          "scope": "PrimaryResidenceTransitionalDeduction",
+          "inputs": {
+            "housing_acquired_or_construction_amounts_paid_before_2013": true,
+            "amounts_paid_in_the_period": 900000,
+            "transitional_housing_deduction_rate": "0.075",
+            "maximum_annual_deduction_base": 904000
+          },
+          "expected": {
+            "primary_residence_transitional_deduction_base": 630000
+          },
+          "observed_2026_12_29": {
+            "State_deductions": {
+              "primary_residence_transitional_deduction_base": {
+                "catala_cents": 900000,
+                "delta_cents": 270000
+              }
+            }
+          }
+        }
+      ],
+      "additional_url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c16-deducciones-generales-cuota/deduccion-inversion-vivienda-habitual-regimen-transitorio/modalidades-deduccion/adquisicion-construc-rehabilitacion-ampliacion-vivienda-habitual/porcentajes-deduccion.html"
+    },
+    {
+      "id": "doble-imposicion",
+      "chapter": 18,
+      "section": "Doble imposición internacional. A.B.T., base general y ahorro",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-doble-imposicion-internacional/ejemplo-deduccion-doble-imposicion-internacional.html",
+      "literal": [
+        "(31.200 x 6.000) ÷ 36.000 = 5.200",
+        "(5.200 x 17,10%) = 889,20",
+        "(6.000 x 16,60%) = 996",
+        "(889,20) + Por ganancia patrimonial (996) = 1.885,20"
+      ],
+      "notes": "Dos cálculos del art. 80 dentro de un único ejemplo. Cuota líquida de 7.330,25 € e íntegra de 8.830,25 €. El ahorro incluye 6.000 € de capital mobiliario y 6.000 € de ganancia patrimonial.",
+      "checks": [
+        {
+          "scope": "SavingsTaxBase",
+          "inputs": {
+            "net_movable_capital_income": 600000,
+            "savings_capital_gain_or_loss": 600000
+          },
+          "expected": {
+            "savings_tax_base": 1200000
+          }
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "inputs": {
+            "foreign_tax_paid": 110000,
+            "net_tax_liability": 733025,
+            "total_gross_tax": 883025,
+            "income_type_gross_tax": 643025,
+            "taxable_base": 3120000,
+            "positive_income_components": 3600000,
+            "foreign_income": 600000
+          },
+          "expected": {
+            "foreign_taxed_taxable_base": 520000,
+            "effective_rate_limit": 88920,
+            "international_double_taxation_deduction": 88920
+          }
+        },
+        {
+          "scope": "InternationalDoubleTaxation",
+          "inputs": {
+            "foreign_tax_paid": 108000,
+            "net_tax_liability": 733025,
+            "total_gross_tax": 883025,
+            "income_type_gross_tax": 240000,
+            "taxable_base": 1200000,
+            "positive_income_components": 1200000,
+            "foreign_income": 600000
+          },
+          "expected": {
+            "foreign_taxed_taxable_base": 600000,
+            "effective_rate_limit": 99600,
+            "international_double_taxation_deduction": 99600
+          }
+        }
+      ],
+      "total": {
+        "field": "international_double_taxation_deduction",
+        "expected_cents": 188520
+      }
+    },
+    {
+      "id": "discapacidad-1",
+      "chapter": 18,
+      "section": "Deducciones por familia numerosa o discapacidad. Ejemplo 1, descendiente de F.G.D.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/resultado-declaracion/deducciones-familia-numerosa-personas-discapacidad-cargo/ejemplos/ejemplo-1-deduccion-descendientes-discapacidad-cargo.html",
+      "literal": [
+        "Número de meses de cumplimiento de los requisitos: 12 meses",
+        "Importe de la deducción = - 1.200",
+        "Importe del abono anticipado de la deducción (6 meses x 100 euros) = + 600",
+        "Diferencia (1.200 - 600) = - 600"
+      ],
+      "notes": "Pensionista con hijo con discapacidad del 33 %. Solo el padre tiene derecho. Los importes se expresan como deducciones positivas antes de restarlas de la cuota.",
+      "checks": [
+        {
+          "scope": "LargeFamilyAndDisabilityDeduction",
+          "inputs": {
+            "performs_registered_activity": false,
+            "receives_seventh_paragraph_benefits": true,
+            "disabled_relatives": [
+              {
+                "relative_kind": "Descendant",
+                "disability_level": "Between33And65",
+                "entitled_to_family_minimum": true,
+                "months_meeting_requirements": 12,
+                "social_security_contributions": 0,
+                "taxpayers_sharing_deduction": 1
+              }
+            ],
+            "large_family_situations": [],
+            "disabled_spouse": null,
+            "advance_payment_requested": true,
+            "advance_payment_received": 60000
+          },
+          "expected": {
+            "disabled_descendants_deduction": 120000,
+            "large_family_and_disability_deduction": 120000,
+            "large_family_and_disability_deduction_against_final_tax_due": 60000
+          }
+        }
+      ]
+    },
+    {
+      "id": "discapacidad-2",
+      "chapter": 18,
+      "section": "Deducciones por familia numerosa o discapacidad. Ejemplo 2, ascendiente de P.V.P.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/resultado-declaracion/deducciones-familia-numerosa-personas-discapacidad-cargo/ejemplos/ejemplo-2-deduccion-ascendientes-discapacidad-cargo.html",
+      "literal": [
+        "Número de meses de cumplimiento de los requisitos: 10 meses",
+        "Importe de la deducción: -500",
+        "Límite de la deducción (500 euros)",
+        "Abono anticipado: 0"
+      ],
+      "notes": "Diez meses de alta, 1.400 € de cotizaciones y dos hermanos con derecho. Discapacidad del ascendiente del 45 %. Los importes se expresan como deducciones positivas antes de restarlas de la cuota.",
+      "checks": [
+        {
+          "scope": "LargeFamilyAndDisabilityDeduction",
+          "inputs": {
+            "performs_registered_activity": true,
+            "receives_seventh_paragraph_benefits": false,
+            "disabled_relatives": [
+              {
+                "relative_kind": "Ascendant",
+                "disability_level": "Between33And65",
+                "entitled_to_family_minimum": true,
+                "months_meeting_requirements": 10,
+                "social_security_contributions": 140000,
+                "taxpayers_sharing_deduction": 2
+              }
+            ],
+            "large_family_situations": [],
+            "disabled_spouse": null,
+            "advance_payment_requested": false,
+            "advance_payment_received": 0
+          },
+          "expected": {
+            "disabled_ascendants_deduction": 50000,
+            "large_family_and_disability_deduction": 50000,
+            "large_family_and_disability_deduction_against_final_tax_due": 50000
+          }
+        }
+      ]
+    },
+    {
+      "id": "discapacidad-3",
+      "chapter": 18,
+      "section": "Deducciones por familia numerosa o discapacidad. Ejemplo 3, cónyuge de T.F.P.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/resultado-declaracion/deducciones-familia-numerosa-personas-discapacidad-cargo/ejemplos/ejemplo-3-deduccion-conyuge-no-discapacidad.html",
+      "literal": [
+        "Número de meses de cumplimiento de los requisitos: 12 meses (2)",
+        "Importe de la deducción = -1.200",
+        "Importe del abono anticipado de la deducción (3 meses x 100 euros) = +300",
+        "Diferencia (1.200 - 300) = -900"
+      ],
+      "notes": "Pensionista con cónyuge con discapacidad del 85 % y 300 € de renta no exenta en 2025. Los importes se expresan como deducciones positivas antes de restarlas de la cuota.",
+      "checks": [
+        {
+          "scope": "LargeFamilyAndDisabilityDeduction",
+          "inputs": {
+            "performs_registered_activity": false,
+            "receives_seventh_paragraph_benefits": true,
+            "disabled_relatives": [],
+            "large_family_situations": [],
+            "disabled_spouse": {
+              "spouse_disability_level": "AtLeast65",
+              "spouse_legally_separated": false,
+              "spouse_non_exempt_annual_income": 30000,
+              "spouse_generates_disability_relative_deduction": false,
+              "months_meeting_requirements": 12,
+              "social_security_contributions": 0,
+              "taxpayers_sharing_deduction": 1
+            },
+            "advance_payment_requested": true,
+            "advance_payment_received": 30000
+          },
+          "expected": {
+            "disabled_spouse_deduction": 120000,
+            "large_family_and_disability_deduction": 120000,
+            "large_family_and_disability_deduction_against_final_tax_due": 90000
+          }
+        }
+      ]
+    }
+  ],
+  "report_roles_2026_12_29": {
+    "W1-20": [],
+    "IR25-06-FO": [
+      "auditor"
+    ],
+    "W1-02": [],
+    "IR25-05-EG": [
+      "auditor"
+    ],
+    "W1-03": [],
+    "W1-01": [],
+    "IR25-06-EX": [
+      "auditor"
+    ],
+    "W1-10": [],
+    "IR25-05-IMP": [
+      "auditor"
+    ],
+    "W1-04": [],
+    "IR25-05-RE": [
+      "auditor"
+    ],
+    "W1-05": [],
+    "IR25-05-MC": [
+      "auditor"
+    ],
+    "W1-13": [],
+    "W1-18": [],
+    "IR25-06-WH": [
+      "auditor"
+    ],
+    "W4-PF-06": [
+      "auditor",
+      "coder",
+      "oracle",
+      "planner"
+    ],
+    "W1-06": [],
+    "W1-09": [],
+    "IR25-05-CGE": [
+      "auditor"
+    ],
+    "W1-08": [],
+    "IR25-05-CG": [
+      "auditor"
+    ],
+    "W1-14": [],
+    "W1-11": [],
+    "W1-15": [],
+    "W1-16": [],
+    "W1-17": [],
+    "IR25-05-DD": [
+      "auditor"
+    ]
+  }
+}
