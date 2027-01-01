@@ -17,6 +17,23 @@ herramientas disponibles (véanse las URLs intentadas en la sección final). Por
 solo en argumentos estatutarios. Las respuestas sintetizadas de buscadores web tampoco se
 han usado como fuente (no son verificables contra el texto legal).
 
+
+## Resueltas con el Manual práctico de Renta 2025 (revisión del 2027-01-01)
+
+El Manual sí está disponible en PDF: `https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/IRPF/IRPF-2025/ManualRenta2025Parte1_es_es.pdf`.
+Es el de 2025. El de 2026 aún no se ha publicado, así que el criterio debe confirmarse entonces.
+
+- **Duda 2 (art. 20 en conjunta): confirma la lectura adoptada, la acumulada.** Página 260: «el importe
+  de la reducción se determinará en función de la cuantía conjunta de los rendimientos netos del
+  trabajo de todos los miembros de la unidad familiar […] sin que proceda multiplicar el importe de
+  la reducción resultante en función del número de miembros de la unidad familiar perceptores de
+  rendimientos del trabajo».
+- **Duda 4 (gastos del art. 19.2.f) en conjunta): confirma la lectura adoptada, una sola vez.** Página
+  254: «los gastos deducibles del artículo 19.2.f) de la Ley del IRPF se aplican por unidad familiar
+  en el supuesto de tributación conjunta».
+
+Ningún resultado cambia. Las demás dudas siguen abiertas.
+
 ---
 
 ## 1. Vigencia en 2026 de la deducción estatal por alquiler (art. 68.6, añadido por el RDL 29/2026) — CRITERIO PENDIENTE — 84.000 céntimos
