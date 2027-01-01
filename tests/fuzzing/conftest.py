@@ -227,6 +227,7 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_image_rights_imputed_income_is_not_negative",
         "test_donations_deduction_respects_the_art_69_1_limit",
         "test_donations_deduction_is_not_negative_with_a_negative_taxable_base",
+        "test_transitional_home_deduction_base_respects_the_patrimonial_limit",
         "test_state_gross_tax_minimums_and_non_negative",
         "test_state_gross_tax_is_monotone_in_the_general_base",
         "test_modelo100_core_identities",

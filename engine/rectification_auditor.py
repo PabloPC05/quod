@@ -234,7 +234,10 @@ def _facts(case: Facts, year: int, region: str, warnings: list[str]) -> dict[str
             raise ValueError("rentas fuera del alcance de la cadena histórica simple")
         if case.descendants or case.ascendants or case.pending_general_capital_losses_cents:
             raise ValueError("mínimos familiares o pérdidas generales sin ruta histórica")
-        if case.primary_residence_transitional_amount_cents:
+        if (case.primary_residence_transitional_amount_cents
+                or case.primary_residence_transitional_patrimony_start_cents is not None
+                or case.primary_residence_transitional_patrimony_end_cents is not None
+                or case.primary_residence_transitional_interest_and_financing_expenses_cents is not None):
             raise ValueError("deducciones fuera del alcance de la cadena histórica simple")
         data = dict(
             residence=case.person.residence, birth_date=case.person.birth_date, accrual_date=case.accrual_date,

@@ -1048,7 +1048,25 @@ def assess_with_savings(
         amounts_paid_in_the_period=vc.money(case.primary_residence_transitional_amount_cents),
         transitional_housing_deduction_rate=vc.decimal(case.primary_residence_transitional_rate),
         maximum_annual_deduction_base=vc.money(case.primary_residence_transitional_amount_cents),
+        patrimony_at_period_start=vc.option(
+            None if case.primary_residence_transitional_patrimony_start_cents is None
+            else vc.money(case.primary_residence_transitional_patrimony_start_cents)),
+        patrimony_at_period_end=vc.option(
+            None if case.primary_residence_transitional_patrimony_end_cents is None
+            else vc.money(case.primary_residence_transitional_patrimony_end_cents)),
+        interest_and_financing_expenses=vc.option(
+            None if case.primary_residence_transitional_interest_and_financing_expenses_cents is None
+            else vc.money(case.primary_residence_transitional_interest_and_financing_expenses_cents)),
     )
+    if (case.primary_residence_transitional_amount_cents
+            and (case.primary_residence_transitional_patrimony_start_cents is None
+                 or case.primary_residence_transitional_patrimony_end_cents is None
+                 or case.primary_residence_transitional_interest_and_financing_expenses_cents is None)):
+        notes.append(
+            "DT 18.ª.2 y art. 70.1 LIRPF en su redacción a 31-12-2012 (ADR 085): no constan el "
+            "patrimonio inicial y final depurados ni los intereses y gastos de financiación; la base "
+            "de la deducción transitoria por vivienda no se limita por la comprobación patrimonial"
+        )
     article_68_1_and_68_6 = transitional_home.primary_residence_transitional_deduction
     article_68_2_to_68_5 = donations.donations_deduction
     values["donations_deduction"] = vc.reading("State_deductions", "DonationsDeduction", donations, "donations_deduction")

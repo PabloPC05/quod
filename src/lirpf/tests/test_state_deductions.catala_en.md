@@ -416,6 +416,50 @@ declaration scope Test_Transitional_Housing_Base_Boundary_At_Maximum:
 #[test]
 declaration scope Test_Transitional_Housing_Base_Boundary_Above_Maximum:
   output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Check_Aeat_Example:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Increase_Not_Limiting:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Limit_Minus_Cent:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Limit_Exact:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Limit_Plus_Cent:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Increase_Zero:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Decrease_Covered_By_Interest:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Decrease_Beyond_Interest:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Limit_Below_Annual_Maximum:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Annual_Maximum_Below_Patrimonial_Limit:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
+
+#[test]
+declaration scope Test_Transitional_Housing_Patrimonial_Partial_Data_No_Limit:
+  output unit scope State_deductions.PrimaryResidenceTransitionalDeduction
 ```
 
 ```catala
@@ -428,6 +472,9 @@ scope Test_Transitional_Housing_Acquisition_Route:
   definition unit.amounts_paid_in_the_period equals $5,000.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction_base = $5,000.00
   assertion unit.primary_residence_transitional_deduction = $750.00
 
@@ -440,6 +487,9 @@ scope Test_Transitional_Housing_Rehabilitation_Route:
   definition unit.amounts_paid_in_the_period equals $5,000.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction = $750.00
 
 scope Test_Transitional_Housing_Disability_Adaptation_Route:
@@ -451,6 +501,9 @@ scope Test_Transitional_Housing_Disability_Adaptation_Route:
   definition unit.amounts_paid_in_the_period equals $5,000.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction = $750.00
 
 scope Test_Transitional_Housing_No_Route_Denies_Deduction:
@@ -462,6 +515,9 @@ scope Test_Transitional_Housing_No_Route_Denies_Deduction:
   definition unit.amounts_paid_in_the_period equals $5,000.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction = $0.00
 
 scope Test_Transitional_Housing_Requirement_Not_Met:
@@ -473,6 +529,9 @@ scope Test_Transitional_Housing_Requirement_Not_Met:
   definition unit.amounts_paid_in_the_period equals $5,000.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction_base = $5,000.00
   assertion unit.primary_residence_transitional_deduction = $0.00
 
@@ -485,6 +544,9 @@ scope Test_Transitional_Housing_Requirement_Saved_By_2012_Wording:
   definition unit.amounts_paid_in_the_period equals $5,000.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction = $750.00
 
 scope Test_Transitional_Housing_Base_Boundary_Zero:
@@ -496,6 +558,9 @@ scope Test_Transitional_Housing_Base_Boundary_Zero:
   definition unit.amounts_paid_in_the_period equals $0.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction_base = $0.00
   assertion unit.primary_residence_transitional_deduction = $0.00
 
@@ -508,6 +573,9 @@ scope Test_Transitional_Housing_Base_Boundary_Below_Maximum:
   definition unit.amounts_paid_in_the_period equals $9,039.99
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction_base = $9,039.99
   assertion unit.primary_residence_transitional_deduction = $1,356.00
 
@@ -520,6 +588,9 @@ scope Test_Transitional_Housing_Base_Boundary_At_Maximum:
   definition unit.amounts_paid_in_the_period equals $9,040.00
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction_base = $9,040.00
   assertion unit.primary_residence_transitional_deduction = $1,356.00
 
@@ -532,8 +603,200 @@ scope Test_Transitional_Housing_Base_Boundary_Above_Maximum:
   definition unit.amounts_paid_in_the_period equals $9,040.01
   definition unit.transitional_housing_deduction_rate equals 15%
   definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Absent
+  definition unit.patrimony_at_period_end equals Absent
+  definition unit.interest_and_financing_expenses equals Absent
   assertion unit.primary_residence_transitional_deduction_base = $9,040.00
   assertion unit.primary_residence_transitional_deduction = $1,356.00
+
+# DT 18.ª.2 y art. 70.1 en su redacción a 31-12-2012 (ADR 085): ejemplo de A.G.E.
+# del Manual Práctico de Renta 2025, cap. 16. Patrimonio 01-01-2025 = 60.700 €,
+# patrimonio 31-12-2025 = 66.000 € (aumento de 5.300 €), 9.000 € satisfechos de
+# los que 1.000 € son intereses: base = 5.300 + 1.000 = 6.300 €.
+scope Test_Transitional_Housing_Patrimonial_Check_Aeat_Example:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $9,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $60,700.00
+  definition unit.patrimony_at_period_end equals Present content $66,000.00
+  definition unit.interest_and_financing_expenses equals Present content $1,000.00
+  assertion unit.primary_residence_transitional_deduction_base = $6,300.00
+  assertion unit.primary_residence_transitional_deduction = $945.00
+
+# El aumento del patrimonio (10.000 €) cubre la inversión (5.000 €): el límite
+# patrimonial no recorta la base.
+scope Test_Transitional_Housing_Patrimonial_Increase_Not_Limiting:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $10,000.00
+  definition unit.patrimony_at_period_end equals Present content $20,000.00
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+# Frontera del límite patrimonial: aumento + intereses = base − 0,01 €. El límite
+# recorta la base a 4.999,99 €.
+scope Test_Transitional_Housing_Patrimonial_Limit_Minus_Cent:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $0.00
+  definition unit.patrimony_at_period_end equals Present content $4,999.99
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $4,999.99
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+# Frontera del límite patrimonial: aumento + intereses = base exacta. El límite
+# es estrictamente inferior para recortar, así que la base no cambia.
+scope Test_Transitional_Housing_Patrimonial_Limit_Exact:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $0.00
+  definition unit.patrimony_at_period_end equals Present content $5,000.00
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+# Frontera del límite patrimonial: aumento + intereses = base + 0,01 €. El límite
+# no recorta.
+scope Test_Transitional_Housing_Patrimonial_Limit_Plus_Cent:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $0.00
+  definition unit.patrimony_at_period_end equals Present content $5,000.01
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+# Aumento del patrimonio cero y sin intereses: la base limitada es 0 €.
+scope Test_Transitional_Housing_Patrimonial_Increase_Zero:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $10,000.00
+  definition unit.patrimony_at_period_end equals Present content $10,000.00
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $0.00
+  assertion unit.primary_residence_transitional_deduction = $0.00
+
+# El patrimonio disminuye 500 € pero los intereses (1.000 €) cubren la caída: la
+# base limitada es max(0; −500 + 1.000) = 500 € (ADR 085, decisión 5).
+scope Test_Transitional_Housing_Patrimonial_Decrease_Covered_By_Interest:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $10,000.00
+  definition unit.patrimony_at_period_end equals Present content $9,500.00
+  definition unit.interest_and_financing_expenses equals Present content $1,000.00
+  assertion unit.primary_residence_transitional_deduction_base = $500.00
+  assertion unit.primary_residence_transitional_deduction = $75.00
+
+# El patrimonio disminuye 2.000 €, más que los intereses (1.000 €): la base
+# limitada se acota en 0 € (ADR 003 §4.1 y ADR 085, decisión 5).
+scope Test_Transitional_Housing_Patrimonial_Decrease_Beyond_Interest:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $10,000.00
+  definition unit.patrimony_at_period_end equals Present content $8,000.00
+  definition unit.interest_and_financing_expenses equals Present content $1,000.00
+  assertion unit.primary_residence_transitional_deduction_base = $0.00
+  assertion unit.primary_residence_transitional_deduction = $0.00
+
+# Interacción de los dos topes: las cantidades (12.000 €) superan la base máxima
+# anual (9.040 €), pero el límite patrimonial (5.000 €) es inferior a ambos y
+# recorta la base (ADR 085, decisión 3).
+scope Test_Transitional_Housing_Patrimonial_Limit_Below_Annual_Maximum:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $12,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $0.00
+  definition unit.patrimony_at_period_end equals Present content $5,000.00
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
+
+# Interacción de los dos topes en el otro sentido: el límite patrimonial
+# (20.000 €) supera la base máxima anual, que es la que recorta (9.040 €).
+scope Test_Transitional_Housing_Annual_Maximum_Below_Patrimonial_Limit:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $12,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $0.00
+  definition unit.patrimony_at_period_end equals Present content $20,000.00
+  definition unit.interest_and_financing_expenses equals Present content $0.00
+  assertion unit.primary_residence_transitional_deduction_base = $9,040.00
+  assertion unit.primary_residence_transitional_deduction = $1,356.00
+
+# Dato patrimonial incompleto (faltan los intereses): la comprobación no se
+# aplica y la base no cambia; el llamador debe avisarlo (ADR 085, decisión 1).
+scope Test_Transitional_Housing_Patrimonial_Partial_Data_No_Limit:
+  definition unit.housing_acquired_or_construction_amounts_paid_before_2013 equals true
+  definition unit.rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017 equals false
+  definition unit.deduction_practiced_before_2013 equals true
+  definition unit.article_68_1_2_2012_wording_applied equals false
+  definition unit.amounts_paid_in_the_period equals $5,000.00
+  definition unit.transitional_housing_deduction_rate equals 15%
+  definition unit.maximum_annual_deduction_base equals $9,040.00
+  definition unit.patrimony_at_period_start equals Present content $0.00
+  definition unit.patrimony_at_period_end equals Present content $100.00
+  definition unit.interest_and_financing_expenses equals Absent
+  assertion unit.primary_residence_transitional_deduction_base = $5,000.00
+  assertion unit.primary_residence_transitional_deduction = $750.00
 ```
 
 ## 4. `StateNetTaxLiability` (art. 67 y DA 50.ª.6 y DA 58.ª.5)

@@ -591,6 +591,35 @@ def donations_deduction_inputs(draw, negative_bases: bool = True):
     )
 
 
+@st.composite
+def primary_residence_transitional_deduction_inputs(draw):
+    """DT 18.ª.2 con la comprobación patrimonial del art. 70.1 a 31-12-2012 (ADR 085).
+
+    Las cantidades satisfechas y la base máxima anual entran sin signo negativo
+    (dominio de la ley: una base de deducción no es negativa, ADR 003 §4.1), con
+    la frontera de los 9.040 € de la base máxima del art. 68.1 a 31-12-2012. Los
+    tres datos patrimoniales son `optional of money` y se generan de forma
+    independiente, de modo que el fuzzing cubre también las combinaciones
+    parciales: con cualquiera ausente la comprobación no se aplica y la base no
+    cambia. El patrimonio final se genera con signo libre respecto al inicial,
+    porque el aumento (final − inicial) puede ser negativo: es el caso de
+    patrimonio que disminuye, que el ADR 085 resuelve con suelo en $0.
+    """
+    return state_deductions.PrimaryResidenceTransitionalDeductionIn(
+        housing_acquired_or_construction_amounts_paid_before_2013_in=draw(_boolean()),
+        rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017_in=draw(_boolean()),
+        disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017_in=draw(_boolean()),
+        deduction_practiced_before_2013_in=draw(_boolean()),
+        article_68_1_2_2012_wording_applied_in=draw(_boolean()),
+        amounts_paid_in_the_period_in=draw(money(0, 2_000_000, extra=(904_000,))),
+        transitional_housing_deduction_rate_in=draw(percentage()),
+        maximum_annual_deduction_base_in=draw(money(0, 2_000_000, extra=(904_000,))),
+        patrimony_at_period_start_in=draw(option(money(0, 100_000_000))),
+        patrimony_at_period_end_in=draw(option(money(0, 100_000_000))),
+        interest_and_financing_expenses_in=draw(option(money(0, 2_000_000))),
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Cuota íntegra estatal (arts. 62 a 66)
 # --------------------------------------------------------------------------- #

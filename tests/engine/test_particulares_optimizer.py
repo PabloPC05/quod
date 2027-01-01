@@ -25,6 +25,12 @@ def eligible_case(residence: str = "GA"):
         transitional_deduction_practiced_before_2013=True,
         primary_residence_transitional_amount_cents=0,
         primary_residence_transitional_rate="0.15",
+        # ADR 085: datos de la comprobación patrimonial del art. 70.1 (redacción
+        # 31-12-2012) con valores que no limitan: aumento de 1 M€, muy por encima
+        # de cualquier base que la palanca hipotecaria pueda generar en el caso.
+        primary_residence_transitional_patrimony_start_cents=0,
+        primary_residence_transitional_patrimony_end_cents=100_000_000,
+        primary_residence_transitional_interest_and_financing_expenses_cents=0,
     )
 
 

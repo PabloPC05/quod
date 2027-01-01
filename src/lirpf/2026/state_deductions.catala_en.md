@@ -307,7 +307,7 @@ scope DonationsDeduction:
 
 ## 3. `PrimaryResidenceTransitionalDeduction` — disposición transitoria 18.ª
 
-La DT 18.ª no fija el porcentaje ni la base máxima: remite al art. 68.1 «en su redacción en vigor a 31 de diciembre de 2012», redacción que no está en `sources/`. Por eso el tipo y la base máxima anual entran como entradas; ver la nota de modelado 3.
+La DT 18.ª no fija el porcentaje ni la base máxima: remite al art. 68.1 «en su redacción en vigor a 31 de diciembre de 2012», redacción que no está en `sources/`. Por eso el tipo y la base máxima anual entran como entradas; ver la nota de modelado 3. El apartado 2 también remite al art. 70.1 en esa misma redacción de 2012, que tampoco está en `sources/`: la comprobación patrimonial entra por tres datos opcionales del llamador y su límite se modela con la lectura del Manual Práctico de la AEAT (cap. 16), fijada en el ADR 085; ver la nota de modelado 10.
 
 ```catala-metadata
 declaration scope PrimaryResidenceTransitionalDeduction:
@@ -335,9 +335,26 @@ declaration scope PrimaryResidenceTransitionalDeduction:
   input transitional_housing_deduction_rate content decimal
   # DT 18.ª.2: base máxima anual del art. 68.1 en su redacción a 31-12-2012.
   input maximum_annual_deduction_base content money
+  # DT 18.ª.2, que remite al art. 70.1 en su redacción en vigor a 31-12-2012
+  # (ADR 085): patrimonio comprobado al comienzo del período, con la depuración
+  # del art. 70.2 ya aplicada por quien llama. `Absent` cuando el llamador no
+  # aporta el dato: la base no se limita y el llamador lo avisa, nunca en silencio.
+  input patrimony_at_period_start content optional of money
+  # Ibídem: patrimonio comprobado al finalizar el período, ya depurado.
+  input patrimony_at_period_end content optional of money
+  # DT 18.ª.2 / art. 70.1 (redacción a 31-12-2012): intereses y demás gastos de
+  # financiación satisfechos en el período. No computan en la comprobación
+  # patrimonial, pero se adicionan a la base cuando esta queda limitada
+  # (Manual AEAT cap. 16, ejemplo de A.G.E.).
+  input interest_and_financing_expenses content optional of money
   internal any_transitional_route_available content boolean
   internal transitional_regime_requirements_met content boolean
   internal transitional_regime_requirements_not_met content boolean
+  internal base_before_patrimonial_check content money
+  internal patrimonial_data_available content boolean
+  internal patrimony_increase content money
+  internal patrimonial_limited_base content money
+  internal patrimonial_limit_binds content boolean
   output primary_residence_transitional_deduction_base content money
   output primary_residence_transitional_deduction content money
 ```
@@ -362,9 +379,70 @@ scope PrimaryResidenceTransitionalDeduction:
   definition transitional_regime_requirements_not_met equals
     not transitional_regime_requirements_met
 
-  # DT 18.ª.2: base de la deducción, limitada a la base máxima anual.
-  definition primary_residence_transitional_deduction_base equals
+  # DT 18.ª.2: base de la deducción antes de la comprobación patrimonial,
+  # limitada a la base máxima anual.
+  definition base_before_patrimonial_check equals
     Money.min of amounts_paid_in_the_period, maximum_annual_deduction_base
+
+  # DT 18.ª.2 remite al art. 70.1 en su redacción en vigor a 31-12-2012 (ADR 085),
+  # redacción que no está en sources/: la comprobación patrimonial solo se aplica
+  # cuando el llamador aporta los tres datos. Con cualquiera de ellos ausente la
+  # base no cambia respecto a sin comprobación y el llamador lo avisa por su
+  # mecanismo de avisos, nunca en silencio.
+  definition patrimonial_data_available equals
+    match patrimony_at_period_start with pattern
+    -- Absent: false
+    -- Present content start:
+      match patrimony_at_period_end with pattern
+      -- Absent: false
+      -- Present content end:
+        match interest_and_financing_expenses with pattern
+        -- Absent: false
+        -- Present content interest: true
+
+  # Art. 70.1 (redacción a 31-12-2012) con la depuración del art. 70.2 ya aplicada
+  # por quien llama: aumento del patrimonio comprobado entre el comienzo y el
+  # final del período. Conserva el signo (ADR 003 §4.1): si el patrimonio
+  # disminuye, el aumento es negativo.
+  definition patrimony_increase equals
+    match patrimony_at_period_start with pattern
+    -- Absent: $0
+    -- Present content start:
+      match patrimony_at_period_end with pattern
+      -- Absent: $0
+      -- Present content end: end - start
+
+  # Manual Práctico de Renta 2025, cap. 16, «Comprobación de la situación
+  # patrimonial» (ejemplo de A.G.E.): cuando el aumento del patrimonio es inferior
+  # a la cantidad invertida sin computar los intereses, «solo se podrá efectuar la
+  # deducción [...] sobre la cuantía en que haya aumentado el patrimonio del
+  # contribuyente, incrementada en los intereses y demás gastos de financiación
+  # satisfechos». El suelo en $0 es el de toda base de deducción (ADR 003 §4.1).
+  definition patrimonial_limited_base equals
+    match interest_and_financing_expenses with pattern
+    -- Absent: $0
+    -- Present content interest:
+      Money.max of $0, (patrimony_increase + interest)
+
+  # DT 18.ª.2: base de la deducción, limitada a la base máxima anual. El tope de
+  # la base máxima anual y el límite patrimonial se componen con Money.min, que
+  # es conmutativo: el orden de ambos topes no altera el resultado (ADR 085).
+  label primary_residence_transitional_deduction_base_rule_dt_18_2
+  definition primary_residence_transitional_deduction_base equals
+    base_before_patrimonial_check
+
+  # DT 18.ª.2, remisión al art. 70.1 en su redacción a 31-12-2012 (ADR 085): el
+  # límite patrimonial solo recorta la base cuando es estrictamente inferior a
+  # ella; nunca la eleva.
+  definition patrimonial_limit_binds equals
+    patrimonial_data_available
+    and patrimonial_limited_base < base_before_patrimonial_check
+
+  label patrimonial_check_rule_art_70_1_2012_wording
+  exception primary_residence_transitional_deduction_base_rule_dt_18_2
+  definition primary_residence_transitional_deduction_base
+  under condition patrimonial_limit_binds
+  consequence equals patrimonial_limited_base
 
   # DT 18.ª.2: «La deducción por inversión en vivienda habitual se aplicará
   # conforme a lo dispuesto en los artículos 67.1, 68.1, 70.1, 77.1, y 78 de la
@@ -478,3 +556,4 @@ scope StateNetTaxLiability:
 7. **DA 50.ª y DA 58.ª — solo el orden de imputación.** Los requisitos y las cuantías de esas dos deducciones (porcentajes del 20, 40 y 60 por ciento, bases máximas de 5.000, 7.500, 15.000, 20.000 y 4.000 euros, y remisiones a la normativa de ayudas públicas a la movilidad eléctrica, que no está en `sources/`) quedan fuera del alcance acotado de este ticket. Lo que sí se modela es su apartado 6 y su apartado 5, porque fijan el lugar de la resta respecto de las deducciones del art. 68, que es materia del art. 67.
 8. **Art. 68.6 — sin cuantificar.** La deducción por alquiler de la vivienda habitual se cita porque el art. 67.1.a) la agrupa con el art. 68.1, pero su cuantía entra en el agregado `article_68_1_and_68_6_deductions`. Cuantificarla exigiría modelar la escala de la base máxima de su párrafo segundo, que no es objeto de este ticket.
 9. **Art. 68.3, letras a), b) y c) — un solo redondeo por letra (ADR 003 §3.c.3).** El importe de cada letra es el producto de una base por un porcentaje de la ley y por el prorrateo del art. 69.1, y el texto describe una sola magnitud: encadenar dos productos sobre `money` redondearía dos veces y desplazaría el céntimo. Por eso los dos factores decimales se multiplican primero y la base —el único `money` legal de la cadena— se multiplica por su producto, de modo que hay una sola conversión a céntimos. El test `Test_Donations_Single_Rounding_On_Cents` fija el caso en que la expresión anterior, `(base * 10%) * base_scale_factor`, daba un céntimo más.
+10. **DT 18.ª.2 — comprobación patrimonial del art. 70.1 en su redacción a 31-12-2012 (ADR 085).** El apartado 2 remite al art. 70.1 «en su redacción en vigor a 31 de diciembre de 2012», que no está en `sources/` (el art. 70 fijado regula hoy la deducción por inversión en empresas de nueva o reciente creación). Como en la nota 3, el texto no se transcribe ni se inventa: entran tres datos opcionales del llamador —`patrimony_at_period_start` y `patrimony_at_period_end`, ya depurados por el art. 70.2, e `interest_and_financing_expenses`— y el límite se modela con la lectura administrativa que publica el Manual Práctico de Renta 2025, cap. 16: si el aumento del patrimonio es inferior a la inversión sin computar los intereses, la base se limita al aumento incrementado en los intereses y demás gastos de financiación (ejemplo de A.G.E.: 9.000 € satisfechos, 1.000 € de intereses, aumento de 5.300 € → base de 6.300 €). La comprobación solo se aplica cuando los tres datos están presentes; con cualquiera ausente la base no cambia y el llamador lo avisa por su mecanismo de avisos. El límite se modela como `exception` de la base con `label` propio (`AGENTS.md` §1.2) y solo recorta cuando es estrictamente inferior: nunca eleva la base. El suelo en `$0` ante una disminución del patrimonio es el de toda base de deducción (ADR 003 §4.1); la lectura alternativa —suelo del aumento en `$0` antes de sumar los intereses— queda registrada como duda abierta en el ADR 085, porque ningún ejemplo oficial la distingue.
