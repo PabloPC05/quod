@@ -655,3 +655,227 @@ scope Test_SavingsTaxBase_Pending_Capital_Loss_Subject_To_Limit:
   assertion result.pending_movable_capital_income_loss_carried_forward = $0
   assertion result.pending_savings_capital_loss_carried_forward = $300
 ```
+
+## 4. Orden de compensación con pérdidas pendientes (ADR 087)
+
+Casos que fijan el orden del art. 49.1 conforme al Manual práctico de Renta 2025 de la AEAT, capítulo 12, caso práctico «Saldos de 2025 y pérdidas pendientes de 2021 y 2022» (<https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c12-integracion-compensacion-rentas/caso-practico.html>): el límite del 25 por ciento se calcula sobre el saldo positivo **del período** de la letra de destino, antes de compensar nada, y es **conjunto** entre la compensación cruzada del período y la de las pendientes; cada pendiente se absorbe primero dentro de su propia letra, sin límite, y el resto cruza a la otra letra con el remanente del límite y el saldo positivo que le queda. Valores recalculados a mano desde el texto legal y el Manual; ninguna aserción de los apartados 1 a 3 cambia de valor.
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Aeat_Manual_Compensacion:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Aeat_Manual_Compensacion:
+  # Caso «compensacion» del Manual AEAT 2025, cap. 12 (ADR 087): −$800 de capital
+  # mobiliario del período, +$4,000 de ganancias patrimoniales del período, $500
+  # pendientes de capital mobiliario y $2,800 pendientes de pérdidas patrimoniales.
+  # Límite conjunto 25 % s/$4,000 = $1,000: se compensan $800 del período, $2,800
+  # dentro de su letra y $200 de los $500 pendientes; base $200 y $300 pendientes.
+  definition result.net_movable_capital_income equals -$800
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals $4,000
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $500
+  definition result.pending_savings_capital_loss_from_prior_years equals $2,800
+  assertion result.savings_tax_base = $200
+  assertion result.pending_movable_capital_income_loss_carried_forward = $300
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Aeat_Manual_Compensacion_Symmetric:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Aeat_Manual_Compensacion_Symmetric:
+  # Simétrico del caso «compensacion» con las letras intercambiadas (ADR 087):
+  # +$4,000 de capital mobiliario del período, −$800 de ganancias patrimoniales
+  # del período, $2,800 pendientes de capital mobiliario y $500 pendientes de
+  # pérdidas patrimoniales. Límite conjunto 25 % s/$4,000 = $1,000 sobre la letra
+  # a): se compensan $800 del período, $2,800 dentro de su letra y $200 de los
+  # $500 pendientes; base $200 y $300 pendientes de la letra b).
+  definition result.net_movable_capital_income equals $4,000
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals -$800
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $2,800
+  definition result.pending_savings_capital_loss_from_prior_years equals $500
+  assertion result.savings_tax_base = $200
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0
+  assertion result.pending_savings_capital_loss_carried_forward = $300
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Shared_Limit_Minus_One_Cent:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Shared_Limit_Minus_One_Cent:
+  # Frontera del límite conjunto en la dirección a)→b) (ADR 087): saldo del
+  # período de la letra b) $1,000 (límite 25 % = $250) con $400 pendientes propios,
+  # que se absorben dentro de su letra; pérdida del período de la letra a) de
+  # $249.99, un céntimo por debajo del límite: se compensa íntegro.
+  definition result.net_movable_capital_income equals -$249.99
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals $1,000
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $0
+  definition result.pending_savings_capital_loss_from_prior_years equals $400
+  assertion result.savings_tax_base = $350.01
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Shared_Limit:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Shared_Limit:
+  # Frontera del límite conjunto en la dirección a)→b) (ADR 087): pérdida del
+  # período de la letra a) exactamente en el límite de $250 (25 % de $1,000): se
+  # compensa íntegra y los $400 pendientes de la letra b) se absorben dentro de
+  # su letra contra los $750 que quedan.
+  definition result.net_movable_capital_income equals -$250
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals $1,000
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $0
+  definition result.pending_savings_capital_loss_from_prior_years equals $400
+  assertion result.savings_tax_base = $350
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Shared_Limit_Plus_One_Cent:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Shared_Limit_Plus_One_Cent:
+  # Frontera del límite conjunto en la dirección a)→b) (ADR 087): pérdida del
+  # período de la letra a) de $250.01, un céntimo por encima del límite de $250:
+  # se compensan $250 y el céntimo queda pendiente; el límite se calcula sobre
+  # los $1,000 del período de la letra b), no sobre los $600 que quedan tras
+  # absorber sus $400 pendientes.
+  definition result.net_movable_capital_income equals -$250.01
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals $1,000
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $0
+  definition result.pending_savings_capital_loss_from_prior_years equals $400
+  assertion result.savings_tax_base = $350
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0.01
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Shared_Limit_Symmetric_Minus_One_Cent:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Shared_Limit_Symmetric_Minus_One_Cent:
+  # Frontera del límite conjunto en la dirección b)→a) (ADR 087), simétrica de la
+  # anterior: saldo del período de la letra a) $1,000 (límite 25 % = $250) con
+  # $400 pendientes propios; pérdida del período de la letra b) de $249.99.
+  definition result.net_movable_capital_income equals $1,000
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals -$249.99
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $400
+  definition result.pending_savings_capital_loss_from_prior_years equals $0
+  assertion result.savings_tax_base = $350.01
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Shared_Limit_Symmetric:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Shared_Limit_Symmetric:
+  # Frontera del límite conjunto en la dirección b)→a) (ADR 087): pérdida del
+  # período de la letra b) exactamente en el límite de $250 (25 % de $1,000).
+  definition result.net_movable_capital_income equals $1,000
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals -$250
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $400
+  definition result.pending_savings_capital_loss_from_prior_years equals $0
+  assertion result.savings_tax_base = $350
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Shared_Limit_Symmetric_Plus_One_Cent:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Shared_Limit_Symmetric_Plus_One_Cent:
+  # Frontera del límite conjunto en la dirección b)→a) (ADR 087): pérdida del
+  # período de la letra b) de $250.01, un céntimo por encima del límite de $250:
+  # se compensan $250 y el céntimo queda pendiente de la letra b).
+  definition result.net_movable_capital_income equals $1,000
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals -$250.01
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $400
+  definition result.pending_savings_capital_loss_from_prior_years equals $0
+  assertion result.savings_tax_base = $350
+  assertion result.pending_movable_capital_income_loss_carried_forward = $0
+  assertion result.pending_savings_capital_loss_carried_forward = $0.01
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Without_Pending_Losses_Unchanged:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Without_Pending_Losses_Unchanged:
+  # Sin pérdidas pendientes el resultado no cambia con la corrección del ADR 087:
+  # −$300 de capital mobiliario del período contra $1,000 de ganancias del
+  # período; límite 25 % s/$1,000 = $250, se compensan $250 y quedan $50
+  # pendientes (mismo valor que con el orden anterior).
+  definition result.net_movable_capital_income equals -$300
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals $1,000
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $0
+  definition result.pending_savings_capital_loss_from_prior_years equals $0
+  assertion result.savings_tax_base = $750
+  assertion result.pending_movable_capital_income_loss_carried_forward = $50
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Only_Pending_Losses:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Only_Pending_Losses:
+  # Solo pendientes, sin saldos del período en la letra a) (ADR 087): $300
+  # pendientes de capital mobiliario y $400 pendientes de pérdidas patrimoniales
+  # contra $1,000 del período de la letra b). Los $400 se absorben dentro de su
+  # letra (quedan $600) y de los $300 cruzan $250, el límite conjunto 25 %
+  # s/$1,000; base $350 y $50 pendientes.
+  definition result.net_movable_capital_income equals $0
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals $1,000
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $300
+  definition result.pending_savings_capital_loss_from_prior_years equals $400
+  assertion result.savings_tax_base = $350
+  assertion result.pending_movable_capital_income_loss_carried_forward = $50
+  assertion result.pending_savings_capital_loss_carried_forward = $0
+```
+
+```catala
+#[test]
+declaration scope Test_SavingsTaxBase_Both_Balances_Negative_With_Pendings:
+  output result scope Tax_bases_integration.SavingsTaxBase
+
+scope Test_SavingsTaxBase_Both_Balances_Negative_With_Pendings:
+  # Ambos saldos del período negativos, con pendientes (ADR 087): no hay saldo
+  # positivo con el que compensar, la base es cero y se arrastran el saldo del
+  # período más lo pendiente de cada letra: $100 + $50 y $200 + $60.
+  definition result.net_movable_capital_income equals -$100
+  definition result.excess_related_party_income equals $0
+  definition result.savings_capital_gain_or_loss equals -$200
+  definition result.pending_movable_capital_income_loss_from_prior_years equals $50
+  definition result.pending_savings_capital_loss_from_prior_years equals $60
+  assertion result.savings_tax_base = $0
+  assertion result.pending_movable_capital_income_loss_carried_forward = $150
+  assertion result.pending_savings_capital_loss_carried_forward = $260
+```
