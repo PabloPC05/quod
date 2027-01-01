@@ -14,7 +14,7 @@ de trabajo ya prestado. No es un informe fiscal ni asesoramiento: es la orquesta
 | Calcula el delta marginal con **dos ejecuciones** de la misma cadena | No estima ahorros ni recomienda una opción |
 | Separa caja (retención, IVA recuperable) de carga | No suma una retención a la cuota ni cuenta el IVA deducible como coste |
 | Rechaza ordenar un total con algún término sin cifra | No presenta un total incompleto como «el menor» |
-| Publica la matriz de huecos concretos con su ticket | No declara `validado_aeat` nada: `auditado` es el techo |
+| Publica la matriz de huecos concretos con su ticket | No declara `validado_aeat` ningún término: su cadena tiene módulos `auditado` |
 | Calcula la retención de la actividad profesional con W1-18 y W4-PF-03 | No escribe ningún porcentaje: ni el 15 % ni el 7 % de inicio |
 | Distingue el hecho que no existe (`not_applicable`) del que no consta (`unavailable`) | No rellena con cero ni un impuesto ausente ni uno desconocido |
 | Publica los bloqueos de la puerta de carga total, término a término | No emite una `Recommendation`: faltan dos escenarios reales y evidencia oficial |
@@ -169,7 +169,7 @@ Cuando la evidencia y la matriz discrepan, manda el estado más débil. Un infor
 JSON (`if`/`then`), `vertical_report.validate` y `payload_trust_errors` (para un JSON ya publicado).
 `python3 engine/total_burden.py <informe.json>` hace la misma comprobación contra la matriz real. El
 presupuesto **no sube ningún estado ni relaja la puerta** de ADR 010 §6: solo hace visible lo que ya
-bloqueaba. Hoy ninguna ejecución puede estar validada (ningún módulo está en `validado_aeat`).
+bloqueaba. Hoy ninguna ejecución puede estar validada (ninguna cadena está completa en `validado_aeat`).
 
 ## 7. Huecos
 
@@ -198,8 +198,9 @@ factura**. Ahí la renta es de actividad profesional (arts. 27-32 LIRPF) y la ru
 
 ## 9. Límites
 
-- **Nada está validado**: ningún módulo de la ruta está en `validado_aeat`; los módulos legales figuran
-  como `auditado`. Los adaptadores de cuota de IS y liquidación gallega siguen en `pendiente`.
+- **Ningún término está validado**: ninguna cadena de la ruta está completa en `validado_aeat`;
+  los módulos legales figuran con su estado de `docs/COVERAGE.md`. Los adaptadores de cuota de IS y
+  liquidación gallega están en `auditado`.
   El adaptador de carga total rechaza su publicación como `catala` (ADR 010 §6).
 - **Sin `Recommendation`**: la conversión al contrato de carga total está retirada. Publicar una
   propuesta exige dos escenarios completos y reales —no dos copias del mismo informe— y evidencia

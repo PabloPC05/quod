@@ -102,8 +102,16 @@ def test_el_is_publica_integra_y_liquida_separadas_de_la_base(joint: smoke.Joint
         assert "Lis_tax_rate.LisTaxRate.single_tax_rate" in references
         assert "Lis_gross_tax.LisGrossTax.outcome.gross_tax" in references
         assert "Lis_net_tax.LisNetTax.outcome.net_tax" in references
-        coverage = {item.coverage_state for item in term.evidence if item.kind == "catala"}
-        assert coverage == {"auditado"}, "todos los módulos de IS ejecutados están `auditado` y ninguno en `validado_aeat`"
+        coverage = {
+            item.reference.split(".")[0]: item.coverage_state for item in term.evidence if item.kind == "catala"
+        }
+        # La cadena no está completa en `validado_aeat`: la íntegra y la líquida siguen en `auditado`.
+        assert coverage == {
+            "Lis_taxable_base": "validado_aeat",
+            "Lis_tax_rate": "validado_aeat",
+            "Lis_gross_tax": "auditado",
+            "Lis_net_tax": "auditado",
+        }
 
 
 @BACKEND_TESTS

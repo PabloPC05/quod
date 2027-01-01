@@ -63,7 +63,12 @@ def test_is_y_donacion_conservan_la_procedencia_de_cada_adaptador():
             if item.kind == "catala":
                 assert item.coverage_state == coverage.state_of(item.module)
                 assert item.module_sha256
-    assert {e.coverage_state for e in company.evidence if e.kind == "catala"} == {"auditado"}
+    assert {e.reference.split(".")[0]: e.coverage_state for e in company.evidence if e.kind == "catala"} == {
+        "Lis_taxable_base": "validado_aeat",
+        "Lis_tax_rate": "validado_aeat",
+        "Lis_gross_tax": "auditado",
+        "Lis_net_tax": "auditado",
+    }
     assert {e.coverage_state for e in gift.evidence if e.kind == "catala"} == {"auditado"}
 
 
