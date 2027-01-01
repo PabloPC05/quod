@@ -158,3 +158,27 @@ def test_minimos_descendientes_ascendientes_y_discapacidad_paridad_python_c(synt
     assert c_result.value("state_personal_and_family_allowance") == python_result.value("state_personal_and_family_allowance")
     assert c_result.value("modelo100_final_tax_due") == python_result.value("modelo100_final_tax_due")
 
+
+@pytest.mark.parametrize("periods, expected_cents", [
+    (None, 200_000),  # sin revisión catastral colectiva consta: 2 % general del art. 85.1
+    (10, 110_000),    # art. 85.1, párrafo segundo: período corriente y diez anteriores
+    (11, 110_000),    # DA 55.ª: en vigor en 2015 (2026 - 11), a partir del 1-1-2012
+    (14, 110_000),    # DA 55.ª, frontera: en vigor desde el 1-1-2012 (2026 - 2012)
+    (15, 200_000),    # en vigor en 2011, anterior al 1-1-2012: 2 % general
+])
+def test_imputacion_da55_periodos_desde_valoracion_colectiva_python_y_c(synthetic_case, periods, expected_cents):
+    # Valor catastral de 100.000,00 € a disposición todo el ejercicio 2026 (365/365):
+    # 2 % = 2.000,00 € (200_000 céntimos) y 1,1 % = 1.100,00 € (110_000 céntimos).
+    case = replace(
+        synthetic_case,
+        imputed_estate_is_urban=True,
+        imputed_estate_cadastral_value_cents=10_000_000,
+        imputed_estate_cadastral_value_notified=True,
+        imputed_estate_days=365,
+        imputed_estate_periods_since_collective_valuation_in_force=periods,
+    )
+    python_result = irpf.assess(case)
+    c_result = bridge.evaluate(case)
+    assert python_result.value("imputed_real_estate_income") == expected_cents
+    assert c_result.value("imputed_real_estate_income") == expected_cents
+

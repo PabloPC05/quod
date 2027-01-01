@@ -168,6 +168,12 @@ def settle_2026(body: s.Irpf2026) -> Assessment2026:
         lives_with_parent_of_a_member_child=body.lives_with_parent_of_a_member_child,
         disability_level=body.disability_level,
         disability_requires_assistance_or_reduced_mobility=body.disability_requires_assistance_or_reduced_mobility,
+        imputed_estate_is_urban=body.imputed_estate_is_urban,
+        imputed_estate_is_habitual_dwelling=body.imputed_estate_is_habitual_dwelling,
+        imputed_estate_cadastral_value_cents=body.imputed_estate_cadastral_value_cents,
+        imputed_estate_cadastral_value_notified=body.imputed_estate_cadastral_value_notified,
+        imputed_estate_days=body.imputed_estate_days,
+        imputed_estate_periods_since_collective_valuation_in_force=body.imputed_estate_periods_since_collective_valuation_in_force,
         descendants=tuple(facts.DescendantFacts(**row.model_dump()) for row in body.descendants),
         ascendants=tuple(facts.AscendantFacts(**row.model_dump()) for row in body.ascendants),
     )

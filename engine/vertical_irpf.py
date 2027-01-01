@@ -741,7 +741,9 @@ def assess_with_savings(
         cadastral_value=vc.option(None if case.imputed_estate_cadastral_value_cents is None else vc.money(case.imputed_estate_cadastral_value_cents)),
         cadastral_value_notified=vc.boolean(case.imputed_estate_cadastral_value_notified),
         value_verified_by_administration=_zero(), acquisition_or_consideration_value=_zero(),
-        periods_since_collective_valuation_in_force=vc.option(None),
+        periods_since_collective_valuation_in_force=vc.option(
+            None if case.imputed_estate_periods_since_collective_valuation_in_force is None
+            else vc.integer(case.imputed_estate_periods_since_collective_valuation_in_force)),
         imputed_days=vc.integer(case.imputed_estate_days), tax_period_days=vc.integer(366 if case.exercise % 4 == 0 else 365),
         is_shared_use_right=vc.boolean(False), shared_use_right_annual_days=vc.integer(0),
         shared_use_right_acquisition_price=_zero(),
