@@ -182,7 +182,7 @@ scope BizkaiaNewCompanyInvestmentDeduction:
             (if taxpayer_is_woman then 40% else 35%)
           else (if taxpayer_is_woman then 30% else 25%))) in
     money of (Decimal.min of
-      (Decimal.max of 0.0, (decimal of contributor_taxable_base) * 20%),
+      (Decimal.max of 0.0, ((decimal of contributor_taxable_base) * 20%)),
       investment_deduction_before_annual_limit)
 
 scope BizkaiaEuropeanFundsDeduction:

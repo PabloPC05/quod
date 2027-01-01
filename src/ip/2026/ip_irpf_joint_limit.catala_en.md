@@ -78,8 +78,8 @@ scope IpIrpfJointLimit:
       Money.max of $0,
         ((Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
             Money.max of $0, family_ip_quota)
-          - Money.max of $0, family_unit_ip_gross_tax_on_assets_not_producing_irpf_income
-          - Money.max of $0, ip_gross_tax)
+          - (Money.max of $0, family_unit_ip_gross_tax_on_assets_not_producing_irpf_income)
+          - (Money.max of $0, ip_gross_tax))
           + Money.max of $0,
               (ip_gross_tax -
                 (if assets_not_producing_irpf_income_value > $0

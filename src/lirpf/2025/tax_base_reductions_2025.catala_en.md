@@ -295,7 +295,7 @@ declaration scope PensionPlanReductionLimit2025:
 scope PensionPlanReductionLimit2025:
   # Art. 52.1.a): «El 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas percibidos individualmente en el ejercicio».
   definition net_income_percentage_limit equals
-    Money.max of $0, (Money.max of $0, net_employment_and_business_income) * 30%
+    Money.max of $0, ((Money.max of $0, net_employment_and_business_income) * 30%)
 
   # Art. 52.1.1.º: cuadro de la aportación máxima del trabajador en función del importe anual de la contribución empresarial.
   label employee_contribution_table_rule_art_52_1_1

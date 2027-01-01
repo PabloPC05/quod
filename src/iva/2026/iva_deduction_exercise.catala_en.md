@@ -150,5 +150,5 @@ scope IvaExcessCompensation:
 
   definition pending_excess_after_compensation equals
     if taxpayer_opts_for_refund then $0
-    else Money.max of $0, (Money.max of $0, excess_amount - Money.max of $0, compensated_amount)
+    else Money.max of $0, ((Money.max of $0, excess_amount) - (Money.max of $0, compensated_amount))
 ```

@@ -82,8 +82,8 @@ declaration scope ItsgfCeutaMelillaBonus:
 ```catala
 scope ItsgfJointLimit:
   definition adjusted_bases_sum equals
-    Money.max of $0.00, irpf_general_taxable_base
-    + Money.max of $0.00, (irpf_savings_taxable_base - long_term_gains_in_savings_base)
+    (Money.max of $0.00, irpf_general_taxable_base)
+    + (Money.max of $0.00, (irpf_savings_taxable_base - long_term_gains_in_savings_base))
   # La cuota acumulada conserva su importe íntegro para el tope del 80 %. La exclusión de la
   # letra b) por remisión se aplica solo al exceso comparado con el 60 % (ADR 086).
   definition adjusted_itsgf_gross_tax equals

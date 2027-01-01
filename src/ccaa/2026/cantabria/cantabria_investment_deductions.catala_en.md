@@ -235,9 +235,9 @@ scope CantabriaSocialEconomyDeduction:
   # suelo en `0.0` en cada uno por separado para que una base fuera de dominio no minore la deducción
   # de las otras dos modalidades (ADR 003 §4.1).
   definition deduction_before_cap equals
-    Decimal.max of 0.0, (decimal of partnership_contributions * 20%)
-    + Decimal.max of 0.0, (decimal of donations_for_economic_activity * 50%)
-    + Decimal.max of 0.0, (decimal of donations_for_promotion_and_dissemination * 25%)
+    (Decimal.max of 0.0, (decimal of partnership_contributions * 20%))
+    + (Decimal.max of 0.0, (decimal of donations_for_economic_activity * 50%))
+    + (Decimal.max of 0.0, (decimal of donations_for_promotion_and_dissemination * 25%))
 
   # Art. 2.12.2: «El importe máximo de los tres supuestos contemplados de esta deducción es de 3.000
   # euros, tanto en tributación individual como en tributación conjunta». El tope es conjunto sobre

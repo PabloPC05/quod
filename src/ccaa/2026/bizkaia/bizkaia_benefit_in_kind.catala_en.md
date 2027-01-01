@@ -164,10 +164,10 @@ scope BizkaiaBenefitInKindValuation:
            then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
            else property_tax_value * 8%))
       -- HousingNotOwnedByPayer:
-        decimal of (Money.max of housing_cost_for_the_payer,
+        decimal of ((Money.max of housing_cost_for_the_payer,
           (if employee_lives_in_the_same_property
            then Money.min of (property_tax_value * 8%), (other_gross_employment_income * 10%)
-           else property_tax_value * 8%) + housing_consumption_costs)
+           else property_tax_value * 8%)) + housing_consumption_costs)
       -- VehicleDelivered: Decimal.max of 0.0, ((decimal of cost_for_the_payer) - (decimal of prior_vehicle_use_valuation))
       -- VehicleForUse:
         (decimal of cost_for_the_payer) * annual_vehicle_percentage

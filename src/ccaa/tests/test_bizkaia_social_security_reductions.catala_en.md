@@ -414,3 +414,40 @@ scope Test_BI13_Negative_Money:
   assertion unit.disabled_person_reduction = $0.00
 
 ```
+
+```catala
+#[test]
+declaration scope Test_BI13_Disability_Joint_Cap_24250:
+  output unit scope Bizkaia_social_security_reductions.BizkaiaSocialSecurityReduction
+
+scope Test_BI13_Disability_Joint_Cap_24250:
+  # Art. 72.1: el conjunto de las reducciones, incluidas las de la propia persona con
+  # discapacidad, no puede exceder de 24.250 euros: 20.000 + 8.000 = 28.000 se queda en 24.250.
+  definition unit.individual_contributions equals $0.00
+  definition unit.employer_contributions equals $0.00
+  definition unit.self_employed_employment_system_contributions equals $0.00
+  definition unit.spouse_contributions equals $0.00
+  definition unit.prior_years_excess_of_letter_a equals $0.00
+  definition unit.prior_years_excess_of_letter_c equals $0.00
+  definition unit.disability_system_contributions_by_third_parties equals $8,000.00
+  definition unit.disability_system_own_contributions equals $20,000.00
+  assertion unit.disabled_person_reduction = $24,250.00
+```
+
+```catala
+#[test]
+declaration scope Test_BI13_Spouse_Outside_Joint_Limit:
+  output unit scope Bizkaia_social_security_reductions.BizkaiaSocialSecurityReduction
+
+scope Test_BI13_Spouse_Outside_Joint_Limit:
+  # Art. 70.3: «con independencia» de los límites del art. 71: 10.000 + 2.400 = 12.400.
+  definition unit.individual_contributions equals $5,000.00
+  definition unit.employer_contributions equals $8,000.00
+  definition unit.self_employed_employment_system_contributions equals $0.00
+  definition unit.spouse_contributions equals $2,400.00
+  definition unit.prior_years_excess_of_letter_a equals $0.00
+  definition unit.prior_years_excess_of_letter_c equals $0.00
+  definition unit.disability_system_contributions_by_third_parties equals $0.00
+  definition unit.disability_system_own_contributions equals $0.00
+  assertion unit.social_security_reduction = $12,400.00
+```

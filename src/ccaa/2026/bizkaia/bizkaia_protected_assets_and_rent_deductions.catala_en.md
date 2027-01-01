@@ -49,7 +49,7 @@ scope BizkaiaPrimaryResidenceRentDeduction:
   label rent_deduction
   exception no_right_to_primary_residence_rent_deduction
   definition rent_deduction under condition general_taxable_base + savings_taxable_base <= $68,000.00 consequence equals
-    Money.min of (if belongs_to_an_increased_percentage_collective or taxpayer_age < 36 or disability_level = AtLeast65 then $2,800.00 else $1,600.00), Money.max of $0, ($1.00 * ((if belongs_to_an_increased_percentage_collective or taxpayer_age < 36 or disability_level = AtLeast65 then 35% else 20%) * decimal of (Money.max of $0, amounts_paid_for_rent - exempt_subsidies_for_rent) * judicially_shared_proration_coefficient))
+    Money.min of (if belongs_to_an_increased_percentage_collective or taxpayer_age < 36 or disability_level = AtLeast65 then $2,800.00 else $1,600.00), Money.max of $0, ($1.00 * ((if belongs_to_an_increased_percentage_collective or taxpayer_age < 36 or disability_level = AtLeast65 then 35% else 20%) * decimal of (Money.max of $0, (amounts_paid_for_rent - exempt_subsidies_for_rent)) * judicially_shared_proration_coefficient))
 ```
 
 ## Texto literal

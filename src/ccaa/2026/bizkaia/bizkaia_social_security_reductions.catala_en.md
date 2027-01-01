@@ -43,16 +43,17 @@ scope BizkaiaSocialSecurityReduction:
      then $10,000.00
      else (Money.min of (Money.max of $0, employer_contributions), $8,000.00) +
           (Money.min of (Money.max of $0, (self_employed_employment_system_contributions + prior_years_excess_of_letter_c)), $4,000.00)) +
-    (Money.min of joint_limit_available,
-      (Money.min of (Money.max of $0, (individual_contributions + prior_years_excess_of_letter_a)), $5,000.00) +
+    # Art. 70.3: la reducción por el cónyuge es independiente del límite conjunto del art. 71.1.d).
+    ((Money.min of joint_limit_available,
+      (Money.min of (Money.max of $0, (individual_contributions + prior_years_excess_of_letter_a)), $5,000.00)) +
       (Money.min of (Money.max of $0, spouse_contributions), $2,400.00))
 
   # Art. 72: own contributions have preference; each third party is already
   # represented by the single aggregate input and is subject to the 8,000 cap.
   definition disabled_person_reduction equals
     Money.min of $24,250.00,
-      (Money.min of (Money.max of $0, disability_system_own_contributions), $24,250.00) +
-      (Money.min of (Money.max of $0, disability_system_contributions_by_third_parties), $8,000.00)
+      ((Money.min of (Money.max of $0, disability_system_own_contributions), $24,250.00) +
+      (Money.min of (Money.max of $0, disability_system_contributions_by_third_parties), $8,000.00))
 ```
 
 ## Texto legal literal

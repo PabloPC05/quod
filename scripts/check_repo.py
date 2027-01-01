@@ -38,6 +38,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_coverage  # noqa: E402
 import check_boundaries  # noqa: E402
 import check_legal_text  # noqa: E402
+import check_of_precedence  # noqa: E402
+import check_zero_only_inputs  # noqa: E402
 import generate_symbol_index  # noqa: E402
 import module_contracts  # noqa: E402
 
@@ -1144,6 +1146,26 @@ def check_legal_and_boundaries(
     warnings.extend(boundary_warnings)
 
 
+def check_call_grouping(root: Path, errors: list[str]) -> None:
+    """Toda llamada `of` con varios argumentos seguida de un operador lleva paréntesis explícitos."""
+    for path in sorted((root / "src").rglob("*.catala_en.md")):
+        for finding in check_of_precedence.check_file(path):
+            errors.append(
+                f"{path.relative_to(root)}:{finding.line}: agrupación ambigua en una llamada `of`; "
+                f"añade paréntesis según la ley: {finding.expression}"
+            )
+
+
+def check_zero_only(root: Path, warnings: list[str]) -> None:
+    """Aviso no bloqueante: entradas que ningún test ejercita con un valor distinto de cero."""
+    findings = check_zero_only_inputs.run(root)
+    if findings:
+        warnings.append(
+            f"{len(findings)} entrada(s) que los tests solo fijan a cero "
+            "(lista: python3 scripts/check_zero_only_inputs.py)"
+        )
+
+
 def check_symbol_index(root: Path, errors: list[str]) -> None:
     """`docs/SYMBOLS_INDEX.md` está al día: lo regenera `generate_symbol_index.py --check`."""
     errors.extend(generate_symbol_index.run(root, check=True))
@@ -1187,6 +1209,8 @@ def run(
     if not skip_reports:
         check_audit_registry(root, errors, warnings)
     check_legal_and_boundaries(root, errors, warnings, literal_text=not skip_legal_text)
+    check_call_grouping(root, errors)
+    check_zero_only(root, warnings)
     return errors, warnings
 
 

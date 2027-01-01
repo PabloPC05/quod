@@ -246,7 +246,7 @@ scope ExtremaduraRuralPrimaryResidenceDeduction:
     and acquisition_or_rehabilitation_date >= |2022-01-01|
     and patrimony_increase_verified
   consequence equals
-    $1.00 * (Decimal.max of 0.0, (decimal of deduction_base) * coefficient)
+    $1.00 * (Decimal.max of 0.0, ((decimal of deduction_base) * coefficient))
 ```
 
 ```catala
@@ -313,6 +313,6 @@ scope ExtremaduraYoungMortgageInterestDeduction:
     and income_limit_met
   consequence equals
     $1.00 * (Decimal.max of 0.0,
-      (decimal of (Money.max of $0,
-        (Money.min of maximum_deduction_base, mortgage_interest_paid))) * coefficient)
+      ((decimal of (Money.max of $0,
+        (Money.min of maximum_deduction_base, mortgage_interest_paid))) * coefficient))
 ```

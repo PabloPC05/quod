@@ -195,10 +195,10 @@ scope NavarreIvpeeDeduction:
   definition deductible_amount equals
     Decimal.min of
       (Decimal.max of 0.0,
-        ((decimal of ivpee_quota_paid) *
+        (((decimal of ivpee_quota_paid) *
           (Decimal.max of 0.0, (Decimal.min of 1.0, co_ownership_share)))
         + (Decimal.sum of
-          (map each quota among other_eligible_ivpee_quotas to (decimal of quota)))),
+          (map each quota among other_eligible_ivpee_quotas to (decimal of quota))))),
       (decimal of $500.00)
   # Art. 68 ter.1: only quotas from installations at or below 100 kW are deductible.
   definition ivpee_deduction equals

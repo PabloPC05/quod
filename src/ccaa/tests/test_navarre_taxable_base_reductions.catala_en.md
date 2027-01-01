@@ -594,3 +594,27 @@ scope Test_W2NA25_Coder_PendingNegative_AboveBoundary:
   definition result.alimony_annuities_not_for_children equals $500.00
   assertion result.pending_negative_taxable_base = $0.01
 ```
+
+```catala
+#[test]
+declaration scope Test_W2NA25_Coder_SevereDependency_InsideJointLimit:
+  output result scope Navarre_taxable_base_reductions.NavarreTaxBaseReductions
+scope Test_W2NA25_Coder_SevereDependency_InsideJointLimit:
+  # Art. 55.1.7.º.a).b’): 1.500 euros como límite conjunto de las reducciones de los puntos
+  # anteriores, incluidas las primas del ordinal 4.º. Las del 7.º.b) y el 9.º van aparte:
+  # 1.500 + 5.000 + 1.000 = 7.500.
+  definition result.pension_plan_contributions equals $1,500.00
+  definition result.employer_contributions equals $0.00
+  definition result.mutualidad_contributions equals $0.00
+  definition result.severe_dependency_insurance_premiums equals $1,500.00
+  definition result.employer_collective_dependency_premiums equals $5,000.00
+  definition result.net_employment_and_business_income equals $50,000.00
+  definition result.participant_completed_age equals 40
+  definition result.company_employment_income equals $0.00
+  definition result.sectoral_plan_contributions equals $0.00
+  definition result.spouse_contributions equals $1,000.00
+  definition result.spouse_net_income equals $0.00
+  definition result.spousal_compensation_payments equals $0.00
+  definition result.alimony_annuities_not_for_children equals $0.00
+  assertion result.total_prevision_social_reduction = $7,500.00
+```

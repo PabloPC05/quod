@@ -323,20 +323,20 @@ scope IvaGeneralProrrataPercentage:
   # computable que figuraría en operaciones con derecho. Cada sumando entra acotado en `$0`.
   definition numerator_amount equals
     Money.max of $0,
-      (Money.max of $0, (operations_granting_deduction_amount)
-        + Money.max of $0, (consideration_to_taxable_base_adjustment_granting)
-        - Money.max of $0, (operations_not_computable_granting_amount))
+      ((Money.max of $0, operations_granting_deduction_amount)
+        + (Money.max of $0, consideration_to_taxable_base_adjustment_granting)
+        - (Money.max of $0, operations_not_computable_granting_amount))
 
   # Art. 104.dos.2.º con los apartados tres y cuatro: el denominador suma los cuatro agregados
   # originales y resta una sola vez el total no computable, excluido de ambos términos. El suelo
   # de `$0` evita un denominador negativo (ADR 026 §5.1).
   definition denominator_amount equals
     Money.max of $0,
-      (Money.max of $0, (operations_granting_deduction_amount)
-        + Money.max of $0, (operations_not_granting_deduction_amount)
-        + Money.max of $0, (consideration_to_taxable_base_adjustment_granting)
-        + Money.max of $0, (consideration_to_taxable_base_adjustment_not_granting)
-        - Money.max of $0, (operations_not_computable_amount))
+      ((Money.max of $0, operations_granting_deduction_amount)
+        + (Money.max of $0, operations_not_granting_deduction_amount)
+        + (Money.max of $0, consideration_to_taxable_base_adjustment_granting)
+        + (Money.max of $0, consideration_to_taxable_base_adjustment_not_granting)
+        - (Money.max of $0, operations_not_computable_amount))
 
   # Art. 104.dos: la fracción, acotada en `[0, 1]` (nota 7 y ADR 003 §3.e.2). Sin denominador no
   # hay fracción y el `if` deja el cociente fuera de la evaluación de la división (nota 6).

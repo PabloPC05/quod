@@ -31,8 +31,8 @@ declaration scope NavarreBusinessNetIncome:
 scope NavarreBusinessNetIncome:
   definition expenses_cap equals
     decimal of (Money.min of $4,500.00, mutualidad_premiums)
-    + Decimal.min of (decimal of hospitality_and_travel_expenses),
-        ((decimal of activity_volume_of_income) * 0.05)
+    + (Decimal.min of (decimal of hospitality_and_travel_expenses),
+        ((decimal of activity_volume_of_income) * 0.05))
     + decimal of (Money.min of health_insurance_premium,
         if insured_person_has_disability then $1,500.00 else $500.00)
 

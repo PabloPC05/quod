@@ -353,7 +353,7 @@ scope DonationsDeduction2025:
   # dos veces.
   definition ley_49_2002_deduction equals
     Money.max of $0, ((Money.max of $0, ley_49_2002_deduction_base)
-    * (Decimal.max of 0.0, ley_49_2002_effective_rate * base_scale_factor))
+    * (Decimal.max of 0.0, (ley_49_2002_effective_rate * base_scale_factor)))
 
   # Art. 68.3.b): «El 10 por ciento de las cantidades donadas». Un solo redondeo:
   # el porcentaje y el prorrateo se multiplican antes, en `decimal`.

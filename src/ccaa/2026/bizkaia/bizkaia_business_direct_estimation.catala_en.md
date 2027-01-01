@@ -158,7 +158,7 @@ scope BizkaiaVehicleExpenseLimits:
         (Decimal.max of 0.0, amortization_percentage_applied) *
         (if exclusive_use_proven then 1.0 else 50%) *
         (Decimal.min of 1.0, (Decimal.max of 0.0,
-          (decimal of (Integer.max of 0, (Integer.min of 12, months_of_use_in_the_year))) / 12.0))),
+          ((decimal of (Integer.max of 0, (Integer.min of 12, months_of_use_in_the_year))) / 12.0)))),
       ((Decimal.min of
         (decimal of (if electric_vehicle
           then (if exclusive_use_proven then $8,000.00 else $4,000.00)
@@ -167,5 +167,5 @@ scope BizkaiaVehicleExpenseLimits:
           (Decimal.max of 0.0, amortization_percentage_applied) *
           (if exclusive_use_proven then 1.0 else 50%))) *
         (Decimal.min of 1.0, (Decimal.max of 0.0,
-          (decimal of (Integer.max of 0, (Integer.min of 12, months_of_use_in_the_year))) / 12.0))))
+          ((decimal of (Integer.max of 0, (Integer.min of 12, months_of_use_in_the_year))) / 12.0)))))
 ```
