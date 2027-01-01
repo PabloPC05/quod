@@ -207,6 +207,8 @@ scope Test_Nonproductive_IP_Tax_One_Cent:
   definition result.joint_filing_in_family_unit equals false
   definition result.family_unit_ip_gross_tax equals []
   definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  # ADR 086: 399,99 / 1.000; la reducción y la cuota neta no cambian en este caso.
+  assertion result.reduction_share = 0.39999
   assertion result.net_gross_tax = $600.01
 
 #[test]
@@ -312,4 +314,100 @@ scope Test_Joint_Filing_Excludes_Family_Nonproducing_Assets:
   assertion result.excess_amount = $800.00
   assertion result.reduction_amount = $800.00
   assertion result.net_gross_tax = $600.00
+```
+
+```catala
+# ADR 086: la exclusión de bienes improductivos no reduce la base del tope del 80 %.
+# Los tres casos mantienen el exceso en 799,99 / 800,00 / 800,01 euros.
+#[test]
+declaration scope Test_Reduction_80_Nonproductive_Below:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_Reduction_80_Nonproductive_Below:
+  definition result.ip_gross_tax equals $1,000.00
+  definition result.irpf_gross_tax equals $699.99
+  definition result.irpf_general_taxable_base equals $1,000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $100.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $300.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  assertion result.limit_amount = $600.00
+  assertion result.quotas_considered = $1,399.99
+  assertion result.excess_amount = $799.99
+  assertion result.reduction_amount = $799.99
+  assertion result.reduction_share = 0.79999
+  assertion result.net_gross_tax = $200.01
+
+#[test]
+declaration scope Test_Reduction_80_Nonproductive_At:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_Reduction_80_Nonproductive_At:
+  definition result.ip_gross_tax equals $1,000.00
+  definition result.irpf_gross_tax equals $700.00
+  definition result.irpf_general_taxable_base equals $1,000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $100.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $300.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  assertion result.limit_amount = $600.00
+  assertion result.quotas_considered = $1,400.00
+  assertion result.excess_amount = $800.00
+  assertion result.reduction_amount = $800.00
+  assertion result.reduction_share = 0.8
+  assertion result.net_gross_tax = $200.00
+
+#[test]
+declaration scope Test_Reduction_80_Nonproductive_Above:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_Reduction_80_Nonproductive_Above:
+  definition result.ip_gross_tax equals $1,000.00
+  definition result.irpf_gross_tax equals $700.01
+  definition result.irpf_general_taxable_base equals $1,000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $100.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $300.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  assertion result.limit_amount = $600.00
+  assertion result.quotas_considered = $1,400.01
+  assertion result.excess_amount = $800.01
+  assertion result.reduction_amount = $800.00
+  assertion result.reduction_share = 0.8
+  assertion result.net_gross_tax = $200.00
+
+#[test]
+declaration scope Test_Joint_Filing_Nonproductive_Uses_Full_Gross_Cap:
+  output result scope Ip_irpf_joint_limit.IpIrpfJointLimit
+
+scope Test_Joint_Filing_Nonproductive_Uses_Full_Gross_Cap:
+  definition result.ip_gross_tax equals $1,000.00
+  definition result.irpf_gross_tax equals $800.00
+  definition result.irpf_general_taxable_base equals $1,000.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.assets_not_producing_irpf_income_value equals $0.00
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals true
+  definition result.family_unit_ip_gross_tax equals [$1,000.00; $500.00]
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $300.00
+  assertion result.limit_amount = $600.00
+  assertion result.quotas_considered = $2,000.00
+  assertion result.excess_amount = $1,400.00
+  assertion result.reduction_amount = $1,200.00
+  assertion result.reduction_share = (2.0 / 3.0)
+  assertion result.net_gross_tax = $200.00
 ```

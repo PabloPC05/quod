@@ -290,3 +290,52 @@ scope Test_ItsgfJointLimit_FamilyExclusionProRataCents_Oracle:
   assertion result.reduction_amount = $0.01
   assertion result.net_gross_tax = $0.01
 ```
+
+```catala
+# ADR 086: casos recalculados desde el art. 3.Doce.1 y 2 L38/2022 y su remisión al art. 31 LIP.
+#[test]
+declaration scope Test_W5IP24_Individual_Improductivos_Cuota_Integra_Oracle:
+  output result scope Itsgf_joint_limit.ItsgfJointLimit
+scope Test_W5IP24_Individual_Improductivos_Cuota_Integra_Oracle:
+  definition result.itsgf_gross_tax equals $1,000.00
+  definition result.ip_gross_tax equals $0.00
+  definition result.irpf_gross_tax equals $100.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $300.00
+  definition result.joint_filing_in_family_unit equals false
+  definition result.family_unit_itsgf_gross_tax equals []
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals []
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  assertion result.limit_amount = $0.00
+  assertion result.excess_amount = $800.00
+  assertion result.reduction_amount = $800.00
+  assertion result.net_gross_tax = $200.00
+
+#[test]
+declaration scope Test_W5IP24_Familiar_Improductivos_Cuota_Integra_Oracle:
+  output result scope Itsgf_joint_limit.ItsgfJointLimit
+scope Test_W5IP24_Familiar_Improductivos_Cuota_Integra_Oracle:
+  definition result.itsgf_gross_tax equals $50,000.00
+  definition result.ip_gross_tax equals $10,000.00
+  definition result.irpf_gross_tax equals $15,000.00
+  definition result.irpf_general_taxable_base equals $0.00
+  definition result.irpf_savings_taxable_base equals $0.00
+  definition result.long_term_gains_in_savings_base equals $0.00
+  definition result.irpf_gross_tax_on_long_term_gains equals $0.00
+  definition result.itsgf_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.joint_filing_in_family_unit equals true
+  definition result.family_unit_itsgf_gross_tax equals [$50,000.00; $50,000.00]
+  definition result.ip_gross_tax_on_assets_not_producing_irpf_income equals $0.00
+  definition result.family_unit_ip_gross_tax equals [$10,000.00; $10,000.00]
+  definition result.family_unit_ip_gross_tax_on_assets_not_producing_irpf_income equals $5,000.00
+  definition result.family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income equals $40,000.00
+  assertion result.limit_amount = $0.00
+  assertion result.excess_amount = $90,000.00
+  assertion result.reduction_amount = $40,000.00
+  assertion result.net_gross_tax = $10,000.00
+```
