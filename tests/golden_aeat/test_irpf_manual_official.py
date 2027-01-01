@@ -69,7 +69,8 @@ FAMILY_TYPES = {
 
 def _inputs(backend, module, package, scope, check):
     config = SCOPES[check["scope"]]
-    values = config.get("defaults", {}) | check["inputs"]
+    values = (config.get("defaults", {}) | check["inputs"]
+              | check.get("inputs_by_module", {}).get(module, {}))
     types = config.get("types", {})
     if scope == "RealEstateDeductibleExpenses":
         # En 2025 el ámbito solo contempla inmuebles. En 2026 hay que
@@ -142,7 +143,9 @@ def test_fuentes():
         assert case["section"] and case["literal"] and all(case["literal"])
         assert case["checks"] and all(check["expected"] for check in case["checks"])
         for check in case["checks"]:
-            for module, findings in check.get("observed_2026_12_29", {}).items():
+            erratum = check.get("manual_erratum", {"differences": {}})
+            assert "manual_erratum" not in check or erratum["reason"]
+            for module, findings in erratum["differences"].items():
                 assert module in SCOPES[check["scope"]]["targets"]
                 for field, finding in findings.items():
                     expected = check["expected"][field.removesuffix(".chain")]
@@ -153,22 +156,17 @@ def test_fuentes():
             assert len(parts) >= 2 and sum(parts) == case["total"]["expected_cents"]
 
 
-def test_informes_documentados():
+def test_cierres_registrados():
     """Conservar la evidencia disponible. Los cierres nuevos pueden completar un ticket."""
-    snapshot = DATA["report_roles_2026_12_29"]
+    registry = json.loads((ROOT / "docs/AUDIT_REGISTRY.json").read_bytes())["tickets"]
+    snapshot = DATA["registry_roles"]
     assert snapshot.keys() == set(DATA["tickets"].values())
     for module, ticket in DATA["tickets"].items():
-        present = set()
-        for role in ("planner", "coder", "oracle", "auditor"):
-            path = ROOT / "docs/ticket_reports" / f"{ticket}__{role}.json"
-            if not path.exists():
-                continue
-            report = json.loads(path.read_bytes())
-            assert (report["ticket_id"], report["module"], report["role"]) == (ticket, module, role)
-            assert report["checks_run"] and all(c["status"] != "fail" for c in report["checks_run"])
-            assert not any(d["needs_adr"] or d["severity"] == "alta" for d in report["open_doubts"])
-            present.add(role)
-        assert present.issuperset(snapshot[ticket]), ticket
+        closures = registry.get(ticket, {})
+        for closure in closures.values():
+            assert closure["module"] == module
+            assert closure["checks"] and not closure["failed_checks"] and not closure["blocking_doubts"]
+        assert closures.keys() >= set(snapshot[ticket]), ticket
 
 
 @pytest.mark.parametrize("case_id,module", [(c["id"], m) for c in CASES.values() for m in _modules(c)])
@@ -176,6 +174,7 @@ def test_manual(backend, case_id, module):
     case = CASES[case_id]
     package = "lirpf_2025" if module.endswith("_2025") else "lirpf_2026"
     differences = {}
+    errata = {}
     prior = defaultdict(list)
     total = case.get("total", {})
     parts = []
@@ -183,6 +182,9 @@ def test_manual(backend, case_id, module):
         scope = SCOPES[check["scope"]]["targets"].get(module)
         if not scope:
             continue
+        for field, finding in check.get("manual_erratum", {"differences": {}})["differences"].get(module, {}).items():
+            official = check["expected"][field.removesuffix(".chain")]
+            errata[f"{index}.{scope}.{field}"] = (official, finding["catala_cents"], finding["delta_cents"])
         inputs = _inputs(backend, module, package, scope, check)
         result = _run(backend, module, scope, package, inputs)
         # Conservar el contraste aislado aunque un error previo se compense
@@ -214,4 +216,5 @@ def test_manual(backend, case_id, module):
         expected = total["expected_cents"]
         if sum(parts) != expected:
             differences["total"] = (expected, sum(parts), sum(parts) - expected)
-    assert not differences, f"{case['url']} (AEAT, Catala, Δ) en céntimos {differences}"
+    assert differences == errata, (
+        f"{case['url']} (AEAT, Catala, Δ) en céntimos {differences}. Erratas del Manual: {errata}")

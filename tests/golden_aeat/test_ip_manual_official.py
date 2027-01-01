@@ -87,6 +87,7 @@ def _inputs(case):
 def _check(case, result, *fields):
     """Mostrar todas las diferencias del scope, incluso si falla la primera."""
     expected = CASES[case]["expected"]
+    errata = CASES[case].get("manual_erratum", {"differences": {}})["differences"]
     errors = []
     for field in fields:
         value = getattr(result, field)
@@ -95,7 +96,8 @@ def _check(case, result, *fields):
             continue
         actual = int(value)
         target = _cents(expected[field])
-        if actual != target:
+        # Una errata del Manual tiene una diferencia exacta y documentada, no una tolerancia.
+        if actual - target != errata.get(field, 0):
             errors.append(f"{field} AEAT={target} Catala={actual} Δ={actual-target:+d} céntimos")
     assert not errors, CASES[case]["url"] + "\n" + "\n".join(errors)
 

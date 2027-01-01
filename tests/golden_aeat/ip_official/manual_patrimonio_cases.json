@@ -91,7 +91,13 @@
       "expected": {
         "regional_gross_tax": "1.288,86"
       },
-      "scope": "Solo el paso 2, escala sobre 424.900. El módulo gallego no calcula el tipo medio del 0,30 % ni la cuota final de 1.070,70. La solución publica 453,23 para el resto de 90.647,12 al 0,50 %."
+      "scope": "Solo el paso 2, escala sobre 424.900. El módulo gallego no calcula el tipo medio del 0,30 % ni la cuota final de 1.070,70. La solución publica 453,23 para el resto de 90.647,12 al 0,50 %.",
+      "manual_erratum": {
+        "reason": "El Manual trunca a 453,23 € el 0,50 % de 90.647,12 €, que son 453,2356 €. La suma con 835,63 € se redondea a 1.288,87 €, no a 1.288,86 €.",
+        "differences": {
+          "regional_gross_tax": 1
+        }
+      }
     },
     "toledo": {
       "page": 75,
@@ -281,25 +287,6 @@
         "catala_cents": 128887,
         "delta_cents": 1,
         "note": "Paso 2. El manual imprime 453,23 para el último tramo. El producto exacto es 453,2356 y la escala de Catala da 1.288,87."
-      },
-      {
-        "case": "toledo",
-        "ticket": "W5-IP-19",
-        "module": "Ip_irpf_joint_limit",
-        "field": "reduction_amount",
-        "aeat_cents": 8988350,
-        "catala_cents": 8707464,
-        "delta_cents": -280886,
-        "note": "La AEAT aplica el 80 % a 112.354,37. Catala lo aplica a la cuota ajustada de 108.843,30."
-      },
-      {
-        "case": "toledo",
-        "ticket": "W5-IP-19",
-        "module": "Ip_irpf_joint_limit",
-        "field": "net_gross_tax",
-        "aeat_cents": 2247087,
-        "catala_cents": 2527973,
-        "delta_cents": 280886
       }
     ]
   }

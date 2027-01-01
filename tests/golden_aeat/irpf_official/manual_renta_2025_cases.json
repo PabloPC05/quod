@@ -2,7 +2,7 @@
   "source": "AEAT. Manual práctico de Renta 2025. Parte 1.",
   "exercise": 2025,
   "units": "Céntimos enteros, salvo tipos racionales y entradas no monetarias identificadas en types. Los literales conservan el formato del Manual y se normalizan los espacios de HTML.",
-  "method": "Cada id es un ejemplo o supuesto numerado. Las comprobaciones de una misma operación no cuentan como ejemplos nuevos. Los datos de 2025 se reproducen sin cambiar de ejercicio en ambos paquetes. Para 2026 el contraste es de regresión. Las entradas neutras de defaults corresponden a conceptos no aplicables o ausentes. Cada ámbito recibe las magnitudes de la solución oficial, sin sustituir el esperado por el resultado de otro ámbito. En chain también se prueban las salidas reales anteriores del mismo módulo, sumadas cuando hay varios contratos. El plazo neutro de los derechos de uso se fija a 1 porque Catala evalúa el divisor incluso para inmuebles. observed_2026_12_29 registra únicamente discrepancias (Catala − AEAT) reproducidas tanto en Python como en C. No se admiten como tolerancias.",
+  "method": "Cada id es un ejemplo o supuesto numerado. Las comprobaciones de una misma operación no cuentan como ejemplos nuevos. Los datos de 2025 se reproducen sin cambiar de ejercicio en ambos paquetes. Para 2026 el contraste es de regresión. Las entradas neutras de defaults corresponden a conceptos no aplicables o ausentes. Cada ámbito recibe las magnitudes de la solución oficial, sin sustituir el esperado por el resultado de otro ámbito. En chain también se prueban las salidas reales anteriores del mismo módulo, sumadas cuando hay varios contratos. El plazo neutro de los derechos de uso se fija a 1 porque Catala evalúa el divisor incluso para inmuebles. manual_erratum registra las diferencias exactas (Catala − AEAT) debidas a erratas o redondeos del propio Manual, con su motivo. La prueba exige que se reproduzcan al céntimo: no son tolerancias. inputs_by_module expresa el mismo hecho en los módulos que lo miden desde otro ejercicio.",
   "tickets": {
     "Filing_obligation_and_modelo100": "W1-20",
     "Filing_obligation_and_modelo100_2025": "IR25-06-FO",
@@ -495,7 +495,10 @@
         "article_68_1_2_2012_wording_applied": false
       },
       "types": {
-        "transitional_housing_deduction_rate": "decimal"
+        "transitional_housing_deduction_rate": "decimal",
+        "patrimony_at_period_start": "optional of money",
+        "patrimony_at_period_end": "optional of money",
+        "interest_and_financing_expenses": "optional of money"
       }
     },
     "InternationalDoubleTaxation": {
@@ -764,18 +767,6 @@
           "expected": {
             "deductible_amortization": 103478,
             "total_deductible_expenses": 256291
-          },
-          "observed_2026_12_29": {
-            "Real_estate_income_2025": {
-              "deductible_amortization": {
-                "catala_cents": 3104,
-                "delta_cents": -100374
-              },
-              "total_deductible_expenses": {
-                "catala_cents": 155917,
-                "delta_cents": -100374
-              }
-            }
           }
         },
         {
@@ -809,14 +800,6 @@
           "chain": {
             "total_deductible_expenses": "total_deductible_expenses",
             "residential_lease_reduction": "residential_lease_reduction"
-          },
-          "observed_2026_12_29": {
-            "Real_estate_income_2025": {
-              "net_real_estate_income.chain": {
-                "catala_cents": 133245,
-                "delta_cents": 100374
-              }
-            }
           }
         },
         {
@@ -863,20 +846,6 @@
           },
           "expected": {
             "imputed_real_estate_income": 12531
-          },
-          "observed_2026_12_29": {
-            "Imputed_income": {
-              "imputed_real_estate_income": {
-                "catala_cents": 22784,
-                "delta_cents": 10253
-              }
-            },
-            "Imputed_income_2025": {
-              "imputed_real_estate_income": {
-                "catala_cents": 22784,
-                "delta_cents": 10253
-              }
-            }
           }
         }
       ]
@@ -910,18 +879,6 @@
             "financing_and_repair_carryforward": 60000,
             "deductible_amortization": 90000,
             "total_deductible_expenses": 531100
-          },
-          "observed_2026_12_29": {
-            "Real_estate_income_2025": {
-              "deductible_amortization": {
-                "catala_cents": 2700,
-                "delta_cents": -87300
-              },
-              "total_deductible_expenses": {
-                "catala_cents": 443800,
-                "delta_cents": -87300
-              }
-            }
           }
         },
         {
@@ -1001,20 +958,6 @@
           },
           "expected": {
             "imputed_real_estate_income": 15180
-          },
-          "observed_2026_12_29": {
-            "Imputed_income": {
-              "imputed_real_estate_income": {
-                "catala_cents": 27600,
-                "delta_cents": 12420
-              }
-            },
-            "Imputed_income_2025": {
-              "imputed_real_estate_income": {
-                "catala_cents": 27600,
-                "delta_cents": 12420
-              }
-            }
           }
         }
       ]
@@ -1126,11 +1069,14 @@
           "expected": {
             "excess_related_party_income": 71450
           },
-          "observed_2026_12_29": {
-            "Tax_bases_integration": {
-              "excess_related_party_income": {
-                "catala_cents": 71429,
-                "delta_cents": -21
+          "manual_erratum": {
+            "reason": "El Manual redondea la proporción 1/7 a 14,29 % antes de multiplicar. El cálculo sin redondeo intermedio (ADR 003 §3.d) da 714,29 €, no 714,50 €.",
+            "differences": {
+              "Tax_bases_integration": {
+                "excess_related_party_income": {
+                  "catala_cents": 71429,
+                  "delta_cents": -21
+                }
               }
             }
           }
@@ -1433,7 +1379,7 @@
         "(2% s/30.500) x (317 ÷ 365) = 529,78",
         "(50% s/ 529,78) = 264,89"
       ],
-      "notes": "Inmueble alquilado sin suelo al 60 % de 250.000 € y 58.500 €. La entidad deduce gastos. Solo el comunero Y aplica el 60 % transitorio, previsto en la interfaz de 2025. El inmueble desocupado no se revisa desde 2011. Cada comunero participa al 50 % y recibe 285 € de retenciones sobre 570 €.",
+      "notes": "Inmueble alquilado sin suelo al 60 % de 250.000 € y 58.500 €. La entidad deduce gastos. Solo el comunero Y aplica el 60 % transitorio, previsto en la interfaz de 2025. El inmueble desocupado no se revisa desde 2011. Cada comunero participa al 50 % y recibe 285 € de retenciones sobre 570 €. El hecho es la revisión de 2011: son 14 períodos en 2025 y 15 en el módulo de 2026.",
       "checks": [
         {
           "scope": "RealEstateDeductibleExpenses",
@@ -1450,18 +1396,6 @@
           "expected": {
             "deductible_amortization": 450000,
             "total_deductible_expenses": 726000
-          },
-          "observed_2026_12_29": {
-            "Real_estate_income_2025": {
-              "deductible_amortization": {
-                "catala_cents": 13500,
-                "delta_cents": -436500
-              },
-              "total_deductible_expenses": {
-                "catala_cents": 289500,
-                "delta_cents": -436500
-              }
-            }
           }
         },
         {
@@ -1515,6 +1449,11 @@
           },
           "expected": {
             "imputed_real_estate_income": 52978
+          },
+          "inputs_by_module": {
+            "Imputed_income": {
+              "periods_since_collective_valuation_in_force": 15
+            }
           }
         },
         {
@@ -1604,25 +1543,28 @@
           "chain": {
             "abatement_amount": "abatement_amount"
           },
-          "observed_2026_12_29": {
-            "Capital_gains_exemptions": {
-              "savings_capital_gain_or_loss.chain": {
-                "catala_cents": 27091714,
-                "delta_cents": 3846
+          "manual_erratum": {
+            "reason": "La nota 5 del Manual imprime 133.703,64 € como resultado de 227.000 − 93.257,90, que son 133.742,10 €. El total publicado arrastra esa resta.",
+            "differences": {
+              "Capital_gains_exemptions": {
+                "savings_capital_gain_or_loss.chain": {
+                  "catala_cents": 27091714,
+                  "delta_cents": 3846
+                },
+                "savings_capital_gain_or_loss": {
+                  "catala_cents": 27091714,
+                  "delta_cents": 3846
+                }
               },
-              "savings_capital_gain_or_loss": {
-                "catala_cents": 27091714,
-                "delta_cents": 3846
-              }
-            },
-            "Capital_gains_exemptions_2025": {
-              "savings_capital_gain_or_loss.chain": {
-                "catala_cents": 27091714,
-                "delta_cents": 3846
-              },
-              "savings_capital_gain_or_loss": {
-                "catala_cents": 27091714,
-                "delta_cents": 3846
+              "Capital_gains_exemptions_2025": {
+                "savings_capital_gain_or_loss.chain": {
+                  "catala_cents": 27091714,
+                  "delta_cents": 3846
+                },
+                "savings_capital_gain_or_loss": {
+                  "catala_cents": 27091714,
+                  "delta_cents": 3846
+                }
               }
             }
           }
@@ -1748,25 +1690,28 @@
             "abatement_amount": 730107,
             "taxable_pre_2006_gain": 500823
           },
-          "observed_2026_12_29": {
-            "Capital_gains_exemptions": {
-              "abatement_amount": {
-                "catala_cents": 703108,
-                "delta_cents": -26999
+          "manual_erratum": {
+            "reason": "El Manual imprime 7.301,07 € para el 57,12 % de 12.309,31 €, que son 7.031,08 €. Las cifras 0 y 3 están permutadas.",
+            "differences": {
+              "Capital_gains_exemptions": {
+                "abatement_amount": {
+                  "catala_cents": 703108,
+                  "delta_cents": -26999
+                },
+                "taxable_pre_2006_gain": {
+                  "catala_cents": 527823,
+                  "delta_cents": 27000
+                }
               },
-              "taxable_pre_2006_gain": {
-                "catala_cents": 527823,
-                "delta_cents": 27000
-              }
-            },
-            "Capital_gains_exemptions_2025": {
-              "abatement_amount": {
-                "catala_cents": 703108,
-                "delta_cents": -26999
-              },
-              "taxable_pre_2006_gain": {
-                "catala_cents": 527823,
-                "delta_cents": 27000
+              "Capital_gains_exemptions_2025": {
+                "abatement_amount": {
+                  "catala_cents": 703108,
+                  "delta_cents": -26999
+                },
+                "taxable_pre_2006_gain": {
+                  "catala_cents": 527823,
+                  "delta_cents": 27000
+                }
               }
             }
           }
@@ -1783,25 +1728,28 @@
           "chain": {
             "abatement_amount": "abatement_amount"
           },
-          "observed_2026_12_29": {
-            "Capital_gains_exemptions": {
-              "savings_capital_gain_or_loss.chain": {
-                "catala_cents": 4021892,
-                "delta_cents": 27000
+          "manual_erratum": {
+            "reason": "El total publicado arrastra el abatimiento de 7.301,07 € y una resta redondeada a 5.008,23 € (12.309,31 − 7.301,07 = 5.008,24 €).",
+            "differences": {
+              "Capital_gains_exemptions": {
+                "savings_capital_gain_or_loss.chain": {
+                  "catala_cents": 4021892,
+                  "delta_cents": 27000
+                },
+                "savings_capital_gain_or_loss": {
+                  "catala_cents": 3994893,
+                  "delta_cents": 1
+                }
               },
-              "savings_capital_gain_or_loss": {
-                "catala_cents": 3994893,
-                "delta_cents": 1
-              }
-            },
-            "Capital_gains_exemptions_2025": {
-              "savings_capital_gain_or_loss.chain": {
-                "catala_cents": 4021892,
-                "delta_cents": 27000
-              },
-              "savings_capital_gain_or_loss": {
-                "catala_cents": 3994893,
-                "delta_cents": 1
+              "Capital_gains_exemptions_2025": {
+                "savings_capital_gain_or_loss.chain": {
+                  "catala_cents": 4021892,
+                  "delta_cents": 27000
+                },
+                "savings_capital_gain_or_loss": {
+                  "catala_cents": 3994893,
+                  "delta_cents": 1
+                }
               }
             }
           }
@@ -1995,18 +1943,6 @@
           "expected": {
             "savings_tax_base": 20000,
             "pending_movable_capital_income_loss_carried_forward": 30000
-          },
-          "observed_2026_12_29": {
-            "Tax_bases_integration": {
-              "savings_tax_base": {
-                "catala_cents": 90000,
-                "delta_cents": 70000
-              },
-              "pending_movable_capital_income_loss_carried_forward": {
-                "catala_cents": 100000,
-                "delta_cents": 70000
-              }
-            }
           }
         }
       ]
@@ -2043,30 +1979,6 @@
             "company_collective_dependency_premium_reduction": 0,
             "prevision_social_reduction": 915000,
             "total_prevision_social_reduction": 915000
-          },
-          "observed_2026_12_29": {
-            "Tax_base_reductions": {
-              "prevision_social_limit": {
-                "catala_cents": 1000000,
-                "delta_cents": 85000
-              },
-              "reduction_applied_to_current_year_contributions": {
-                "catala_cents": 420000,
-                "delta_cents": 5000
-              },
-              "company_collective_dependency_premium_reduction": {
-                "catala_cents": 100000,
-                "delta_cents": 100000
-              },
-              "prevision_social_reduction": {
-                "catala_cents": 920000,
-                "delta_cents": 5000
-              },
-              "total_prevision_social_reduction": {
-                "catala_cents": 1020000,
-                "delta_cents": 105000
-              }
-            }
           }
         },
         {
@@ -2083,18 +1995,6 @@
           },
           "chain": {
             "prevision_social_reduction": "total_prevision_social_reduction"
-          },
-          "observed_2026_12_29": {
-            "Tax_base_reductions": {
-              "general_reductions_applied.chain": {
-                "catala_cents": 1020000,
-                "delta_cents": 105000
-              },
-              "general_taxable_base.chain": {
-                "catala_cents": 2030000,
-                "delta_cents": -105000
-              }
-            }
           }
         }
       ]
@@ -2388,9 +2288,11 @@
       "literal": [
         "Aumento de patrimonio = 5.300",
         "Inversión realizada en 2025= 9.000",
-        "el resultado (6.300 euros)"
+        "el resultado (6.300 euros)",
+        "Patrimonio inicial (01-01-2025) = 60.700",
+        "los intereses del préstamo (1.000 euros)"
       ],
-      "notes": "De 9.000 € pagados, 1.000 € son intereses. El incremento patrimonial limita el principal a 5.300 €. Solo se contrasta la base. El módulo carece de entradas para los dos patrimonios y los intereses. El tipo y el máximo anual proceden del cuadro de porcentajes.",
+      "notes": "De 9.000 € pagados, 1.000 € son intereses. El patrimonio pasa de 60.700 € a 66.000 €. El aumento de 5.300 € limita el principal y los intereses se añaden (ADR 085). Solo se contrasta la base. El tipo y el máximo anual proceden del cuadro de porcentajes.",
       "checks": [
         {
           "scope": "PrimaryResidenceTransitionalDeduction",
@@ -2398,18 +2300,13 @@
             "housing_acquired_or_construction_amounts_paid_before_2013": true,
             "amounts_paid_in_the_period": 900000,
             "transitional_housing_deduction_rate": "0.075",
-            "maximum_annual_deduction_base": 904000
+            "maximum_annual_deduction_base": 904000,
+            "patrimony_at_period_start": 6070000,
+            "patrimony_at_period_end": 6600000,
+            "interest_and_financing_expenses": 100000
           },
           "expected": {
             "primary_residence_transitional_deduction_base": 630000
-          },
-          "observed_2026_12_29": {
-            "State_deductions": {
-              "primary_residence_transitional_deduction_base": {
-                "catala_cents": 900000,
-                "delta_cents": 270000
-              }
-            }
           }
         }
       ],
@@ -2601,7 +2498,7 @@
       ]
     }
   ],
-  "report_roles_2026_12_29": {
+  "registry_roles": {
     "W1-20": [],
     "IR25-06-FO": [
       "auditor"
