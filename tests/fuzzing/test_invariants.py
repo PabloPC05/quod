@@ -900,6 +900,41 @@ def test_donations_deduction_is_not_negative_with_a_negative_taxable_base(inputs
     assert cents(result.donations_deduction) >= 0
 
 
+@given(gen.primary_residence_transitional_deduction_inputs())
+def test_transitional_home_deduction_base_respects_the_patrimonial_limit(inputs):
+    """DT 18.ª.2 y art. 70.1 a 31-12-2012 (ADR 085): la base respeta los dos topes.
+
+    Con los tres datos patrimoniales presentes, la base coincide exactamente con
+    `min(base sin comprobación; max(0; aumento) + intereses y gastos de
+    financiación)`; con cualquiera de ellos ausente, con la base sin
+    comprobación (`min(cantidades; base máxima anual)`), que es el contrato de
+    «sin dato no cambia el importe y el llamador avisa». Todas las operaciones
+    son sumas, restas y `min`/`max` sobre céntimos, exactas en `money`, de modo
+    que la igualdad se afirma al céntimo. El aumento puede ser negativo
+    (patrimonio que disminuye): se acota en $0 antes de sumar los intereses,
+    que no entran en la comprobación.
+    """
+    result = gen.state_deductions.primary_residence_transitional_deduction(inputs)
+
+    amounts = cents(inputs.amounts_paid_in_the_period_in)
+    maximum = cents(inputs.maximum_annual_deduction_base_in)
+    base_before = min(amounts, maximum)
+    start = inputs.patrimony_at_period_start_in.value
+    end = inputs.patrimony_at_period_end_in.value
+    interest = inputs.interest_and_financing_expenses_in.value
+    if start is not None and end is not None and interest is not None:
+        limited = max(0, cents(end) - cents(start)) + max(0, cents(interest))
+        expected = min(base_before, limited)
+    else:
+        expected = base_before
+    base = cents(result.primary_residence_transitional_deduction_base)
+    assert base == expected
+    assert 0 <= base <= base_before
+    # La deducción es la base por el tipo (o $0 cuando falta algún requisito de
+    # la DT 18.ª.1), nunca negativa (ADR 003 §4.1).
+    assert cents(result.primary_residence_transitional_deduction) >= 0
+
+
 # --------------------------------------------------------------------------- #
 # Cuota íntegra estatal (arts. 56.2 y 62 a 66)
 # --------------------------------------------------------------------------- #

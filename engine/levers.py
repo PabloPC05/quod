@@ -498,7 +498,10 @@ def pre2013_mortgage_amortization(*, regular_payments_cents: int = 0) -> LeverSp
     """Amortización extraordinaria de hipoteca pre-2013, DT 18.ª LIRPF (art. 68.1 a 31-12-2012).
 
     Base máxima de deducción de 9.040 € anuales, **compartida** con las cuotas ordinarias del año
-    (``regular_payments_cents``): el dominio es lo que aún cabe en la base.
+    (``regular_payments_cents``): el dominio es lo que aún cabe en la base. La base efectiva
+    también queda limitada por la comprobación patrimonial del art. 70.1 en su redacción a
+    31-12-2012 (ADR 085): solo deduce lo que el aumento del patrimonio más los intereses
+    cubran, de modo que el dominio real puede ser menor que ``room`` si ese dato no se aporta.
     """
     if regular_payments_cents < 0:
         raise CatalogError(("`pre2013_mortgage_amortization`: las cuotas ordinarias no pueden ser negativas",))
@@ -514,6 +517,7 @@ def pre2013_mortgage_amortization(*, regular_payments_cents: int = 0) -> LeverSp
         preconditions=(
             "vivienda habitual adquirida (o cantidades satisfechas) antes de 1 de enero de 2013 y deducción practicada antes de esa fecha (DT 18.ª.1)",
             "obligación de presentar declaración (DT 18.ª.3)",
+            "comprobación patrimonial del art. 70.1 en su redacción a 31-12-2012 (ADR 085): patrimonio inicial y final depurados (art. 70.2) e intereses y gastos de financiación del período declarados en Case",
         ),
     )
 

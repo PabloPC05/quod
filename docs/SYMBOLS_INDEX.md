@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14502 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14518 |
 
 ## 1. Resumen por módulo
 
@@ -14653,8 +14653,8 @@ Dependencias: `Fiscal_types`
 
 **`PrimaryResidenceTransitionalDeduction2025`**
 
-- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `maximum_annual_deduction_base` (money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
-- internos: `any_transitional_route_available` (boolean), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
+- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `interest_and_financing_expenses` (optional of money), `maximum_annual_deduction_base` (money), `patrimony_at_period_end` (optional of money), `patrimony_at_period_start` (optional of money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
+- internos: `any_transitional_route_available` (boolean), `base_before_patrimonial_check` (money), `patrimonial_data_available` (boolean), `patrimonial_limit_binds` (boolean), `patrimonial_limited_base` (money), `patrimony_increase` (money), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
 - sub-scopes: —
 - salidas: `primary_residence_transitional_deduction` (money), `primary_residence_transitional_deduction_base` (money)
 
@@ -15501,8 +15501,8 @@ Dependencias: `Fiscal_types`
 
 **`PrimaryResidenceTransitionalDeduction`**
 
-- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `maximum_annual_deduction_base` (money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
-- internos: `any_transitional_route_available` (boolean), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
+- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `interest_and_financing_expenses` (optional of money), `maximum_annual_deduction_base` (money), `patrimony_at_period_end` (optional of money), `patrimony_at_period_start` (optional of money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
+- internos: `any_transitional_route_available` (boolean), `base_before_patrimonial_check` (money), `patrimonial_data_available` (boolean), `patrimonial_limit_binds` (boolean), `patrimonial_limited_base` (money), `patrimony_increase` (money), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
 - sub-scopes: —
 - salidas: `primary_residence_transitional_deduction` (money), `primary_residence_transitional_deduction_base` (money)
 

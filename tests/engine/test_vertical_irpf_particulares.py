@@ -110,6 +110,12 @@ def test_rentas_reducciones_y_deducciones_particulares_en_python_y_c(synthetic_c
         primary_residence_transitional_rate="0.15",
         transitional_home_eligible=True,
         transitional_deduction_practiced_before_2013=True,
+        # ADR 085: datos de la comprobación patrimonial con valores que no limitan
+        # (aumento de 1 M€ frente a 1.000 € satisfechos); ejercitan el paso de las
+        # entradas opcionales por la ruta sin cambiar ningún valor esperado.
+        primary_residence_transitional_patrimony_start_cents=0,
+        primary_residence_transitional_patrimony_end_cents=100_000_000,
+        primary_residence_transitional_interest_and_financing_expenses_cents=0,
         donations_base_cents=50_000,
         donations_effective_rate="0.4",
         donations_to_foundations_cents=10_000,

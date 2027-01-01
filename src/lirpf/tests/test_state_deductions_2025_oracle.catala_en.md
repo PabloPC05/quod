@@ -228,6 +228,9 @@ scope ResidenceDeductionCapMinusCentOracle_2025:
   definition result.amounts_paid_in_the_period equals $9,039.99
   definition result.transitional_housing_deduction_rate equals 0.075
   definition result.maximum_annual_deduction_base equals $9,040.00
+  definition result.patrimony_at_period_start equals Absent
+  definition result.patrimony_at_period_end equals Absent
+  definition result.interest_and_financing_expenses equals Absent
   assertion result.primary_residence_transitional_deduction_base = $9,039.99
   assertion result.primary_residence_transitional_deduction = $678.00
 ```
@@ -246,6 +249,9 @@ scope ResidenceDeductionAtCapOracle_2025:
   definition result.amounts_paid_in_the_period equals $9,040.00
   definition result.transitional_housing_deduction_rate equals 0.075
   definition result.maximum_annual_deduction_base equals $9,040.00
+  definition result.patrimony_at_period_start equals Absent
+  definition result.patrimony_at_period_end equals Absent
+  definition result.interest_and_financing_expenses equals Absent
   assertion result.primary_residence_transitional_deduction_base = $9,040.00
   assertion result.primary_residence_transitional_deduction = $678.00
 ```
@@ -264,6 +270,9 @@ scope ResidenceDeductionAboveCapOracle_2025:
   definition result.amounts_paid_in_the_period equals $9,040.01
   definition result.transitional_housing_deduction_rate equals 0.075
   definition result.maximum_annual_deduction_base equals $9,040.00
+  definition result.patrimony_at_period_start equals Absent
+  definition result.patrimony_at_period_end equals Absent
+  definition result.interest_and_financing_expenses equals Absent
   assertion result.primary_residence_transitional_deduction_base = $9,040.00
   assertion result.primary_residence_transitional_deduction = $678.00
 ```
@@ -282,6 +291,9 @@ scope ResidenceDeductionNoPriorEligibilityOracle_2025:
   definition result.amounts_paid_in_the_period equals $9,040.00
   definition result.transitional_housing_deduction_rate equals 0.075
   definition result.maximum_annual_deduction_base equals $9,040.00
+  definition result.patrimony_at_period_start equals Absent
+  definition result.patrimony_at_period_end equals Absent
+  definition result.interest_and_financing_expenses equals Absent
   assertion result.primary_residence_transitional_deduction = $0.00
 ```
 
