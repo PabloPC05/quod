@@ -211,8 +211,12 @@ def test_partial_exemption_nonproducing_assets_and_entity_condition():
                   assets_not_producing_irpf_cents=5_000_000, ip_tax_on_nonproducing_assets_cents=10_000)
     result = opt.optimize_wealth_shield(plan)
     assert result.exempt_cents == 45_000_000
+    # ADR 086: los excesos son 719.036 y 729.036 céntimos; ambos superan el tope
+    # íntegro 80 % × 729.036 = 583.228,8, redondeado a 583.229. La exclusión de
+    # 10.000 céntimos minoraba el antiguo tope parcial a 575.229, pero no este.
     assert (result.curve[0].without_exemption.ip_reduction_cents
-            < opt.optimize_wealth_shield(shield()).curve[0].without_exemption.ip_reduction_cents)
+            == 583_229
+            == opt.optimize_wealth_shield(shield()).curve[0].without_exemption.ip_reduction_cents)
     assert not opt.optimize_wealth_shield(replace(plan, asset_management_days=91)).eligible
 
 

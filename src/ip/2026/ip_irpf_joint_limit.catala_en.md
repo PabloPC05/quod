@@ -106,14 +106,24 @@ scope IpIrpfJointLimit:
   definition quotas_considered equals adjusted_quotas
   definition excess_amount equals Money.max of $0, (quotas_considered - limit_amount)
 
+  # La letra b) excluye los bienes improductivos de quotas_considered, pero la letra c) aplica
+  # el tope del 80 % a la cuota íntegra que se reduce (ADR 086). En tributación conjunta esta
+  # base es la suma de las cuotas íntegras familiares del art. 31.dos.
   label maximum_ip_reduction_art_31_1_c
   definition reduction_amount_decimal equals
-    Decimal.min of (decimal of excess_amount),
-      (80% * (decimal of adjusted_ip_gross_tax))
+    if joint_filing_in_family_unit
+    then
+      Decimal.min of (decimal of excess_amount),
+        (80% * (decimal of (Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
+            Money.max of $0, family_ip_quota))))
+    else
+      Decimal.min of (decimal of excess_amount),
+        (80% * (decimal of (Money.max of $0, ip_gross_tax)))
   definition reduction_amount equals money of reduction_amount_decimal
 
-  # Para tributación conjunta, la cuota de cada sujeto se prorratea según su cuota íntegra
-  # individual respecto de la suma familiar recibida (art. 31.dos).
+  # En tributación individual, reduction_share es la fracción de la cuota íntegra total que se
+  # reduce. En tributación conjunta es la participación de la cuota íntegra individual en la
+  # familiar, usada para prorratear la reducción (art. 31.dos y ADR 086).
   definition reduction_share equals
     if joint_filing_in_family_unit
     then
@@ -125,9 +135,9 @@ scope IpIrpfJointLimit:
           / (decimal of (Money.sum of (map each family_ip_quota among family_unit_ip_gross_tax to
               Money.max of $0, family_ip_quota)))
     else
-      if adjusted_ip_gross_tax = $0
+      if Money.max of $0, ip_gross_tax = $0
       then 0.0
-      else reduction_amount_decimal / (decimal of adjusted_ip_gross_tax)
+      else reduction_amount_decimal / (decimal of (Money.max of $0, ip_gross_tax))
 
   definition net_gross_tax equals
     if joint_filing_in_family_unit
