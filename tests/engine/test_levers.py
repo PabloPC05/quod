@@ -154,6 +154,18 @@ class LimitsTest(unittest.TestCase):
         spec = lv.pension_plan_contribution(employer_contribution_cents=100_000)
         self.assertEqual(spec.breakpoints_cents, (50_000, spec.max_value))  # 1.500 € - 1.000 € de la empresa
 
+    def test_planes_de_pensiones_treinta_por_ciento_tope_del_total(self):
+        # ADR 088 (criterio AEAT): el 30 % es tope del total, no se suma a la letra b)
+        # incrementada. Rendimientos de 6.000 € (30 % = 1.800 €) y contribución empresarial de
+        # 400 € (incremento de 400 + 1.000 = 1.400 €): el límite es min(1.800; 1.500 + 1.400)
+        # = 1.800 €; la lectura anterior daría min(1.800; 1.500) + 1.400 = 2.900 €.
+        self.assertEqual(
+            lv.pension_plan_limit_cents(
+                net_work_and_activity_income_cents=600_000, employer_contribution_cents=40_000
+            ),
+            180_000,
+        )
+
     def test_retribucion_flexible(self):
         spec = lv.flexible_compensation()
         self.assertEqual(spec.max_value, 50_000 + 150_000)  # 500 € de seguro + 1.500 € de transporte

@@ -6,11 +6,11 @@
 
 ## 0. Cobertura
 
-`PensionPlanReductionLimit` (arts. 51.5 a 51.7, 52.1, 53.1 y 54.1 LIRPF y arts. 49 a 51 RIRPF): el 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas y los 1.500 euros anuales del art. 52.1.a) y b); el cuadro de la aportación máxima del trabajador y la regla del multiplicador 1 por encima de 60.000 euros (art. 52.1.1.º); los incrementos de 8.500 y 4.250 euros y su tope conjunto (art. 52.1 y 1.2.º); el límite propio e independiente de 5.000 euros de las primas a seguros colectivos de dependencia satisfechas por la empresa y el de 1.500 euros de las primas de dependencia (art. 51.5); el umbral de 8.000 euros de rentas del cónyuge y el límite de 1.000 euros (art. 51.7); los límites de 10.000 y 24.250 euros y el orden y reparto proporcional de los límites conjuntos (arts. 53.1 y 54.1); y la imputación de las aportaciones de ejercicios anteriores (arts. 52.2 y 51 RIRPF).
+`PensionPlanReductionLimit` (arts. 51.5 a 51.7, 52.1, 53.1 y 54.1 LIRPF y arts. 49 a 51 RIRPF): el 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas y los 1.500 euros anuales del art. 52.1.a) y b); el cuadro de la aportación máxima del trabajador y la regla del multiplicador 1 por encima de 60.000 euros (art. 52.1.1.º); los incrementos de 8.500 y 4.250 euros y su tope conjunto (art. 52.1 y 1.2.º); el tope de 5.000 euros de las primas a seguros colectivos de dependencia satisfechas por la empresa, dentro del 30 por 100 según el criterio de la AEAT (ADR 088, sección 1.bis), y el de 1.500 euros de las primas de dependencia (art. 51.5); el umbral de 8.000 euros de rentas del cónyuge y el límite de 1.000 euros (art. 51.7); los límites de 10.000 y 24.250 euros y el orden y reparto proporcional de los límites conjuntos (arts. 53.1 y 54.1); y la imputación de las aportaciones de ejercicios anteriores (arts. 52.2 y 51 RIRPF).
 
 `TaxableBases` (art. 50): el orden de las reducciones del apartado 1, la base que no puede resultar negativa, el reparto de la reducción por tributación conjunta con carácter previo y el remanente de la reducción del art. 55 que minora la base imponible del ahorro. La base imponible general puede ser negativa (art. 48.a): el apartado 10 fija que las reducciones se limitan a su parte positiva y que la base negativa se publica intacta para que el art. 50.3 la compense en los cuatro años siguientes.
 
-Cada umbral `u` del texto se prueba en `0`, `u - 0.01`, `u` y `u + 0.01`. Los importes fijos del texto (8.500, 4.250, 5.000) se prueban por sus combinaciones y su tope. El 30 por 100 se redondea a céntimos antes de compararse con 1.500 euros (`docs/CATALA_1X_SPEC.md` §6), así que el cruce de los 5.000 euros de rendimientos se prueba con los rendimientos que dan 1.499,99 y 1.500,00 euros de límite.
+Cada umbral `u` del texto se prueba en `0`, `u - 0.01`, `u` y `u + 0.01`. Los importes fijos del texto (8.500, 4.250, 5.000) se prueban por sus combinaciones y su tope. El 30 por 100 se redondea a céntimos antes de compararse con 1.500 euros (`docs/CATALA_1X_SPEC.md` §6), así que el cruce de los 5.000 euros de rendimientos se prueba con los rendimientos que dan 1.499,99 y 1.500,00 euros de límite. El criterio de la AEAT sobre el tope del 30 por 100 (ADR 088) se prueba en la sección 1.bis: el ejemplo del Manual práctico de Renta, las fronteras del 30 % frente a 1.500 euros más incrementos, los rendimientos cero, la prima colectiva con y sin margen del 30 % y los rendimientos altos.
 
 
 ## 1. Límite máximo conjunto del art. 52.1
@@ -189,6 +189,253 @@ scope Test_Aportacion_Above_Limit_2025:
   assertion unit.prevision_social_reduction = $1,500.00
 ```
 
+## 1.bis. Criterio de la AEAT sobre el tope del 30 por 100 (ADR 088)
+
+El art. 52.1 admite dos lecturas («la menor de a) el 30 por 100 y b) 1.500 euros. Este límite se incrementará en…»). Quod adopta el criterio de la AEAT del ADR 088: el límite máximo conjunto es `min(30 % de los rendimientos, 1.500 + incrementos)` y la prima colectiva de dependencia de la empresa se reduce dentro del 30 por 100 que queda libre, con su tope propio de 5.000 euros. Estos tests fijan ese criterio; los valores se han recalculado a mano sobre el texto del precepto y sobre el ejemplo publicado por la AEAT.
+
+```catala
+#[test]
+declaration scope Test_Aeat_Manual_Example_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Aeat_Manual_Example_2025:
+  # Ejemplo «Aportaciones a sistemas de previsión social» (don S.M.G., retribución flexible)
+  # del Manual práctico de Renta de la AEAT, capítulo 13:
+  # https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c13-determinacion-renta-contribuyente-sujeta-gravamen/reducciones-base-imponible-general/reducciones-aportaciones-contribuciones-sistemas-prevision-social/normas-comunes-aplicables-aportaciones-sistemas-social/ejemplo-aportaciones-sistemas-prevision-social.html
+  # Rendimientos netos 30.500 € (30 % = 9.150 €); contribución empresarial 1.400 €; aportación
+  # del trabajador al mismo instrumento 2.300 € (cuadro: 1.250 + 0,25 × (1.400 − 500) = 1.475 €);
+  # aportaciones al plan 4.200 € (500 + 1.400 + 2.300); prima colectiva 1.000 €; excesos de 2024
+  # 5.000 € (3.500 del plan + 1.500 de la prima). La AEAT limita el conjunto a 9.150 €, reduce
+  # primero los 5.000 € arrastrados, reparten los 4.150 € restantes a las aportaciones del plan
+  # y dejan la prima en 0 € (remanente trasladable, art. 52.2).
+  definition unit.net_employment_and_business_income equals $30,500.00
+  definition unit.business_contributions equals $1,400.00
+  definition unit.employee_contributions_to_same_instrument equals $2,300.00
+  definition unit.gross_employment_income_from_contributing_employer equals $35,000.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $4,200.00
+  definition unit.carried_forward_contributions equals $5,000.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $1,000.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $9,150.00
+  assertion unit.employee_contribution_cap = $1,475.00
+  assertion unit.applicable_increases = $8,500.00
+  assertion unit.prevision_social_limit = $9,150.00
+  assertion unit.reduction_applied_to_carried_forward_contributions = $5,000.00
+  assertion unit.reduction_applied_to_current_year_contributions = $4,150.00
+  assertion unit.prevision_social_reduction = $9,150.00
+  assertion unit.company_collective_dependency_premium_reduction = $0.00
+  assertion unit.total_prevision_social_reduction = $9,150.00
+```
+```catala
+#[test]
+declaration scope Test_Incremented_Limit_Percentage_Below_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Incremented_Limit_Percentage_Below_2025:
+  # Frontera inferior de la letra b) incrementada (1.500 + 8.500 = 10.000 €): el 30 % queda
+  # por debajo y es el que manda. 33.333,30 × 30 % = 9.999,99 € exactos.
+  definition unit.net_employment_and_business_income equals $33,333.30
+  definition unit.business_contributions equals $1,000.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $0.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $0.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $9,999.99
+  assertion unit.applicable_increases = $8,500.00
+  assertion unit.prevision_social_limit = $9,999.99
+```
+```catala
+#[test]
+declaration scope Test_Incremented_Limit_Percentage_At_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Incremented_Limit_Percentage_At_2025:
+  # Frontera exacta: 33.333,33 × 30 % = 9.999,999 €, que `money` redondea a 10.000,00 €;
+  # el límite conjunto es 10.000,00 € por cualquiera de las dos cantidades.
+  definition unit.net_employment_and_business_income equals $33,333.33
+  definition unit.business_contributions equals $1,000.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $0.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $0.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $10,000.00
+  assertion unit.applicable_increases = $8,500.00
+  assertion unit.prevision_social_limit = $10,000.00
+```
+```catala
+#[test]
+declaration scope Test_Incremented_Limit_Percentage_Above_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Incremented_Limit_Percentage_Above_2025:
+  # Frontera superior: 33.333,37 × 30 % = 10.000,011 €, redondeado a 10.000,01 €; manda la
+  # letra b) incrementada (10.000,00 €), no la suma de la lectura anterior (10.000,00 € también
+  # aquí, pero por min(10.000,01; 10.000,00) y no por 1.500,00 + 8.500,00).
+  definition unit.net_employment_and_business_income equals $33,333.37
+  definition unit.business_contributions equals $1,000.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $0.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $0.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $10,000.01
+  assertion unit.applicable_increases = $8,500.00
+  assertion unit.prevision_social_limit = $10,000.00
+```
+```catala
+#[test]
+declaration scope Test_Zero_Income_With_Increases_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Zero_Income_With_Increases_2025:
+  # Rendimientos cero con incremento de 8.500 €: el 30 % es 0 € y topes el total, así que no
+  # se reduce nada (la lectura anterior daría min(0; 1.500) + 8.500 = 8.500 € de límite).
+  definition unit.net_employment_and_business_income equals $0.00
+  definition unit.business_contributions equals $1,000.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $2,000.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $0.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $0.00
+  assertion unit.applicable_increases = $8,500.00
+  assertion unit.prevision_social_limit = $0.00
+  assertion unit.prevision_social_reduction = $0.00
+```
+```catala
+#[test]
+declaration scope Test_Company_Premium_With_Percentage_Room_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Company_Premium_With_Percentage_Room_2025:
+  # Prima colectiva con margen del 30 %: 30.000 € de rendimientos dan 9.000 € de tope y no hay
+  # otras reducciones, así que la prima de 1.000 € se reduce entera dentro de su tope de 5.000 €.
+  definition unit.net_employment_and_business_income equals $30,000.00
+  definition unit.business_contributions equals $0.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $0.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $1,000.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.company_collective_dependency_premium_reduction = $1,000.00
+  assertion unit.total_prevision_social_reduction = $1,000.00
+```
+```catala
+#[test]
+declaration scope Test_Company_Premium_Without_Percentage_Room_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_Company_Premium_Without_Percentage_Room_2025:
+  # Prima colectiva sin margen del 30 %: 5.000 € de rendimientos dan 1.500 € de tope, que las
+  # aportaciones del plan agotan; la prima queda en 0 € (la lectura anterior la reducía aparte:
+  # 1.000 € de prima y 2.500 € de total).
+  definition unit.net_employment_and_business_income equals $5,000.00
+  definition unit.business_contributions equals $0.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $2,000.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $1,000.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.prevision_social_limit = $1,500.00
+  assertion unit.prevision_social_reduction = $1,500.00
+  assertion unit.company_collective_dependency_premium_reduction = $0.00
+  assertion unit.total_prevision_social_reduction = $1,500.00
+```
+```catala
+#[test]
+declaration scope Test_High_Income_Result_Unchanged_2025:
+  output unit scope Tax_base_reductions_2025.PensionPlanReductionLimit2025
+
+scope Test_High_Income_Result_Unchanged_2025:
+  # Rendimientos altos: con 100.000 € el 30 % son 30.000 €, por encima de la letra b)
+  # incrementada (10.000 €), así que el resultado no cambia respecto de la lectura anterior
+  # (min(30.000; 1.500) + 8.500 = 10.000 € = min(30.000; 10.000)).
+  definition unit.net_employment_and_business_income equals $100,000.00
+  definition unit.business_contributions equals $1,000.00
+  definition unit.employee_contributions_to_same_instrument equals $0.00
+  definition unit.gross_employment_income_from_contributing_employer equals $0.00
+  definition unit.sectoral_and_own_business_plan_contributions equals $0.00
+  definition unit.pension_plan_contributions equals $12,000.00
+  definition unit.carried_forward_contributions equals $0.00
+  definition unit.dependency_insurance_premiums equals $0.00
+  definition unit.company_collective_dependency_premiums equals $0.00
+  definition unit.spouse_prevision_social_contributions equals $0.00
+  definition unit.spouse_net_employment_and_business_income equals $0.00
+  definition unit.disability_plan_contributions_by_taxpayer equals $0.00
+  definition unit.disability_plan_contributions_by_related_persons equals $0.00
+  definition unit.other_declarants_disability_plan_reductions equals $0.00
+  definition unit.protected_patrimony_contributions equals $0.00
+  definition unit.other_declarants_protected_patrimony_reductions equals $0.00
+  assertion unit.net_income_percentage_limit = $30,000.00
+  assertion unit.applicable_increases = $8,500.00
+  assertion unit.prevision_social_limit = $10,000.00
+  assertion unit.prevision_social_reduction = $10,000.00
+```
+
 ## 2. Cuadro de la aportación máxima del trabajador y multiplicador 1 (art. 52.1.1.º)
 
 ```catala
@@ -240,7 +487,10 @@ scope Test_Employee_Cap_At_500_2025:
   definition unit.other_declarants_protected_patrimony_reductions equals $0.00
   assertion unit.employee_contribution_cap = $1,250.00
   assertion unit.applicable_increases = $8,500.00
-  assertion unit.prevision_social_limit = $10,000.00
+  # ADR 088 (criterio AEAT): con rendimientos de 30.000,00 € el 30 % son 9.000,00 € y la letra b)
+  # incrementada es 1.500,00 + 8.500,00 = 10.000,00 €; el límite conjunto es el menor, 9.000,00 €
+  # (antes se sumaban los incrementos después del mínimo: 1.500,00 + 8.500,00 = 10.000,00 €).
+  assertion unit.prevision_social_limit = $9,000.00
 ```
 ```catala
 #[test]
@@ -388,7 +638,10 @@ scope Test_Increase_Only_Company_Contribution_2025:
   definition unit.protected_patrimony_contributions equals $0.00
   definition unit.other_declarants_protected_patrimony_reductions equals $0.00
   assertion unit.applicable_increases = $8,500.00
-  assertion unit.prevision_social_limit = $10,000.00
+  # ADR 088 (criterio AEAT): con rendimientos de 30.000,00 € el 30 % son 9.000,00 € y la letra b)
+  # incrementada es 1.500,00 + 8.500,00 = 10.000,00 €; el límite conjunto es el menor, 9.000,00 €
+  # (antes se sumaban los incrementos después del mínimo: 1.500,00 + 8.500,00 = 10.000,00 €).
+  assertion unit.prevision_social_limit = $9,000.00
 ```
 ```catala
 #[test]
@@ -438,7 +691,10 @@ scope Test_Increases_Capped_At_8500_2025:
   definition unit.protected_patrimony_contributions equals $0.00
   definition unit.other_declarants_protected_patrimony_reductions equals $0.00
   assertion unit.applicable_increases = $8,500.00
-  assertion unit.prevision_social_limit = $10,000.00
+  # ADR 088 (criterio AEAT): con rendimientos de 30.000,00 € el 30 % son 9.000,00 € y la letra b)
+  # incrementada es 1.500,00 + 8.500,00 = 10.000,00 €; el límite conjunto es el menor, 9.000,00 €
+  # (antes se sumaban los incrementos después del mínimo: 1.500,00 + 8.500,00 = 10.000,00 €).
+  assertion unit.prevision_social_limit = $9,000.00
 ```
 
 ## 4. Primas de dependencia y seguros colectivos (arts. 51.5 y 52.1, último párrafo)
