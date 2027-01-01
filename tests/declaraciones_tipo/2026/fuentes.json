@@ -1,0 +1,50 @@
+{
+  "tipo": "fuentes",
+  "ejercicio": 2026,
+  "fuentes": {
+    "lirpf": {
+      "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+      "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+    },
+    "lirpf2012": {
+      "ruta": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md",
+      "sha256": "dde96e230ae816d947ecfbb27808809a49d229e373731ccdb1f8d4f256d1f9b8"
+    },
+    "ley49": {
+      "ruta": "sources/aux/2026/BOE-A-2002-25039.md",
+      "sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d"
+    },
+    "lgt": {
+      "ruta": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3"
+    },
+    "rirpf": {
+      "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md",
+      "sha256": "331c1a61a17efb2813807b8a288ce7a2583ca0ad7e900906ee1108742be84be4"
+    },
+    "madrid": {
+      "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+    },
+    "galicia": {
+      "ruta": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3"
+    },
+    "andalucia": {
+      "ruta": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+    },
+    "url_ley40": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21052&p=20230509"
+    },
+    "url_aeat_rdl29": {
+      "url": "https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026/real-decreto-ley-29-2026.html"
+    },
+    "url_rdl29": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823"
+    },
+    "url_convalidacion": {
+      "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-23755"
+    }
+  }
+}
