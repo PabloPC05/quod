@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14518 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14520 |
 
 ## 1. Resumen por módulo
 
@@ -14340,7 +14340,7 @@ Dependencias: `Fiscal_types`
 
 **`InKindValuation2025`**
 
-- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass2025), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
+- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass2025), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_private_use_share` (decimal), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
 - internos: `catastral_base_amount` (decimal), `catastral_value_percentage` (decimal), `company_shares_exempt_limit` (money), `health_insurance_exempt_limit` (money), `housing_valuation` (money), `statutory_exempt_amount` (money), `vehicle_use_base` (money), `vehicle_valuation` (money)
 - sub-scopes: —
 - salidas: `exempt_amount` (money), `gross_value` (money), `taxable_in_kind_income` (money), `valuation_amount` (money)
@@ -15098,7 +15098,7 @@ Dependencias: `Fiscal_types`
 
 **`InKindValuation`**
 
-- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
+- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_private_use_share` (decimal), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
 - internos: `catastral_base_amount` (money), `catastral_value_percentage` (decimal), `company_shares_exempt_limit` (money), `health_insurance_exempt_limit` (money), `housing_valuation` (money), `statutory_exempt_amount` (money), `vehicle_use_base` (money), `vehicle_valuation` (money)
 - sub-scopes: —
 - salidas: `exempt_amount` (money), `gross_value` (money), `taxable_in_kind_income` (money), `valuation_amount` (money)

@@ -73,6 +73,7 @@
         "vehicle_owned_by_payer": false,
         "vehicle_market_value_as_new": 0,
         "vehicle_valuation_reduction_rate": "0",
+        "vehicle_private_use_share": "1",
         "interest_paid": 0,
         "legal_interest_amount": 0,
         "meal_allowance_days": 0,
@@ -86,6 +87,7 @@
       "types": {
         "income_class": "InKindEmploymentIncomeClass",
         "vehicle_valuation_reduction_rate": "decimal",
+        "vehicle_private_use_share": "decimal",
         "meal_allowance_days": "integer",
         "insured_persons": "integer",
         "insured_disabled_persons": "integer"
@@ -647,6 +649,42 @@
           },
           "chain": {
             "in_kind_income": "taxable_in_kind_income"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehiculo-uso-mixto",
+      "chapter": 3,
+      "section": "Entrega o utilización de vehículos automóviles. Ejemplo 1",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimientos-trabajo-especie/computo-rendimientos-trabajo-especie/reglas-especiales/entrega-utilizacion-vehiculos-automoviles.html",
+      "literal": [
+        "(20% s/30.000) = 6.000,00",
+        "(20% s/6.000) = 1.200",
+        "(4.800 x 70%) = 3.360",
+        "( 3.360 + 1.300 ) = 4.660"
+      ],
+      "notes": "Vehículo de la empresa con un 30 % de uso laboral. Solo es renta en especie la disponibilidad para fines particulares (ADR 089). Ingreso a cuenta no repercutido.",
+      "checks": [
+        {
+          "scope": "InKindValuation",
+          "inputs": {
+            "income_class": "VehicleUse",
+            "amount_satisfied_by_payer": 0,
+            "catastral_value": 0,
+            "catastral_value_available": false,
+            "catastral_value_revised_last_ten_years": false,
+            "remaining_employment_compensations": 0,
+            "vehicle_acquisition_cost": 3000000,
+            "vehicle_owned_by_payer": true,
+            "vehicle_valuation_reduction_rate": "0.20",
+            "vehicle_private_use_share": "0.70",
+            "withholding_on_account": 130000,
+            "withholding_repercutido_to_recipient": false
+          },
+          "expected": {
+            "valuation_amount": 336000,
+            "taxable_in_kind_income": 466000
           }
         }
       ]

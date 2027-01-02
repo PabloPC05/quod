@@ -154,6 +154,7 @@ scope MedicalInsuranceExemptionOracle_2025:
   definition result.vehicle_owned_by_payer equals false
   definition result.vehicle_market_value_as_new equals $0.00
   definition result.vehicle_valuation_reduction_rate equals 0.00
+  definition result.vehicle_private_use_share equals 1.0
   definition result.interest_paid equals $0.00
   definition result.legal_interest_amount equals $0.00
   definition result.meal_allowance_days equals 0
@@ -189,6 +190,7 @@ scope PublicTransportExemptionOracle_2025:
   definition result.vehicle_owned_by_payer equals false
   definition result.vehicle_market_value_as_new equals $0.00
   definition result.vehicle_valuation_reduction_rate equals 0.00
+  definition result.vehicle_private_use_share equals 1.0
   definition result.interest_paid equals $0.00
   definition result.legal_interest_amount equals $0.00
   definition result.meal_allowance_days equals 0
@@ -224,6 +226,7 @@ scope MealVoucherExemptionOracle_2025:
   definition result.vehicle_owned_by_payer equals false
   definition result.vehicle_market_value_as_new equals $0.00
   definition result.vehicle_valuation_reduction_rate equals 0.00
+  definition result.vehicle_private_use_share equals 1.0
   definition result.interest_paid equals $0.00
   definition result.legal_interest_amount equals $0.00
   definition result.meal_allowance_days equals 20
@@ -263,6 +266,7 @@ scope InKindExemptionCapOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -293,6 +297,7 @@ scope InKindExemptionCapOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -323,6 +328,7 @@ scope InKindExemptionCapOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -353,6 +359,7 @@ scope InKindExemptionCapOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -398,6 +405,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -428,6 +436,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -458,6 +467,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -488,6 +498,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -518,6 +529,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -548,6 +560,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -578,6 +591,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0
@@ -608,6 +622,7 @@ scope CompanySharesExemptionCapsOracle_2025:
     -- vehicle_owned_by_payer: false
     -- vehicle_market_value_as_new: $0.00
     -- vehicle_valuation_reduction_rate: 0.00
+    -- vehicle_private_use_share: 1.0
     -- interest_paid: $0.00
     -- legal_interest_amount: $0.00
     -- meal_allowance_days: 0

@@ -133,10 +133,10 @@ def _modules(case):
 
 
 def test_fuentes():
-    assert DATA["exercise"] == 2025 and len(CASES) == len(DATA["cases"]) == 36
+    assert DATA["exercise"] == 2025 and len(CASES) == len(DATA["cases"]) == 37
     assert {m for case in CASES.values() for m in _modules(case)} == DATA["tickets"].keys()
     assert len(DATA["tickets"]) == 28
-    assert sum(len(_modules(c)) for c in CASES.values()) == 90
+    assert sum(len(_modules(c)) for c in CASES.values()) == 92
     assert len({(c["url"], c["section"]) for c in CASES.values()}) == len(CASES)
     for case in CASES.values():
         assert case["url"].startswith(AEAT + f"c{case['chapter']:02}-")

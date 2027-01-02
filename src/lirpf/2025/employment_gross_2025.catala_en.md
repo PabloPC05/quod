@@ -405,6 +405,8 @@ declaration scope InKindValuation2025:
   input vehicle_owned_by_payer content boolean
   input vehicle_market_value_as_new content money
   input vehicle_valuation_reduction_rate content decimal
+  # Art. 42.1: cuota (0 a 1) de disponibilidad del vehículo para fines particulares.
+  input vehicle_private_use_share content decimal
   input interest_paid content money
   input legal_interest_amount content money
   input meal_allowance_days content integer
@@ -455,7 +457,9 @@ scope InKindValuation2025:
   # Art. 43.1.1.º b): en el uso, el 20 por ciento anual del coste de adquisición, o de su
   # valor de mercado como nuevo si el vehículo no es del pagador; la valoración se puede
   # reducir hasta en un 30 por ciento (art. 48 bis RIRPF, fuera del alcance del ticket: el
-  # porcentaje entra como entrada y se acota al máximo legal).
+  # porcentaje entra como entrada y se acota al máximo legal). Art. 42.1: solo es renta en
+  # especie la utilización «para fines particulares», así que la valoración anual se
+  # multiplica por la cuota de disponibilidad particular (ADR 089).
   definition vehicle_use_base equals
     if vehicle_owned_by_payer then vehicle_acquisition_cost
     else vehicle_market_value_as_new
@@ -463,7 +467,8 @@ scope InKindValuation2025:
   label vehicle_valuation_art_43_1_1_b
   definition vehicle_valuation equals
     money of ((decimal of vehicle_use_base) * 20%
-      * (1.0 - (Decimal.min of vehicle_valuation_reduction_rate, 30%)))
+      * (1.0 - (Decimal.min of vehicle_valuation_reduction_rate, 30%))
+      * vehicle_private_use_share)
 
   # Art. 43.1.1.º: valoración de cada clase de renta en especie. Las letras d) y e) se
   # agrupan en "por el coste o el importe satisfecho por el pagador".
@@ -595,8 +600,11 @@ scope InKindValuation2025:
    límites del art. 42.3 se refieren a las cuantías satisfechas por el pagador.
 5. **Rendimientos mixtos.** Las exenciones del art. 42.3 se aplican por clase de renta; un
    mismo trabajador con varias rentas en especie llama al *scope* una vez por renta.
-6. **Prorrateo del vehículo.** El art. 43.1.1.º b) dice «20 por ciento anual»; el texto
-   fijado no contiene regla de prorrateo por días, así que no se modela ninguna.
+6. **Uso mixto del vehículo (ADR 089).** `vehicle_private_use_share` es la parte de la
+   disponibilidad del vehículo para fines particulares, entre 0 y 1; la aporta quien llama y
+   vale 1 si la cesión es íntegramente particular. El art. 43.1.1.º b) dice «20 por ciento
+   anual» y el texto fijado no contiene regla de prorrateo por días, así que no se modela
+   ninguna.
 7. **Art. 42.3.f), párrafo 2.º.** Se modela solo el límite de 50.000 euros de la empresa
    emergente; el resto de sus requisitos (política retributiva general, momento de la
    concesión de la opción) son hechos que aporta quien llama.

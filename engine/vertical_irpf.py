@@ -508,6 +508,7 @@ def assess_with_savings(
                 acquisition_value=_zero(), remaining_employment_compensations=vc.money(employment_cents),
                 vehicle_acquisition_cost=_zero(), vehicle_owned_by_payer=vc.boolean(False),
                 vehicle_market_value_as_new=_zero(), vehicle_valuation_reduction_rate=vc.decimal("0"),
+                vehicle_private_use_share=vc.decimal("1"),
                 interest_paid=_zero(), legal_interest_amount=_zero(), meal_allowance_days=vc.integer(0),
                 insured_persons=vc.integer(insured), insured_disabled_persons=vc.integer(disabled),
                 company_is_emerging_startup=vc.boolean(False), offer_extended_to_all_employees=vc.boolean(False),

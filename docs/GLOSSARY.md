@@ -347,6 +347,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | Término BOE / AEAT | Identificador Catala | Artículo |
 | :--- | :--- | :--- |
 | Precio, contraprestación o valor de la adquisición | `acquisition_value` | Art. 43.1.1.º a), párrafo 3.º |
+| Disponibilidad del vehículo para fines particulares (cuota de 0 a 1) | `vehicle_private_use_share` | Arts. 42.1 y 43.1.1.º b) (ADR 089) |
 
 #### Nota para el Integrador
 
