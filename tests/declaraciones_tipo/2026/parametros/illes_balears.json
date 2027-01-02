@@ -1,0 +1,283 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "illes_balears",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_illes_balears": [
+      [
+        0,
+        0,
+        1000000,
+        900
+      ],
+      [
+        1000000,
+        90000,
+        1800000,
+        1125
+      ],
+      [
+        1800000,
+        180000,
+        3000000,
+        1425
+      ],
+      [
+        3000000,
+        351000,
+        4800000,
+        1750
+      ],
+      [
+        4800000,
+        666000,
+        7000000,
+        1900
+      ],
+      [
+        7000000,
+        1084000,
+        9000000,
+        2175
+      ],
+      [
+        9000000,
+        1519000,
+        12000000,
+        2275
+      ],
+      [
+        12000000,
+        2201500,
+        17500000,
+        2375
+      ],
+      [
+        17500000,
+        3507750,
+        null,
+        2475
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "ib_art2_pct": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 2 DL 1/2014: incremento del 10 % (1000 cpp) de los mínimos de las letras a) a d)",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 3 bis.1 DL 1/2014: 15 % de los importes satisfechos (1500 cpp)",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_max": {
+      "valor": 53000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.1 DL 1/2014: máximo de 530 € anuales",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_tipo_ap3": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 3 bis.3 DL 1/2014: 20 % cuando el contribuyente es menor de 30 años, tiene discapacidad >=33 %, derecho al mínimo por discapacidad de ascendientes o descendientes, familia numerosa o monoparental, o autónomo >=183 días (2000 cpp)",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_max_ap3": {
+      "valor": 65000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.3 DL 1/2014: máximo de 650 € anuales en los supuestos del apartado 3",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.2 DL 1/2014: base imponible total <= 33.000 € en tributación individual",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_bi_max_conj": {
+      "valor": 5280000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.2 DL 1/2014: base imponible total <= 52.800 € en tributación conjunta",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 3 bis.1 DL 1/2014: menores de 36 años (o mayores de 65 sin actividad)",
+      "fuente": "illes_balears"
+    },
+    "ib_3bis_edad_ap3": {
+      "valor": 30,
+      "unidad": "anios",
+      "articulo": "Art. 3 bis.3 DL 1/2014: menor de 30 años (supuesto del 20 %/650 €)",
+      "fuente": "illes_balears"
+    },
+    "ib_6ter_primer_hijo": {
+      "valor": 90000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 ter.1.a) DL 1/2014: 900 € por el primer hijo nacido en el período",
+      "fuente": "illes_balears"
+    },
+    "ib_6ter_segundo_hijo": {
+      "valor": 120000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 ter.1.b) DL 1/2014: 1.200 € por el segundo hijo",
+      "fuente": "illes_balears"
+    },
+    "ib_6ter_tercer_hijo": {
+      "valor": 150000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 ter.1.c) DL 1/2014: 1.500 € por el tercer hijo",
+      "fuente": "illes_balears"
+    },
+    "ib_6ter_bi_max_ind": {
+      "valor": 5280000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 ter.3.b) DL 1/2014 (literal): base imponible total <= 52.800 € en tributación individual (el texto invierte el patrón habitual 33.000/52.800; ver dudas/illes_balears.md)",
+      "fuente": "illes_balears"
+    },
+    "ib_6ter_bi_max_conj": {
+      "valor": 8448000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 ter.3.b) DL 1/2014 (literal): base imponible total <= 84.480 € en tributación conjunta",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_tipo": {
+      "valor": 4000,
+      "unidad": "cpp",
+      "articulo": "Art. 6 bis.1 DL 1/2014: 40 % de los gastos de conciliación de menores de 6 años (4000 cpp)",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_max": {
+      "valor": 66000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 bis.1 DL 1/2014: límite de 660 €",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_tipo_ap6": {
+      "valor": 5000,
+      "unidad": "cpp",
+      "articulo": "Art. 6 bis.6 DL 1/2014: 50 % cuando el contribuyente es menor de 36 años, tiene discapacidad >=33 %, mínimo por discapacidad de ascendientes/descendientes, familia numerosa o monoparental, o autónomo >=183 días (5000 cpp)",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_max_ap6": {
+      "valor": 90000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 bis.6 DL 1/2014: máximo de 900 € anuales en los supuestos del apartado 6",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 bis.2.b) DL 1/2014: base imponible total <= 33.000 € en tributación individual",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_edad_ap6": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 6 bis.6 DL 1/2014: menor de 36 años (supuesto del 50 %/900 €)",
+      "fuente": "illes_balears"
+    },
+    "ib_6bis_dias_anio": {
+      "valor": 365,
+      "unidad": "unidades",
+      "articulo": "Art. 6 bis.5 DL 1/2014: el límite se prorratea por los días del año natural (2026: 365 días)",
+      "fuente": "illes_balears"
+    },
+    "ib_art6_cuantia_33_65": {
+      "valor": 8800,
+      "unidad": "centimos",
+      "articulo": "Art. 6.1.a) DL 1/2014: 88 € por persona con minusvalía física o sensorial de grado >=33 % y <65 %",
+      "fuente": "illes_balears"
+    },
+    "ib_art6_cuantia_65": {
+      "valor": 16500,
+      "unidad": "centimos",
+      "articulo": "Art. 6.1.b) y c) DL 1/2014: 165 € (grado >=65 % o psíquica >=33 %)",
+      "fuente": "illes_balears"
+    },
+    "ib_art6_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 6.3 DL 1/2014: suma de la base imponible total <= 33.000 € en tributación individual",
+      "fuente": "illes_balears"
+    },
+    "ib_art3_tipo": {
+      "valor": 5000,
+      "unidad": "cpp",
+      "articulo": "Art. 3.1 DL 1/2014: 50 % de las inversiones de mejora de la sostenibilidad de la vivienda habitual (5000 cpp)",
+      "fuente": "illes_balears"
+    },
+    "ib_art3_base_max": {
+      "valor": 1000000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.2 DL 1/2014: base máxima de 10.000 € por período impositivo",
+      "fuente": "illes_balears"
+    },
+    "ib_art3_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.4 DL 1/2014: base imponible total <= 33.000 € en tributación individual",
+      "fuente": "illes_balears"
+    },
+    "ib_3quater_max": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 quater.1.2.ª DL 1/2014: límite máximo de 400 € por contribuyente (ejercicio 2026)",
+      "fuente": "illes_balears"
+    },
+    "ib_3quater_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 quater.4 DL 1/2014: base imponible total <= 33.000 € en tributación individual",
+      "fuente": "illes_balears"
+    },
+    "ib_art4_max_hijo": {
+      "valor": 22000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.1 DL 1/2014: límite de 220 € por hijo en libros de texto",
+      "fuente": "illes_balears"
+    },
+    "ib_art4_max_hijo_ap4": {
+      "valor": 35000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.4 DL 1/2014: límite de 350 € por hijo en los supuestos del apartado 4 (menor de 30, discapacidad, familia numerosa o monoparental, autónomo)",
+      "fuente": "illes_balears"
+    },
+    "ib_art4_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.3 DL 1/2014: base imponible total <= 33.000 € en tributación individual (se incrementa un 20 % en familia numerosa o monoparental, art. 4.4)",
+      "fuente": "illes_balears"
+    },
+    "ib_art4bis_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 4 bis.1 DL 1/2014: 15 % de los gastos de aprendizaje extraescolar de idiomas (1500 cpp)",
+      "fuente": "illes_balears"
+    },
+    "ib_art4bis_max_hijo": {
+      "valor": 11000,
+      "unidad": "centimos",
+      "articulo": "Art. 4 bis.1 DL 1/2014: límite de 110 € por hijo",
+      "fuente": "illes_balears"
+    },
+    "ib_art4bis_bi_max": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 4 bis.3 DL 1/2014: base imponible total <= 33.000 € en tributación individual",
+      "fuente": "illes_balears"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 31-12-2012 (vía DT 18.ª.2): 7,5 % supletorio al no constar porcentaje aprobado por la CCAA en el DL 1/2014 (750 cpp; la operación divide entre 10.000)",
+      "fuente": "illes_balears"
+    }
+  }
+}
