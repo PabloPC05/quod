@@ -53,6 +53,10 @@
     "cantabria_pre20260501": {
       "ruta": "sources/ccaa/2026/cantabria/pre20260501/BOCT-c-2008-90028.md",
       "sha256": "c027b077f87ca976ee8fc8303f9165b6e046603a3fc976327ecf7b4f3e6c2bef"
+    },
+    "castilla_la_mancha": {
+      "ruta": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568"
     }
   }
 }

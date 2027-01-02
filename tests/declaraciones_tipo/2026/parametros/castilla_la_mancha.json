@@ -1,0 +1,151 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "castilla_la_mancha",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_castilla_la_mancha": [
+      [
+        0,
+        0,
+        1245000,
+        950
+      ],
+      [
+        1245000,
+        118275,
+        2020000,
+        1200
+      ],
+      [
+        2020000,
+        211275,
+        3520000,
+        1500
+      ],
+      [
+        3520000,
+        436275,
+        6000000,
+        1850
+      ],
+      [
+        6000000,
+        895075,
+        null,
+        2250
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "clm_art1_cuantia_1": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.a) Ley 8/2013: 100 € por hijo nacido o adoptado (un hijo) que genere el mínimo por descendientes",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art1_cuantia_2": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.b) Ley 8/2013: 500 € (dos hijos)",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art1_cuantia_3": {
+      "valor": 90000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.c) Ley 8/2013: 900 € (tres o más hijos)",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art2_general": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 2.1.a) Ley 8/2013: 200 € por familia numerosa de categoría general",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art2_especial": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 2.1.b) Ley 8/2013: 400 € por familia numerosa de categoría especial",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art2bis_cuantia": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 2 bis.1 Ley 8/2013: 200 € por familia monoparental",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art3bis_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 3 bis.1 Ley 8/2013: 30 por 100 de las cantidades satisfechas por gastos de custodia en guardería (3000 cpp)",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art3bis_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.1 Ley 8/2013: máximo de 500 € por cada hijo menor de 3 años inscrito",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art5_cuantia": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 5 Ley 8/2013: 300 € por cada ascendiente o descendiente con discapacidad acreditada igual o superior al 65 %",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art6_2_cuantia": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 6.2 Ley 8/2013: 150 € por el cuidado de cada ascendiente mayor de 75 años que cause derecho al mínimo por ascendientes",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art9_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 9.1 Ley 8/2013: 15 por 100 de las cantidades satisfechas por el arrendamiento de la vivienda habitual (1500 cpp)",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art9_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.1 Ley 8/2013: máximo de 500 €",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art9_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 9.3.a) Ley 8/2013: menor de 36 años a fecha de devengo",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art9_bi_max_ind": {
+      "valor": 1250000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.3.b) Ley 8/2013: BIG + BIA menos el mínimo por descendientes <= 12.500 € en tributación individual",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art9_bi_max_conj": {
+      "valor": 2500000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.3.b) Ley 8/2013: <= 25.000 € en tributación conjunta",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art13_bi_max_ind": {
+      "valor": 2700000,
+      "unidad": "centimos",
+      "articulo": "Art. 13.2 Ley 8/2013: las deducciones de los arts. 1, 2, 2 bis, 3 bis, 4, 5 y 6 solo con BIG + BIA <= 27.000 € en tributación individual",
+      "fuente": "castilla_la_mancha"
+    },
+    "clm_art13_bi_max_conj": {
+      "valor": 3600000,
+      "unidad": "centimos",
+      "articulo": "Art. 13.2 Ley 8/2013: <= 36.000 € en tributación conjunta",
+      "fuente": "castilla_la_mancha"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012 (vía DT 18.ª.2): 7,5 por 100 supletorio al no constar porcentaje aprobado por Castilla-La Mancha para este tramo (750 cpp; la operación divide entre 10.000)",
+      "fuente": "castilla_la_mancha"
+    }
+  }
+}
