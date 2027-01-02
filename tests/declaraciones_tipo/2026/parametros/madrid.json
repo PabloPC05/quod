@@ -1,0 +1,145 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "madrid",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_madrid": [
+      [
+        0,
+        0,
+        1336222,
+        850
+      ],
+      [
+        1336222,
+        113579,
+        1900463,
+        1070
+      ],
+      [
+        1900463,
+        173953,
+        3542568,
+        1280
+      ],
+      [
+        3542568,
+        384142,
+        5732040,
+        1740
+      ],
+      [
+        5732040,
+        765110,
+        null,
+        2050
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "mad_art14_suma_bi_max": {
+      "valor": 2474400,
+      "unidad": "centimos",
+      "articulo": "Art. 14 TR CM: suma de bases imponibles <= 24.744 €",
+      "fuente": "madrid"
+    },
+    "mad_art14_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 14 TR CM: 10 por 100 (1000 cpp)",
+      "fuente": "madrid"
+    },
+    "mad_art11bis_max": {
+      "valor": 46395,
+      "unidad": "centimos",
+      "articulo": "Art. 11 bis.1 TR CM: límite 463,95 €",
+      "fuente": "madrid"
+    },
+    "mad_art11bis_tipo": {
+      "valor": 2500,
+      "unidad": "cpp",
+      "articulo": "Art. 11 bis.1 TR CM: 25 por 100 de las cuotas ingresadas (2500 cpp)",
+      "fuente": "madrid"
+    },
+    "mad_art18_2_factor": {
+      "valor": 3093000,
+      "unidad": "centimos",
+      "articulo": "Art. 18.2 TR CM: BI del contribuyente y de su unidad familiar <= 30.930 € por miembro",
+      "fuente": "madrid"
+    },
+    "mad_art4_bi_max": {
+      "valor": 3093000,
+      "unidad": "centimos",
+      "articulo": "Art. 18.1 TR CM: base imponible máxima para la deducción del art. 4",
+      "fuente": "madrid"
+    },
+    "mad_art4_cuantia": {
+      "valor": 72170,
+      "unidad": "centimos",
+      "articulo": "Art. 4.1 TR tributos cedidos CM: 721,70 € por hijo nacido o adoptado (año del nacimiento y dos siguientes)",
+      "fuente": "madrid"
+    },
+    "mad_art4_suma_bi_familia_max": {
+      "valor": 6186000,
+      "unidad": "centimos",
+      "articulo": "Art. 18.1 TR CM: suma de bases imponibles de la unidad familiar",
+      "fuente": "madrid"
+    },
+    "mad_art13bis_factor_miembros": {
+      "valor": 3093000,
+      "unidad": "centimos",
+      "articulo": "Art. 18.2 TR CM: límite de base imponible por miembro de la unidad familiar",
+      "fuente": "madrid"
+    },
+    "mad_art13bis_max": {
+      "valor": 618600,
+      "unidad": "centimos",
+      "articulo": "Art. 13 bis.1 TR CM: límite categoría general",
+      "fuente": "madrid"
+    },
+    "mad_art13bis_pct": {
+      "valor": 5000,
+      "unidad": "cpp",
+      "articulo": "Art. 13 bis.1 TR CM: 50% de la cuota íntegra autonómica (categoría general; 5000 cpp)",
+      "fuente": "madrid"
+    },
+    "mad_art8_alquiler_pct_bi": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 8 TR CM: el alquiler debe superar el 20% de la base imponible (2000 cpp)",
+      "fuente": "madrid"
+    },
+    "mad_art8_bi_max": {
+      "valor": 2641422,
+      "unidad": "centimos",
+      "articulo": "Art. 18.1 TR CM: base imponible máxima para el art. 8",
+      "fuente": "madrid"
+    },
+    "mad_art8_edad_max": {
+      "valor": 40,
+      "unidad": "anios",
+      "articulo": "Art. 8 TR CM: menores de 40 años",
+      "fuente": "madrid"
+    },
+    "mad_art8_max": {
+      "valor": 123720,
+      "unidad": "centimos",
+      "articulo": "Art. 8 TR CM: máximo de deducción 1.237,20 €",
+      "fuente": "madrid"
+    },
+    "mad_art8_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 8 TR CM: 30 por 100 del alquiler (3000 cpp)",
+      "fuente": "madrid"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012: 7,5 por 100 supletorio al no constar porcentaje aprobado por la CCAA (750 cpp; la operación divide entre 10.000)",
+      "fuente": "madrid"
+    }
+  }
+}

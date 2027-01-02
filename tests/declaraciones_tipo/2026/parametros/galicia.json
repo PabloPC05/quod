@@ -1,0 +1,133 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "galicia",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_galicia": [
+      [
+        0,
+        0,
+        1298535,
+        900
+      ],
+      [
+        1298535,
+        116868,
+        2106860,
+        1165
+      ],
+      [
+        2106860,
+        211038,
+        3520000,
+        1490
+      ],
+      [
+        3520000,
+        421596,
+        6000000,
+        1840
+      ],
+      [
+        6000000,
+        877916,
+        null,
+        2250
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "gal_tres1_cuantia": {
+      "valor": 25000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Tres.1 TR Galicia: 250 € por tener dos descendientes con derecho al mínimo",
+      "fuente": "galicia"
+    },
+    "gal_tres_prorrateo": {
+      "valor": 2,
+      "unidad": "unidades",
+      "articulo": "Art. 5.Tres.3 TR Galicia: prorrateo por partes iguales entre contribuyentes con derecho",
+      "fuente": "galicia"
+    },
+    "gal_cinco_bi_max": {
+      "valor": 2200000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Cinco.d) TR Galicia: BI total menos mínimos <= 22.000 € (individual)",
+      "fuente": "galicia"
+    },
+    "gal_cinco_max": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Cinco TR Galicia: límite de 400 € (600 € con dos o más hijos)",
+      "fuente": "galicia"
+    },
+    "gal_cinco_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 5.Cinco TR Galicia: 30 por 100 de las cantidades satisfechas (3000 cpp)",
+      "fuente": "galicia"
+    },
+    "gal_dos_cuantia_alta": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Dos.1.a) TR Galicia: 300 € si BI menos mínimos >= 22.000,01 €",
+      "fuente": "galicia"
+    },
+    "gal_dos_cuantia_baja": {
+      "valor": 36000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Dos.1.b) TR Galicia: 360 € si BI menos mínimos <= 22.000 € (1.er hijo)",
+      "fuente": "galicia"
+    },
+    "gal_dos_umbral": {
+      "valor": 2200000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Dos TR Galicia: umbral de 22.000 € sobre BI total menos mínimos",
+      "fuente": "galicia"
+    },
+    "gal_tres2_base": {
+      "valor": 25000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Tres.2.a) TR Galicia: 250 € (400 € categoría especial) para familias de hasta dos hijos",
+      "fuente": "galicia"
+    },
+    "gal_tres2_por_hijo": {
+      "valor": 25000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Tres.2.b) TR Galicia: incremento de 250 € por cada hijo (lectura primaria: por cada hijo que excede de dos; ver DUDAS.md)",
+      "fuente": "galicia"
+    },
+    "gal_siete_bi_max": {
+      "valor": 2200000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Siete.d) TR Galicia: base imponible del período antes de los mínimos <= 22.000 €",
+      "fuente": "galicia"
+    },
+    "gal_siete_edad_max": {
+      "valor": 35,
+      "unidad": "anios",
+      "articulo": "Art. 5.Siete.a) TR Galicia: edad igual o inferior a 35 años en el devengo",
+      "fuente": "galicia"
+    },
+    "gal_siete_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.Siete TR Galicia: límite de 300 € por contrato (600 € con dos o más hijos menores)",
+      "fuente": "galicia"
+    },
+    "gal_siete_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 5.Siete TR Galicia: 10 por 100 del alquiler (20 por 100 con dos o más hijos menores), en cpp",
+      "fuente": "galicia"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012: 7,5 por 100 supletorio al no constar porcentaje aprobado por la CCAA (750 cpp; la operación divide entre 10.000)",
+      "fuente": "galicia"
+    }
+  }
+}

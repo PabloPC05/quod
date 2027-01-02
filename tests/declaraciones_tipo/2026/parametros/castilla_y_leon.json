@@ -1,0 +1,175 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "castilla_y_leon",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_castilla_y_leon": [
+      [
+        0,
+        0,
+        1245000,
+        900
+      ],
+      [
+        1245000,
+        112050,
+        2020000,
+        1200
+      ],
+      [
+        2020000,
+        205050,
+        3520000,
+        1400
+      ],
+      [
+        3520000,
+        415050,
+        5340720,
+        1850
+      ],
+      [
+        5340720,
+        751883,
+        null,
+        2150
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "cyl_art3_general": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.1.a) DL 1/2013: 600 € por familia numerosa con carácter general",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art3_cuatro": {
+      "valor": 150000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.1.b) DL 1/2013: 1.500 € con cuatro descendientes con derecho al mínimo",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art3_cinco": {
+      "valor": 250000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.1.c) DL 1/2013: 2.500 € con cinco descendientes",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art3_incremento_disc": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.2 DL 1/2013: incremento de 600 € si algún cónyuge o descendiente con mínimo por descendientes tiene discapacidad igual o superior al 65 %",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art4_primer_hijo": {
+      "valor": 101000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.1 DL 1/2013: 1.010 € por el primer hijo nacido o adoptado que genere el mínimo por descendientes",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art4_segundo_hijo": {
+      "valor": 147500,
+      "unidad": "centimos",
+      "articulo": "Art. 4.1 DL 1/2013: 1.475 € por el segundo hijo",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art4_tercer_hijo": {
+      "valor": 235100,
+      "unidad": "centimos",
+      "articulo": "Art. 4.1 DL 1/2013: 2.351 € por el tercer hijo o sucesivos",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art4_primer_hijo_rural": {
+      "valor": 142000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.2 DL 1/2013: 1.420 € por el primer hijo en municipios de hasta 5.000 habitantes",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art5_1a_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 5.1.a) DL 1/2013: 30 por 100 de las cantidades satisfechas a la persona empleada del hogar (3000 cpp)",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art5_1a_max": {
+      "valor": 32200,
+      "unidad": "centimos",
+      "articulo": "Art. 5.1.a) DL 1/2013: límite máximo de 322 €",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art5_1b_max": {
+      "valor": 132000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.1.b) DL 1/2013: límite máximo de 1.320 € para los gastos de guardería",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art5_2_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 5.2 DL 1/2013: 15 por 100 de las cantidades satisfechas por las cuotas a la Seguridad Social del trabajador del Sistema Especial de Empleados de Hogar (1500 cpp)",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art5_2_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 5.2 DL 1/2013: límite máximo de 300 €",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art5_edad_max": {
+      "valor": 4,
+      "unidad": "anios",
+      "articulo": "Arts. 5.1.a) y 5.2 DL 1/2013: hijos menores de 4 años a fecha de devengo",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art7_4_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 7.4 DL 1/2013: 20 por 100 de las cantidades satisfechas por el alquiler de la vivienda habitual por jóvenes (2000 cpp)",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art7_4_max": {
+      "valor": 45900,
+      "unidad": "centimos",
+      "articulo": "Art. 7.4 DL 1/2013: límite de 459 € con carácter general",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art7_5_tipo": {
+      "valor": 2500,
+      "unidad": "cpp",
+      "articulo": "Art. 7.5 DL 1/2013: 25 por 100 en el medio rural (2500 cpp)",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art7_5_max": {
+      "valor": 61200,
+      "unidad": "centimos",
+      "articulo": "Art. 7.5 DL 1/2013: límite de 612 € en el medio rural",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art7_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Arts. 7.1.a) y 7.4 DL 1/2013: menores de 36 años a fecha de devengo",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art10_bi_menos_minimo_max_ind": {
+      "valor": 1890000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1 DL 1/2013: base imponible total menos el mínimo personal y familiar <= 18.900 € en tributación individual (límite de las deducciones salvo arts. 3, 4, 7.2, 7.3, 8 y 9.f) y g))",
+      "fuente": "castilla_y_leon"
+    },
+    "cyl_art10_bi_menos_minimo_max_conj": {
+      "valor": 3150000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1 DL 1/2013: <= 31.500 € en tributación conjunta",
+      "fuente": "castilla_y_leon"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012 (vía DT 18.ª.2): 7,5 por 100 supletorio al no constar porcentaje aprobado por Castilla y León para este tramo (750 cpp; la operación divide entre 10.000)",
+      "fuente": "castilla_y_leon"
+    }
+  }
+}

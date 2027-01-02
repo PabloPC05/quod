@@ -1,0 +1,102 @@
+{
+  "tipo": "fuentes",
+  "ejercicio": 2026,
+  "fuentes": {
+    "lirpf": {
+      "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2006-20764.pre2027-dd330ae0614f.md",
+      "sha256": "f6d1505b2ae6a5e41e192c1824e4ac5860247191a06f9beb6032662c1d2daee2"
+    },
+    "lirpf2012": {
+      "ruta": "sources/aux/2012/BOE-A-2006-20764.pre2013-898f5be7b355.md",
+      "sha256": "dde96e230ae816d947ecfbb27808809a49d229e373731ccdb1f8d4f256d1f9b8"
+    },
+    "ley49": {
+      "ruta": "sources/aux/2026/BOE-A-2002-25039.md",
+      "sha256": "0a2dc18dd4aeca5d34429d9af39dff9e490be7d412c860883b9fe8bfe76b9f5d"
+    },
+    "lgt": {
+      "ruta": "sources/lgt_58_2003/2026/BOE-A-2003-23186.md",
+      "sha256": "c88cd022a6c1670e65682172918f0916fa5a6c3d2292a722367ed4e21cdeebb3"
+    },
+    "rirpf": {
+      "ruta": "sources/lirpf_35_2006/2026/pre2027/BOE-A-2007-6820.pre2027-42269705b9fe.md",
+      "sha256": "331c1a61a17efb2813807b8a288ce7a2583ca0ad7e900906ee1108742be84be4"
+    },
+    "madrid": {
+      "ruta": "sources/ccaa/2026/madrid/BOCM-m-2010-90068.md",
+      "sha256": "09fffd0baaa3ae8fa29f72ba6ec58c4896f585f77e952731e8bd0f1dfbf250d5"
+    },
+    "galicia": {
+      "ruta": "sources/ccaa/2026/galicia/BOE-A-2011-18161.md",
+      "sha256": "d2a2c3753bc64c70008ab255b94021e42ac40ed934efca47a6aaf03e4c9504c3"
+    },
+    "andalucia": {
+      "ruta": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
+      "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
+    },
+    "url_ley40": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21052&p=20230509"
+    },
+    "url_aeat_rdl29": {
+      "url": "https://sede.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2026/real-decreto-ley-29-2026.html"
+    },
+    "url_rdl29": {
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823"
+    },
+    "url_convalidacion": {
+      "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-23755"
+    },
+    "aragon": {
+      "ruta": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0"
+    },
+    "asturias": {
+      "ruta": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe"
+    },
+    "canarias": {
+      "ruta": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05"
+    },
+    "cantabria": {
+      "ruta": "sources/ccaa/2026/cantabria/BOCT-c-2008-90028.md",
+      "sha256": "bc3ead9ddbddba3de0dd7755da6a441487168d07151cd5c370ffd9ceb02d3a1a"
+    },
+    "cantabria_pre20260501": {
+      "ruta": "sources/ccaa/2026/cantabria/pre20260501/BOCT-c-2008-90028.md",
+      "sha256": "c027b077f87ca976ee8fc8303f9165b6e046603a3fc976327ecf7b4f3e6c2bef"
+    },
+    "castilla_la_mancha": {
+      "ruta": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
+      "sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568"
+    },
+    "castilla_y_leon": {
+      "ruta": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c"
+    },
+    "cataluna": {
+      "ruta": "sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md",
+      "sha256": "0110822e127c2ac4f01aed5896177e3fd5fac10799cc2d791ad42aa38c78debf"
+    },
+    "comunitat_valenciana": {
+      "ruta": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
+      "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
+    },
+    "extremadura": {
+      "ruta": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54"
+    },
+    "illes_balears": {
+      "ruta": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+    },
+    "la_rioja": {
+      "ruta": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16"
+    },
+    "murcia": {
+      "ruta": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+      "sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0"
+    }
+  }
+}

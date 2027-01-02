@@ -1,0 +1,133 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "andalucia",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_andalucia": [
+      [
+        0,
+        0,
+        1300000,
+        950
+      ],
+      [
+        1300000,
+        123500,
+        2110000,
+        1200
+      ],
+      [
+        2110000,
+        220700,
+        3520000,
+        1500
+      ],
+      [
+        3520000,
+        432200,
+        6000000,
+        1850
+      ],
+      [
+        6000000,
+        891000,
+        null,
+        2250
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "and_art11_cuantia": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 11.1 Ley 5/2021: 200 € por hijo nacido, adoptado o acogido en el período",
+      "fuente": "andalucia"
+    },
+    "and_art13_bi_max": {
+      "valor": 8000000,
+      "unidad": "centimos",
+      "articulo": "Art. 13.1 Ley 5/2021: BI <= 80.000 € (individual)",
+      "fuente": "andalucia"
+    },
+    "and_art13_cuantia": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 13.1 Ley 5/2021: 100 € para madre o padre de familia monoparental",
+      "fuente": "andalucia"
+    },
+    "and_art19_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 19.1 Ley 5/2021: límite de 500 €",
+      "fuente": "andalucia"
+    },
+    "and_art19_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 19.1 Ley 5/2021: 20 por 100 de la cuota a cargo del empleador (2000 cpp)",
+      "fuente": "andalucia"
+    },
+    "and_art13_por_ascendiente": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 13.2 Ley 5/2021: +100 € por cada ascendiente mayor de 75 años que genere el mínimo por ascendientes",
+      "fuente": "andalucia"
+    },
+    "and_art14_bi_max": {
+      "valor": 2500000,
+      "unidad": "centimos",
+      "articulo": "Art. 14.3 Ley 5/2021: BI general + ahorro <= 25.000 € (individual)",
+      "fuente": "andalucia"
+    },
+    "and_art14_cuantia": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 14.1 Ley 5/2021: 200 € (categoría general) o 400 € (categoría especial)",
+      "fuente": "andalucia"
+    },
+    "and_art18_bi_max": {
+      "valor": 8000000,
+      "unidad": "centimos",
+      "articulo": "Art. 18.1 Ley 5/2021: BI <= 80.000 € (individual)",
+      "fuente": "andalucia"
+    },
+    "and_art18_cuantia": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 18.1 Ley 5/2021: 100 € por persona con discapacidad que genere derecho al mínimo por discapacidad de descendientes o ascendientes",
+      "fuente": "andalucia"
+    },
+    "and_art10_bi_max": {
+      "valor": 2500000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.a) Ley 5/2021: BI general + ahorro <= 25.000 € (individual)",
+      "fuente": "andalucia"
+    },
+    "and_art10_edad_menor": {
+      "valor": 35,
+      "unidad": "anios",
+      "articulo": "Art. 10.1 Ley 5/2021: menores de 35 años",
+      "fuente": "andalucia"
+    },
+    "and_art10_max": {
+      "valor": 120000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1 y 10.2 Ley 5/2021: límite de 1.200 € (1.500 € con discapacidad)",
+      "fuente": "andalucia"
+    },
+    "and_art10_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 10.1 Ley 5/2021: 15 por 100 del alquiler (1500 cpp)",
+      "fuente": "andalucia"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012: 7,5 por 100 supletorio al no constar porcentaje aprobado por la CCAA (750 cpp; la operación divide entre 10.000)",
+      "fuente": "andalucia"
+    }
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "la_rioja",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_la_rioja": [
+      [
+        0,
+        0,
+        1245000,
+        800
+      ],
+      [
+        1245000,
+        99600,
+        2020000,
+        1060
+      ],
+      [
+        2020000,
+        181750,
+        3520000,
+        1360
+      ],
+      [
+        3520000,
+        385750,
+        4000000,
+        1780
+      ],
+      [
+        4000000,
+        471190,
+        5000000,
+        1830
+      ],
+      [
+        5000000,
+        654190,
+        6000000,
+        1900
+      ],
+      [
+        6000000,
+        844190,
+        12000000,
+        2450
+      ],
+      [
+        12000000,
+        2314190,
+        null,
+        2700
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "lr_31bis_pct": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 31 bis Ley 10/2017: incremento del 10 % (1000 cpp) solo sobre el mínimo por discapacidad de DESCENDIENTES (art. 60.2 LIRPF)",
+      "fuente": "la_rioja"
+    },
+    "lr_31bis_cuantia": {
+      "valor": 330000,
+      "unidad": "centimos",
+      "articulo": "Art. 31 bis Ley 10/2017: mínimo por discapacidad de descendientes 3.300 € (9.900 € con grado >=65 %); no aplicados en esta tanda (ningún perfil tiene descendiente con discapacidad)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_1_primer_hijo": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.1.a) Ley 10/2017: 600 € por el primer hijo nacido o adoptado en el período",
+      "fuente": "la_rioja"
+    },
+    "lr_32_1_segundo_hijo": {
+      "valor": 75000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.1.b) Ley 10/2017: 750 € por el segundo hijo",
+      "fuente": "la_rioja"
+    },
+    "lr_32_1_tercer_hijo": {
+      "valor": 90000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.1.c) Ley 10/2017: 900 € por el tercer hijo y sucesivos",
+      "fuente": "la_rioja"
+    },
+    "lr_32_2_tipo": {
+      "valor": 500,
+      "unidad": "cpp",
+      "articulo": "Art. 32.2 Ley 10/2017: 5 % de las cantidades satisfechas por adquisición o rehabilitación de vivienda habitual en pequeños municipios (anexo I) adquirida desde 1-1-2017 (500 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_2_max": {
+      "valor": 45200,
+      "unidad": "centimos",
+      "articulo": "Art. 32.2 Ley 10/2017: límite máximo de 452 € por declaración; base máxima 9.040 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_2_base_max": {
+      "valor": 904000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.2 Ley 10/2017: base máxima de 9.040 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_3_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 32.3 Ley 10/2017: 30 % de los gastos en escuelas infantiles o cuidado de hijos de 0 a 3 años en pequeños municipios (anexo I) (3000 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_3_max": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.3 Ley 10/2017: límite máximo de 600 € por menor",
+      "fuente": "la_rioja"
+    },
+    "lr_32_3_blg_max_ind": {
+      "valor": 1803000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.3 Ley 10/2017: base liquidable general <= 18.030 € en tributación individual (30.050 € conjunta) y base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_5_cuota_mensual": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.5 Ley 10/2017: 100 € mensuales por cada hijo de 0 a 3 años con residencia en pequeños municipios (anexo I) mantenida al menos 3 años",
+      "fuente": "la_rioja"
+    },
+    "lr_32_6_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 32.6 Ley 10/2017: 20 % de los gastos de escolarización de hijos de 0 a 3 años en cualquier municipio de La Rioja (2000 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_6_max": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.6 Ley 10/2017: límite máximo de 600 € por hijo",
+      "fuente": "la_rioja"
+    },
+    "lr_32_6_blg_max_ind": {
+      "valor": 1803000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.6 Ley 10/2017: base liquidable general <= 18.030 € en tributación individual (30.050 € conjunta) y base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_6_bla_max": {
+      "valor": 180000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.6 Ley 10/2017: base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_9_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 32.9 Ley 10/2017: 30 % de los gastos de acceso a Internet de jóvenes emancipados (40 % monoparentales o pequeños municipios) (3000 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_9_blg_max_ind": {
+      "valor": 1803000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.9 Ley 10/2017: base liquidable general <= 18.030 € en tributación individual y base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_9_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 32.9 Ley 10/2017: joven = no haber cumplido 36 años a 31-12-2026",
+      "fuente": "la_rioja"
+    },
+    "lr_32_11_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 32.11.1 Ley 10/2017: 15 % de las cantidades satisfechas por adquisición o rehabilitación de vivienda habitual por menores de 36 años (1500 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_11_base_max": {
+      "valor": 900000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.11.1 Ley 10/2017: base máxima de 9.000 € anuales",
+      "fuente": "la_rioja"
+    },
+    "lr_32_11_blg_max_ind": {
+      "valor": 1803000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.11.4 Ley 10/2017: base liquidable general <= 18.030 € en tributación individual y base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_11_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 32.11.1 Ley 10/2017: menores de 36 años a fecha de devengo",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 32.12 Ley 10/2017: 10 % de las cantidades no subvencionadas satisfechas por alquiler de vivienda habitual por menores de 36 años (1000 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.12 Ley 10/2017: límite anual de 300 € por contrato de arrendamiento",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_tipo_municipio": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 32.12 Ley 10/2017: 20 % con límite de 400 € cuando la vivienda está en un pequeño municipio del anexo I (2000 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_max_municipio": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.12 Ley 10/2017: límite anual de 400 € por contrato en pequeños municipios del anexo I",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_blg_max_ind": {
+      "valor": 1803000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.12.5 Ley 10/2017: base liquidable general <= 18.030 € en tributación individual (30.050 € conjunta) y base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_bla_max": {
+      "valor": 180000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.12.5 Ley 10/2017: base liquidable del ahorro <= 1.800 €",
+      "fuente": "la_rioja"
+    },
+    "lr_32_12_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 32.12.1 Ley 10/2017: no haber cumplido 36 años a fecha de devengo",
+      "fuente": "la_rioja"
+    },
+    "lr_32_14_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 32.14.a) y b) Ley 10/2017: 15 % de las donaciones de mecenazgo (Ley 3/2021 de La Rioja) y a bienes de interés cultural de la CARM (1500 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_14_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.14.c) Ley 10/2017: límite conjunto de 500 € anuales; art. 32.14.g): la suma no puede exceder el 30 % de la cuota íntegra autonómica",
+      "fuente": "la_rioja"
+    },
+    "lr_32_17_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 32.17 Ley 10/2017: 30 % de los gastos de ejercicio físico y práctica deportiva (100 % para mayores de 65 años y discapacidad >=33 %) (3000 cpp)",
+      "fuente": "la_rioja"
+    },
+    "lr_32_17_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.17 Ley 10/2017: límite máximo de 300 € anuales",
+      "fuente": "la_rioja"
+    },
+    "lr_32_20_cuantia": {
+      "valor": 25000,
+      "unidad": "centimos",
+      "articulo": "Art. 32.20 Ley 10/2017: 250 € por cada persona de la unidad familiar con enfermedad celiaca diagnosticada (efectos retroactivos desde 1-1-2025 según la disposición final única.2 de la Ley 9/2025)",
+      "fuente": "la_rioja"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 31-12-2012 (vía DT 18.ª.2): 7,5 % supletorio; la DT 1.ª.b) de la Ley 10/2017 aprueba porcentajes (3 %/5 %) solo para jóvenes menores de 36 años, colectivo del que este perfil queda fuera (750 cpp; la operación divide entre 10.000; ver dudas/la_rioja.md)",
+      "fuente": "la_rioja"
+    }
+  }
+}

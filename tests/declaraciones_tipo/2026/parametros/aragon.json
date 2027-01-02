@@ -1,0 +1,541 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "aragon",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_aragon": [
+      [
+        0,
+        0,
+        1307250,
+        950
+      ],
+      [
+        1307250,
+        124189,
+        2121000,
+        1200
+      ],
+      [
+        2121000,
+        221839,
+        3696000,
+        1500
+      ],
+      [
+        3696000,
+        458089,
+        5250000,
+        1850
+      ],
+      [
+        5250000,
+        745579,
+        6000000,
+        2050
+      ],
+      [
+        6000000,
+        899329,
+        8000000,
+        2300
+      ],
+      [
+        8000000,
+        1359329,
+        9000000,
+        2400
+      ],
+      [
+        9000000,
+        1599329,
+        13000000,
+        2500
+      ],
+      [
+        13000000,
+        2599329,
+        null,
+        2550
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "ara_min_contribuyente": {
+      "valor": 555000,
+      "unidad": "centimos",
+      "articulo": "Art. 57.1 LIRPF, aplicable al gravamen autonómico por el art. 56.3 al no constar cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_desc_1": {
+      "valor": 240000,
+      "unidad": "centimos",
+      "articulo": "Art. 58.1.1.º LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_desc_2": {
+      "valor": 270000,
+      "unidad": "centimos",
+      "articulo": "Art. 58.1.2.º LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_desc_3": {
+      "valor": 400000,
+      "unidad": "centimos",
+      "articulo": "Art. 58.1.3.º LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_desc_4": {
+      "valor": 450000,
+      "unidad": "centimos",
+      "articulo": "Art. 58.1.4.º LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_menor_3": {
+      "valor": 280000,
+      "unidad": "centimos",
+      "articulo": "Art. 58.2 LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_asc": {
+      "valor": 115000,
+      "unidad": "centimos",
+      "articulo": "Art. 59.1 LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_asc_75": {
+      "valor": 140000,
+      "unidad": "centimos",
+      "articulo": "Art. 59.2 LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_disc": {
+      "valor": 300000,
+      "unidad": "centimos",
+      "articulo": "Art. 60.2 LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_disc_65": {
+      "valor": 900000,
+      "unidad": "centimos",
+      "articulo": "Art. 60.2 LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_min_asistencia": {
+      "valor": 300000,
+      "unidad": "centimos",
+      "articulo": "Art. 60.2 LIRPF, aplicable por el art. 56.3; no hay cuantía propia en el TR Aragón",
+      "fuente": "lirpf"
+    },
+    "ara_110_2_cuantia": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-2.a) TR Aragón: 500 € por tercer hijo o sucesivo nacido/adoptado en el período",
+      "fuente": "aragon"
+    },
+    "ara_110_2_cuantia_menu_renta": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-2.b) TR Aragón: 600 € si la base menos mínimos no supera el límite",
+      "fuente": "aragon"
+    },
+    "ara_110_2_limite_ind": {
+      "valor": 2100000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-2.b) TR Aragón: 21.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_2_limite_conj": {
+      "valor": 3500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-2.b) TR Aragón: 35.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_3_cuantia": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-3 TR Aragón: 200 € por nacimiento/adopción de hijo con discapacidad >= 33 %",
+      "fuente": "aragon"
+    },
+    "ara_110_3_disc": {
+      "valor": 3300,
+      "unidad": "cpp",
+      "articulo": "Art. 110-3 TR Aragón: discapacidad igual o superior al 33 %",
+      "fuente": "aragon"
+    },
+    "ara_110_4_cuantia": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-4.1 TR Aragón: 600 € por adopción internacional",
+      "fuente": "aragon"
+    },
+    "ara_110_5_cuantia": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-5 TR Aragón: 150 € por cuidado de persona dependiente",
+      "fuente": "aragon"
+    },
+    "ara_110_5_edad": {
+      "valor": 75,
+      "unidad": "anios",
+      "articulo": "Art. 110-5.a) TR Aragón: ascendiente mayor de 75 años",
+      "fuente": "aragon"
+    },
+    "ara_110_5_disc": {
+      "valor": 6500,
+      "unidad": "cpp",
+      "articulo": "Art. 110-5.a) TR Aragón: discapacidad igual o superior al 65 %",
+      "fuente": "aragon"
+    },
+    "ara_110_5_renta_max": {
+      "valor": 800000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-5.b) TR Aragón: rentas del dependiente <= 8.000 €",
+      "fuente": "aragon"
+    },
+    "ara_110_5_limite_ind": {
+      "valor": 2100000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-5.c) TR Aragón: base menos mínimo del contribuyente y descendientes <= 21.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_5_limite_conj": {
+      "valor": 3500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-5.c) TR Aragón: 35.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_6_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-6 TR Aragón: 20 % de donaciones ecológicas o de I+D",
+      "fuente": "aragon"
+    },
+    "ara_110_6_limite_cuota": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-6 TR Aragón: límite del 10 % de la cuota íntegra autonómica",
+      "fuente": "aragon"
+    },
+    "ara_110_7_tipo": {
+      "valor": 300,
+      "unidad": "cpp",
+      "articulo": "Art. 110-7.1 TR Aragón: 3 % para víctimas del terrorismo",
+      "fuente": "aragon"
+    },
+    "ara_110_8_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-8.1 TR Aragón: 20 % de inversión en empresas en expansión",
+      "fuente": "aragon"
+    },
+    "ara_110_8_max": {
+      "valor": 1000000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-8.1 TR Aragón: máximo 10.000 €",
+      "fuente": "aragon"
+    },
+    "ara_110_9_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-9.1 TR Aragón: 20 % de inversión en nuevas entidades",
+      "fuente": "aragon"
+    },
+    "ara_110_9_max": {
+      "valor": 400000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-9.2 TR Aragón: máximo 4.000 €",
+      "fuente": "aragon"
+    },
+    "ara_110_10_tipo": {
+      "valor": 500,
+      "unidad": "cpp",
+      "articulo": "Art. 110-10.1 TR Aragón: 5 % de adquisición/rehabilitación rural",
+      "fuente": "aragon"
+    },
+    "ara_110_10_edad": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 110-10.1.a) TR Aragón: menos de 36 años",
+      "fuente": "aragon"
+    },
+    "ara_110_10_poblacion": {
+      "valor": 3000,
+      "unidad": "unidades",
+      "articulo": "Art. 110-10.1.c) TR Aragón: municipio de menos de 3.000 habitantes",
+      "fuente": "aragon"
+    },
+    "ara_110_10_limite_ind": {
+      "valor": 2100000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-10.1.d) TR Aragón: base menos mínimos <= 21.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_10_limite_conj": {
+      "valor": 3500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-10.1.d) TR Aragón: 35.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_11_max_ind_bajo": {
+      "valor": 5000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.2.2.a) TR Aragón: 50 € por descendiente hasta 6.500 €",
+      "fuente": "aragon"
+    },
+    "ara_110_11_max_ind_medio": {
+      "valor": 3750,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.2.2.a) TR Aragón: 37,50 € por descendiente entre 6.500,01 y 10.000 €",
+      "fuente": "aragon"
+    },
+    "ara_110_11_max_ind_alto": {
+      "valor": 2500,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.2.2.a) TR Aragón: 25 € por descendiente entre 10.000,01 y 12.500 €",
+      "fuente": "aragon"
+    },
+    "ara_110_11_max_fn_ind": {
+      "valor": 7500,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.2.2.b) TR Aragón: 75 € por descendiente en familia numerosa individual",
+      "fuente": "aragon"
+    },
+    "ara_110_11_max_fn_conj": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.2.1.b) TR Aragón: 150 € por descendiente en familia numerosa conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_11_limite_ind": {
+      "valor": 1250000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.5.a) TR Aragón: BI <= 12.500 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_11_limite_conj": {
+      "valor": 2500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.5.a) TR Aragón: BI <= 25.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_11_limite_fn_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.5.b) TR Aragón: BI <= 30.000 € individual en familia numerosa",
+      "fuente": "aragon"
+    },
+    "ara_110_11_limite_fn_conj": {
+      "valor": 4000000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-11.5.b) TR Aragón: BI <= 40.000 € conjunta en familia numerosa",
+      "fuente": "aragon"
+    },
+    "ara_110_12_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-12.1 TR Aragón: 10 % de alquiler vinculado a dación en pago",
+      "fuente": "aragon"
+    },
+    "ara_110_12_base_max": {
+      "valor": 480000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-12.1 TR Aragón: base máxima 4.800 €",
+      "fuente": "aragon"
+    },
+    "ara_110_12_limite_ind": {
+      "valor": 1500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-12.1.a) TR Aragón: BI <= 15.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_12_limite_conj": {
+      "valor": 2500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-12.1.a) TR Aragón: BI <= 25.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_13_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-13.1 TR Aragón: 30 % para viviendas puestas a disposición de la Administración",
+      "fuente": "aragon"
+    },
+    "ara_110_14_cuantia": {
+      "valor": 7500,
+      "unidad": "centimos",
+      "articulo": "Art. 110-14.1 TR Aragón: 75 € para mayores de 70 años",
+      "fuente": "aragon"
+    },
+    "ara_110_14_edad": {
+      "valor": 70,
+      "unidad": "anios",
+      "articulo": "Art. 110-14.1.a) TR Aragón: 70 o más años",
+      "fuente": "aragon"
+    },
+    "ara_110_14_limite_ind": {
+      "valor": 2300000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-14.1.b) TR Aragón: BI <= 23.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_14_limite_conj": {
+      "valor": 3500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-14.1.b) TR Aragón: BI <= 35.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_16_primero": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-16.1.a) TR Aragón: 100 € por primer hijo",
+      "fuente": "aragon"
+    },
+    "ara_110_16_segundo": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-16.1.a) TR Aragón: 150 € por segundo hijo",
+      "fuente": "aragon"
+    },
+    "ara_110_16_primer_menu_renta": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-16.1.a) TR Aragón: 200 € por primer hijo con BI <= 23.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_16_segundo_menu_renta": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-16.1.a) TR Aragón: 300 € por segundo hijo con BI <= 23.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_16_limite_ind": {
+      "valor": 2300000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-16.1.a) TR Aragón: BI <= 23.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_16_limite_conj": {
+      "valor": 3500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-16.1.a) TR Aragón: BI <= 35.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_16_poblacion": {
+      "valor": 10000,
+      "unidad": "unidades",
+      "articulo": "Art. 110-16.2 TR Aragón: municipio de menos de 10.000 habitantes en el año del nacimiento y el anterior",
+      "fuente": "aragon"
+    },
+    "ara_110_17_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 110-17.1 TR Aragón: 15 % de gastos de guardería",
+      "fuente": "aragon"
+    },
+    "ara_110_17_max": {
+      "valor": 25000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-17.1 TR Aragón: máximo 250 € por hijo",
+      "fuente": "aragon"
+    },
+    "ara_110_17_max_cumple_3": {
+      "valor": 12500,
+      "unidad": "centimos",
+      "articulo": "Art. 110-17.3 TR Aragón: máximo 125 € en el año en que cumple 3 años",
+      "fuente": "aragon"
+    },
+    "ara_110_17_limite_ind": {
+      "valor": 3500000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-17.1.b) TR Aragón: bases liquidables < 35.000 € individual",
+      "fuente": "aragon"
+    },
+    "ara_110_17_limite_conj": {
+      "valor": 5000000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-17.1.b) TR Aragón: bases liquidables < 50.000 € conjunta",
+      "fuente": "aragon"
+    },
+    "ara_110_17_ahorro_max": {
+      "valor": 400000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-17.1.b) TR Aragón: base imponible del ahorro <= 4.000 €",
+      "fuente": "aragon"
+    },
+    "ara_110_19_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 110-19.1 TR Aragón: 20 % de aportaciones a economía social",
+      "fuente": "aragon"
+    },
+    "ara_110_19_max": {
+      "valor": 400000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-19.1 TR Aragón: máximo 4.000 €",
+      "fuente": "aragon"
+    },
+    "ara_110_20_max": {
+      "valor": 5000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-20 TR Aragón: límite 50 €; pendiente del reglamento de acceso, control y comprobación",
+      "fuente": "aragon"
+    },
+    "ara_110_21_tipo": {
+      "valor": 2500,
+      "unidad": "cpp",
+      "articulo": "Art. 110-21.2 TR Aragón: 25 % de clases de apoyo o refuerzo",
+      "fuente": "aragon"
+    },
+    "ara_110_21_max_fn_ind": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-21.2.2.a) TR Aragón: máximo 300 € por descendiente en familia numerosa individual",
+      "fuente": "aragon"
+    },
+    "ara_110_21_limite_fn_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-21.2.2.a) TR Aragón: BI <= 30.000 € individual en familia numerosa",
+      "fuente": "aragon"
+    },
+    "ara_110_21_limite_ind": {
+      "valor": 1250000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-21.2.2.b) TR Aragón: BI <= 12.500 € individual sin familia numerosa",
+      "fuente": "aragon"
+    },
+    "ara_110_22_tipo": {
+      "valor": 2500,
+      "unidad": "cpp",
+      "articulo": "Art. 110-22.2 TR Aragón: 25 % de formación para autonomía de menores con discapacidad",
+      "fuente": "aragon"
+    },
+    "ara_110_22_disc": {
+      "valor": 6500,
+      "unidad": "cpp",
+      "articulo": "Art. 110-22.1 TR Aragón: descendiente menor con discapacidad >= 65 %",
+      "fuente": "aragon"
+    },
+    "ara_110_22_max_fn_ind": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-22.2.2.a) TR Aragón: máximo 300 € por descendiente en familia numerosa individual",
+      "fuente": "aragon"
+    },
+    "ara_110_22_limite_fn_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 110-22.2.2.a) TR Aragón: BI <= 30.000 € individual en familia numerosa",
+      "fuente": "aragon"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012: 7,5 % supletorio; el TR Aragón no aprueba otro porcentaje para la DT 18.ª",
+      "fuente": "lirpf2012"
+    }
+  }
+}
