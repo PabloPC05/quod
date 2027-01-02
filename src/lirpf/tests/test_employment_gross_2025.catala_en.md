@@ -597,6 +597,18 @@ declaration scope Test_InKind_Vehicle_Use_Reduction_Capped_At_Thirty_Percent_202
   output in_kind scope Employment_gross_2025.InKindValuation2025
 
 #[test]
+declaration scope Test_InKind_Vehicle_Mixed_Use_AEAT_Example_2025:
+  output in_kind scope Employment_gross_2025.InKindValuation2025
+
+#[test]
+declaration scope Test_InKind_Vehicle_Without_Private_Use_2025:
+  output in_kind scope Employment_gross_2025.InKindValuation2025
+
+#[test]
+declaration scope Test_InKind_Vehicle_Mixed_Use_Single_Rounding_2025:
+  output in_kind scope Employment_gross_2025.InKindValuation2025
+
+#[test]
 declaration scope Test_InKind_Subsidised_Loan_Interest_Difference_2025:
   output in_kind scope Employment_gross_2025.InKindValuation2025
 
@@ -741,6 +753,7 @@ scope Test_InKind_Payer_Owned_Housing_Ten_Percent_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -770,6 +783,7 @@ scope Test_InKind_Payer_Owned_Housing_Capped_At_Ten_Percent_Of_Other_Compensatio
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -799,6 +813,7 @@ scope Test_InKind_Payer_Owned_Housing_Revised_Catastral_Five_Percent_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -827,6 +842,7 @@ scope Test_InKind_Payer_Owned_Housing_Without_Catastral_Value_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -855,6 +871,7 @@ scope Test_InKind_Rented_Housing_Floor_Of_Payer_Owned_Rule_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -883,6 +900,7 @@ scope Test_InKind_Vehicle_Delivery_Acquisition_Cost_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -911,6 +929,7 @@ scope Test_InKind_Vehicle_Use_Twenty_Percent_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -939,6 +958,7 @@ scope Test_InKind_Vehicle_Use_Not_Owned_By_Payer_2025:
   definition in_kind.vehicle_owned_by_payer equals false
   definition in_kind.vehicle_market_value_as_new equals $25,000
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -967,6 +987,7 @@ scope Test_InKind_Vehicle_Use_Thirty_Percent_Reduction_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.30
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -995,6 +1016,7 @@ scope Test_InKind_Vehicle_Use_Composite_Rounding_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.30
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1023,6 +1045,7 @@ scope Test_InKind_Vehicle_Use_Reduction_Capped_At_Thirty_Percent_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.40
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1035,6 +1058,99 @@ scope Test_InKind_Vehicle_Use_Reduction_Capped_At_Thirty_Percent_2025:
   definition in_kind.withholding_on_account equals $0
   definition in_kind.withholding_repercutido_to_recipient equals false
   assertion in_kind.valuation_amount = $4,200
+
+scope Test_InKind_Vehicle_Mixed_Use_AEAT_Example_2025:
+  # Manual práctico de Renta 2025, cap. 3, ejemplo 1 (pp. 216-217): 30.000 × 20 % × 80 % × 70 % =
+  # 3.360; más 1.300 de ingreso a cuenta no repercutido, 4.660.
+  definition in_kind.income_class equals VehicleUse
+  definition in_kind.amount_satisfied_by_payer equals $0
+  definition in_kind.payer_is_usual_provider equals false
+  definition in_kind.public_offer_price equals $0
+  definition in_kind.catastral_value equals $0
+  definition in_kind.catastral_value_available equals true
+  definition in_kind.catastral_value_revised_last_ten_years equals false
+  definition in_kind.administration_checked_value equals $0
+  definition in_kind.acquisition_value equals $0
+  definition in_kind.remaining_employment_compensations equals $0
+  definition in_kind.vehicle_acquisition_cost equals $30,000
+  definition in_kind.vehicle_owned_by_payer equals true
+  definition in_kind.vehicle_market_value_as_new equals $0
+  definition in_kind.vehicle_valuation_reduction_rate equals 0.20
+  definition in_kind.vehicle_private_use_share equals 0.70
+  definition in_kind.interest_paid equals $0
+  definition in_kind.legal_interest_amount equals $0
+  definition in_kind.meal_allowance_days equals 1
+  definition in_kind.insured_persons equals 0
+  definition in_kind.insured_disabled_persons equals 0
+  definition in_kind.company_is_emerging_startup equals false
+  definition in_kind.offer_extended_to_all_employees equals true
+  definition in_kind.owns_over_five_percent_of_company equals false
+  definition in_kind.payer_delivers_cash_to_acquire_the_goods equals false
+  definition in_kind.withholding_on_account equals $1,300
+  definition in_kind.withholding_repercutido_to_recipient equals false
+  assertion in_kind.valuation_amount = $3,360
+  assertion in_kind.taxable_in_kind_income = $4,660
+
+scope Test_InKind_Vehicle_Without_Private_Use_2025:
+  # Art. 42.1: sin utilización para fines particulares no hay renta en especie.
+  definition in_kind.income_class equals VehicleUse
+  definition in_kind.amount_satisfied_by_payer equals $0
+  definition in_kind.payer_is_usual_provider equals false
+  definition in_kind.public_offer_price equals $0
+  definition in_kind.catastral_value equals $0
+  definition in_kind.catastral_value_available equals true
+  definition in_kind.catastral_value_revised_last_ten_years equals false
+  definition in_kind.administration_checked_value equals $0
+  definition in_kind.acquisition_value equals $0
+  definition in_kind.remaining_employment_compensations equals $0
+  definition in_kind.vehicle_acquisition_cost equals $30,000
+  definition in_kind.vehicle_owned_by_payer equals true
+  definition in_kind.vehicle_market_value_as_new equals $0
+  definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 0.0
+  definition in_kind.interest_paid equals $0
+  definition in_kind.legal_interest_amount equals $0
+  definition in_kind.meal_allowance_days equals 1
+  definition in_kind.insured_persons equals 0
+  definition in_kind.insured_disabled_persons equals 0
+  definition in_kind.company_is_emerging_startup equals false
+  definition in_kind.offer_extended_to_all_employees equals true
+  definition in_kind.owns_over_five_percent_of_company equals false
+  definition in_kind.payer_delivers_cash_to_acquire_the_goods equals false
+  definition in_kind.withholding_on_account equals $0
+  definition in_kind.withholding_repercutido_to_recipient equals false
+  assertion in_kind.valuation_amount = $0
+  assertion in_kind.taxable_in_kind_income = $0
+
+scope Test_InKind_Vehicle_Mixed_Use_Single_Rounding_2025:
+  # ADR 003 §3.d: 30.000,03 × 0,112 = 3.360,00336 → 3.360,00; redondear cada producto daría 3.360,01.
+  definition in_kind.income_class equals VehicleUse
+  definition in_kind.amount_satisfied_by_payer equals $0
+  definition in_kind.payer_is_usual_provider equals false
+  definition in_kind.public_offer_price equals $0
+  definition in_kind.catastral_value equals $0
+  definition in_kind.catastral_value_available equals true
+  definition in_kind.catastral_value_revised_last_ten_years equals false
+  definition in_kind.administration_checked_value equals $0
+  definition in_kind.acquisition_value equals $0
+  definition in_kind.remaining_employment_compensations equals $0
+  definition in_kind.vehicle_acquisition_cost equals $30,000.03
+  definition in_kind.vehicle_owned_by_payer equals true
+  definition in_kind.vehicle_market_value_as_new equals $0
+  definition in_kind.vehicle_valuation_reduction_rate equals 0.20
+  definition in_kind.vehicle_private_use_share equals 0.70
+  definition in_kind.interest_paid equals $0
+  definition in_kind.legal_interest_amount equals $0
+  definition in_kind.meal_allowance_days equals 1
+  definition in_kind.insured_persons equals 0
+  definition in_kind.insured_disabled_persons equals 0
+  definition in_kind.company_is_emerging_startup equals false
+  definition in_kind.offer_extended_to_all_employees equals true
+  definition in_kind.owns_over_five_percent_of_company equals false
+  definition in_kind.payer_delivers_cash_to_acquire_the_goods equals false
+  definition in_kind.withholding_on_account equals $0
+  definition in_kind.withholding_repercutido_to_recipient equals false
+  assertion in_kind.valuation_amount = $3,360.00
 
 scope Test_InKind_Subsidised_Loan_Interest_Difference_2025:
   definition in_kind.income_class equals SubsidisedLoan
@@ -1051,6 +1167,7 @@ scope Test_InKind_Subsidised_Loan_Interest_Difference_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $1,000
   definition in_kind.legal_interest_amount equals $3,000
   definition in_kind.meal_allowance_days equals 1
@@ -1079,6 +1196,7 @@ scope Test_InKind_Payer_Cost_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1107,6 +1225,7 @@ scope Test_InKind_Price_Offered_To_Public_Floor_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1135,6 +1254,7 @@ scope Test_InKind_Price_Offered_Not_Applicable_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1163,6 +1283,7 @@ scope Test_InKind_Withholding_On_Account_Added_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1191,6 +1312,7 @@ scope Test_InKind_Withholding_Repercutido_Not_Added_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1219,6 +1341,7 @@ scope Test_InKind_Cash_Delivered_Is_Monetary_Income_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1247,6 +1370,7 @@ scope Test_InKind_Training_Is_Not_In_Kind_Income_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1276,6 +1400,7 @@ scope Test_InKind_Accident_Insurance_Is_Not_In_Kind_Income_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1304,6 +1429,7 @@ scope Test_InKind_Company_Canteen_Excess_Is_Taxable_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 20
@@ -1333,6 +1459,7 @@ scope Test_InKind_Company_Canteen_Limit_Less_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1362,6 +1489,7 @@ scope Test_InKind_Company_Canteen_Limit_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1391,6 +1519,7 @@ scope Test_InKind_Company_Canteen_Limit_Plus_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1420,6 +1549,7 @@ scope Test_InKind_Health_Insurance_Limit_Less_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1448,6 +1578,7 @@ scope Test_InKind_Health_Insurance_Limit_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1476,6 +1607,7 @@ scope Test_InKind_Health_Insurance_Limit_Plus_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1505,6 +1637,7 @@ scope Test_InKind_Health_Insurance_Two_Persons_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1534,6 +1667,7 @@ scope Test_InKind_Health_Insurance_Disabled_Limit_Less_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1562,6 +1696,7 @@ scope Test_InKind_Health_Insurance_Disabled_Limit_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1590,6 +1725,7 @@ scope Test_InKind_Health_Insurance_Disabled_Limit_Plus_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1619,6 +1755,7 @@ scope Test_InKind_Public_Transport_Limit_Less_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1647,6 +1784,7 @@ scope Test_InKind_Public_Transport_Limit_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1675,6 +1813,7 @@ scope Test_InKind_Public_Transport_Limit_Plus_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1704,6 +1843,7 @@ scope Test_InKind_Shares_Limit_Less_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1732,6 +1872,7 @@ scope Test_InKind_Shares_Limit_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1760,6 +1901,7 @@ scope Test_InKind_Shares_Limit_Plus_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1789,6 +1931,7 @@ scope Test_InKind_Shares_Emerging_Startup_Limit_Less_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1817,6 +1960,7 @@ scope Test_InKind_Shares_Emerging_Startup_Limit_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1845,6 +1989,7 @@ scope Test_InKind_Shares_Emerging_Startup_Limit_Plus_0_01_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1874,6 +2019,7 @@ scope Test_InKind_Shares_Over_Five_Percent_Loses_Exemption_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1903,6 +2049,7 @@ scope Test_InKind_Shares_Offer_Not_Extended_Loses_Exemption_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1
@@ -1932,6 +2079,7 @@ scope Test_InKind_Shares_Emerging_Startup_Without_Identical_Offer_2025:
   definition in_kind.vehicle_owned_by_payer equals true
   definition in_kind.vehicle_market_value_as_new equals $0
   definition in_kind.vehicle_valuation_reduction_rate equals 0.0
+  definition in_kind.vehicle_private_use_share equals 1.0
   definition in_kind.interest_paid equals $0
   definition in_kind.legal_interest_amount equals $0
   definition in_kind.meal_allowance_days equals 1

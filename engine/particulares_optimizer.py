@@ -37,6 +37,28 @@ class MissingLeverFacts(ValueError):
         super().__init__("; ".join(f"{name}: {reason}" for name, reason in self.missing.items()))
 
 
+def _require_transitional_patrimonial_facts(base_case: Case) -> None:
+    """La palanca hipotecaria DT 18.ª exige los datos de la comprobación patrimonial.
+
+    Sin el patrimonio inicial y final ya depurados (art. 70.2) ni los intereses y
+    gastos de financiación del período, el art. 70.1 LIRPF en su redacción a
+    31-12-2012 no se puede contrastar (ADR 085) y la amortización extraordinaria
+    podría no aumentar la base deducible: se falla cerrado con el mecanismo de
+    avisos del optimizador en vez de recomendar a ciegas.
+    """
+    if (base_case.primary_residence_transitional_patrimony_start_cents is None
+            or base_case.primary_residence_transitional_patrimony_end_cents is None
+            or base_case.primary_residence_transitional_interest_and_financing_expenses_cents is None):
+        raise MissingLeverFacts({
+            "pre2013_mortgage_amortization": (
+                "Case no declara el patrimonio inicial y final depurados (art. 70.2) ni los "
+                "intereses y gastos de financiación del período; sin ellos no se contrasta la "
+                "comprobación patrimonial del art. 70.1 en su redacción a 31-12-2012 (ADR 085) "
+                "y la amortización extra podría no aumentar la base de la deducción transitoria."
+            )
+        })
+
+
 def _backend_evaluate(case: Case, backend: str):
     if backend == "python":
         return vertical_irpf.assess(case)
@@ -77,6 +99,7 @@ def _transform_case(base_case: Case, assignment: Mapping[str, int]) -> Case:
             raise MissingLeverFacts({
                 "pre2013_mortgage_amortization": "Case no declara el tipo de deducción transitoria aplicable."
             })
+        _require_transitional_patrimonial_facts(base_case)
         changes["primary_residence_transitional_amount_cents"] = (
             base_case.primary_residence_transitional_amount_cents + mortgage
         )
@@ -221,6 +244,7 @@ def _lever_specs(base_case: Case, enabled_levers: Iterable[str]) -> tuple[lv.Lev
             raise MissingLeverFacts({
                 "pre2013_mortgage_amortization": "faltan los hechos de elegibilidad DT 18.ª en Case."
             })
+        _require_transitional_patrimonial_facts(base_case)
         specs.append(lv.pre2013_mortgage_amortization(
             regular_payments_cents=base_case.primary_residence_transitional_amount_cents
         ))

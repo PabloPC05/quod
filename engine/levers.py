@@ -384,28 +384,36 @@ def pension_plan_limit_parts(
     employer_contribution_cents: int = 0,
     employer_gross_over_60000: bool = False,
     self_employed_increment: bool = False,
-) -> tuple[int, int]:
-    """``(límite general, incremento)`` del art. 52.1 LIRPF, en céntimos.
+) -> tuple[int | None, int]:
+    """``(tope del 30 %, letra b) incrementada)`` del art. 52.1 LIRPF, en céntimos.
 
-    General: 1.500 € o, si se conocen, el 30 % de los rendimientos netos del trabajo y de actividades
-    (el menor), redondeado a la baja. Incremento: el de contribuciones empresariales (art. 52.1.1.º)
-    más el de autónomos (art. 52.1.2.º), con el techo común de 8.500 €.
+    Criterio de la AEAT (ADR 088): el límite máximo conjunto es el menor del 30 % de los
+    rendimientos netos del trabajo y de actividades económicas (art. 52.1.a), redondeado a la
+    baja, y de la letra b) incrementada (1.500 € más los incrementos de contribuciones
+    empresariales —art. 52.1.1.º— y de autónomos —art. 52.1.2.º—, con techo común de 8.500 €).
+    Sin rendimientos conocidos el 30 % no se puede aplicar y devuelve ``None``: no acota.
     """
-    base = PENSION_BASE_LIMIT_CENTS
+    percentage_cap = None
     if net_work_and_activity_income_cents is not None:
-        base = min(base, max(0, net_work_and_activity_income_cents) * PENSION_INCOME_SHARE_PERCENT // 100)
+        percentage_cap = max(0, net_work_and_activity_income_cents) * PENSION_INCOME_SHARE_PERCENT // 100
     increment = 0
     if employer_contribution_cents > 0:
         match = _employee_match_cents(employer_contribution_cents, multiplier_one=employer_gross_over_60000)
         increment += min(PENSION_EMPLOYER_INCREMENT_CENTS, employer_contribution_cents + match)
     if self_employed_increment:
         increment += PENSION_SELF_EMPLOYED_INCREMENT_CENTS
-    return base, min(PENSION_INCREMENT_CEILING_CENTS, increment)
+    letter_b = PENSION_BASE_LIMIT_CENTS + min(PENSION_INCREMENT_CEILING_CENTS, increment)
+    return percentage_cap, letter_b
 
 
 def pension_plan_limit_cents(**facts: object) -> int:
-    """Límite conjunto de reducción del art. 52.1 LIRPF (empresa más trabajador), en céntimos."""
-    return sum(pension_plan_limit_parts(**facts))  # type: ignore[arg-type]
+    """Límite máximo conjunto de reducción del art. 52.1 LIRPF, en céntimos (ADR 088).
+
+    El menor del 30 % de los rendimientos netos y de la letra b) incrementada; sin rendimientos
+    conocidos, la letra b) incrementada.
+    """
+    percentage_cap, letter_b = pension_plan_limit_parts(**facts)  # type: ignore[arg-type]
+    return letter_b if percentage_cap is None else min(percentage_cap, letter_b)
 
 
 def pension_plan_contribution(
@@ -418,21 +426,25 @@ def pension_plan_contribution(
     """Aportación propia a planes de pensiones (individual o de empleo), art. 52 LIRPF.
 
     El dominio es la aportación **del contribuyente** que aún cabe bajo el límite conjunto: límite del
-    art. 52.1 menos lo que ya aporta la empresa. Con ``net_work_and_activity_income_cents`` aplica el 30 %
-    del art. 52.1.a); sin él, el tope de 1.500 €. ``employer_contribution_cents`` abre el incremento de
+    art. 52.1 menos lo que ya aporta la empresa. Criterio de la AEAT (ADR 088): el límite es el menor
+    del 30 % de los rendimientos netos (con ``net_work_and_activity_income_cents``) y de la letra b)
+    incrementada (1.500 € más los incrementos); sin rendimientos conocidos no se aplica el 30 % y el
+    tope es la letra b) incrementada. ``employer_contribution_cents`` abre el incremento de
     8.500 € (art. 52.1.1.º, cuadro de aportación máxima del trabajador) y ``self_employed_increment`` el
-    de 4.250 € (art. 52.1.2.º), con el techo común de 8.500 €. Rupturas: el fin del tope general (lo que
-    queda tras la aportación de la empresa) y el máximo.
+    de 4.250 € (art. 52.1.2.º), con el techo común de 8.500 €. Rupturas: el fin del tope general sin
+    incrementos (lo que queda tras la aportación de la empresa) y el máximo.
     """
     employer = max(0, employer_contribution_cents)
-    base, increment = pension_plan_limit_parts(
+    percentage_cap, letter_b = pension_plan_limit_parts(
         net_work_and_activity_income_cents=net_work_and_activity_income_cents,
         employer_contribution_cents=employer,
         employer_gross_over_60000=employer_gross_over_60000,
         self_employed_increment=self_employed_increment,
     )
-    max_own = max(0, base + increment - employer)
-    general_room = max(0, base - employer)
+    limit = letter_b if percentage_cap is None else min(percentage_cap, letter_b)
+    max_own = max(0, limit - employer)
+    general_base = PENSION_BASE_LIMIT_CENTS if percentage_cap is None else min(PENSION_BASE_LIMIT_CENTS, percentage_cap)
+    general_room = max(0, general_base - employer)
     return LeverSpec(
         name="pension_plan_contribution",
         kind=CONTINUOUS,
@@ -486,7 +498,10 @@ def pre2013_mortgage_amortization(*, regular_payments_cents: int = 0) -> LeverSp
     """Amortización extraordinaria de hipoteca pre-2013, DT 18.ª LIRPF (art. 68.1 a 31-12-2012).
 
     Base máxima de deducción de 9.040 € anuales, **compartida** con las cuotas ordinarias del año
-    (``regular_payments_cents``): el dominio es lo que aún cabe en la base.
+    (``regular_payments_cents``): el dominio es lo que aún cabe en la base. La base efectiva
+    también queda limitada por la comprobación patrimonial del art. 70.1 en su redacción a
+    31-12-2012 (ADR 085): solo deduce lo que el aumento del patrimonio más los intereses
+    cubran, de modo que el dominio real puede ser menor que ``room`` si ese dato no se aporta.
     """
     if regular_payments_cents < 0:
         raise CatalogError(("`pre2013_mortgage_amortization`: las cuotas ordinarias no pueden ser negativas",))
@@ -502,6 +517,7 @@ def pre2013_mortgage_amortization(*, regular_payments_cents: int = 0) -> LeverSp
         preconditions=(
             "vivienda habitual adquirida (o cantidades satisfechas) antes de 1 de enero de 2013 y deducción practicada antes de esa fecha (DT 18.ª.1)",
             "obligación de presentar declaración (DT 18.ª.3)",
+            "comprobación patrimonial del art. 70.1 en su redacción a 31-12-2012 (ADR 085): patrimonio inicial y final depurados (art. 70.2) e intereses y gastos de financiación del período declarados en Case",
         ),
     )
 

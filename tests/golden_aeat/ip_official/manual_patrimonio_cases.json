@@ -1,0 +1,293 @@
+{
+  "manual": "Manual práctico de Patrimonio 2025",
+  "edition": "2026-03-17",
+  "pdf": "https://sede.agenciatributaria.gob.es/static_files/Sede/Biblioteca/Manual/Practicos/Patrimonio/Patrimonio-2025/ManualPatrimonio2025_es_es.pdf",
+  "sha256": "4118c72f46b499a0352c16e5efaf969a18924474fab564b2552afdb7f1b06bd0",
+  "target": "ip_2026",
+  "units": "Euros en notación española. Las deudas se pasan por su magnitud positiva. Los porcentajes se identifican con pct.",
+  "cases": {
+    "ahc": {
+      "page": 27,
+      "section": "2. Exenciones generales, 8. Patrimonio empresarial y profesional. A.H.C.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-2-cuestiones-generales/exenciones/exenciones-generales-articulo-4/patrimonio-empresarial-profesional.html",
+      "quote": "los bienes y derechos afectos a la actividad empresarial están exentos",
+      "inputs": {
+        "business_assets_value": "200.000",
+        "activity_income": "29.000",
+        "irpf_base": "60.000",
+        "director_remuneration": "3.000"
+      },
+      "expected": {
+        "business_assets_exempt_value": "200.000",
+        "activity_is_main_income_source": true
+      },
+      "scope": "Exención total del valor publicado. Otras rentas = 60.000 − 3.000 − 29.000."
+    },
+    "beta": {
+      "page": 32,
+      "section": "2. Exenciones generales, 9. Participaciones en determinadas entidades. V.G.C., S.A. Beta, pp. 32–33",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-2-cuestiones-generales/exenciones/exenciones-generales-articulo-4/participaciones-determinadas-entidades/ejemplo-exencion-participaciones-determinadas-entidades.html",
+      "quote": "150.000 x 2.000.000 ÷ 2.600.000 = 115.384,62 euros.",
+      "inputs": {
+        "stake_pct": "33",
+        "director_remuneration": "76.000",
+        "personal_work_income": "126.000",
+        "shareholding_value": "150.000",
+        "business_assets_net_of_debts_value": "2.000.000",
+        "entity_net_equity_value": "2.600.000"
+      },
+      "expected": {
+        "shareholding_exempt_value": "115.384,62",
+        "shareholding_conditions_met": true
+      },
+      "scope": "El denominador de Beta excluye Alfa y la actividad exenta. Se comprueba la vía individual."
+    },
+    "aplazado": {
+      "page": 35,
+      "section": "2. Supuestos especiales de titularidad patrimonial. Precio aplazado, A.H.M. y P.P.J.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-2-cuestiones-generales/titularidad-elementos-patrimoniales/supuestos-especiales-titularidad-patrimonial.html",
+      "quote": "Otros bienes y derechos (el crédito contra don P.P.J.): 50.000",
+      "inputs": {
+        "price": "120.000",
+        "paid": "70.000",
+        "fourth_quarter_average_market_price": "65.500"
+      },
+      "expected": {
+        "buyer_asset_value": "120.000",
+        "buyer_debt_value": "50.000",
+        "seller_right_value": "50.000",
+        "deductible_debts_value": "50.000",
+        "listed_shares_value": "65.500"
+      },
+      "scope": "El precio es el único valor del local publicado. La deuda corresponde al comprador. No se contrasta el máximo inmobiliario del art. 10 al faltar los valores catastral y administrativo."
+    },
+    "reserva": {
+      "page": 36,
+      "section": "2. Supuestos especiales de titularidad patrimonial. Reserva de dominio, A.P.H. y J.P.A.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-2-cuestiones-generales/titularidad-elementos-patrimoniales/supuestos-especiales-titularidad-patrimonial.html",
+      "quote": "Deudas deducibles (cobrado a cuenta): – 70.000",
+      "inputs": {
+        "price": "120.000",
+        "paid": "70.000",
+        "asset_value": "100.000",
+        "fourth_quarter_average_market_price": "65.500"
+      },
+      "expected": {
+        "seller_asset_value": "100.000",
+        "deductible_debts_value": "70.000",
+        "listed_shares_value": "65.500"
+      },
+      "scope": "La deuda es del vendedor. IpDeferredPriceAllocation solo permite contrastar directamente el local. Falta una salida inequívoca para el derecho del comprador de 70.000. seller_right_value muestra ese importe en el lado del vendedor. Las acciones repiten el valor del supuesto anterior."
+    },
+    "galicia": {
+      "page": 70,
+      "section": "4. Determinación de la cuota íntegra. L.G.C., Galicia",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-4-determinacion-base-liquidable-integra/determinacion-cuota-integra/ejemplo-calculo-importe-cuota-integra.html",
+      "quote": "Cuota resultante (835,63 + 453,23) = 1.288,86",
+      "inputs": {
+        "liquidable_base": "356.900",
+        "exempt_for_progression": "68.000"
+      },
+      "expected": {
+        "regional_gross_tax": "1.288,86"
+      },
+      "scope": "Solo el paso 2, escala sobre 424.900. El módulo gallego no calcula el tipo medio del 0,30 % ni la cuota final de 1.070,70. La solución publica 453,23 para el resto de 90.647,12 al 0,50 %.",
+      "manual_erratum": {
+        "reason": "El Manual trunca a 453,23 € el 0,50 % de 90.647,12 €, que son 453,2356 €. La suma con 835,63 € se redondea a 1.288,87 €, no a 1.288,86 €.",
+        "differences": {
+          "regional_gross_tax": 1
+        }
+      }
+    },
+    "toledo": {
+      "page": 75,
+      "section": "5. Límite de la cuota íntegra y cuota mínima del Impuesto sobre el Patrimonio. J.B.A., Toledo, pp. 75–76",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-5-determinacion-cuota-ingresar/limite-cuota-integra-cuota-minima-patrimonio/ejemplo.html",
+      "quote": "20% s/112.354,37= 22.470,87 euros",
+      "inputs": {
+        "taxable_base": "8.000.000",
+        "irpf_general_taxable_base": "50.000",
+        "irpf_savings_taxable_base": "2.000",
+        "irpf_general_tax": "12.407",
+        "irpf_savings_tax": "380",
+        "long_term_gains_in_savings_base": "1.000",
+        "irpf_gross_tax_on_long_term_gains": "190",
+        "assets_not_producing_irpf_income_value": "250.000",
+        "ip_gross_tax_on_assets_not_producing_irpf_income": "3.511,07"
+      },
+      "expected": {
+        "gross_tax": "112.354,37",
+        "quotas_considered": "121.440,30",
+        "limit_amount": "30.600",
+        "excess_amount": "90.840,30",
+        "reduction_amount": "89.883,50",
+        "net_gross_tax": "22.470,87"
+      },
+      "scope": "La cuota íntegra consta en el enunciado. El manual no da la base liquidable. Las cuotas excluidas de IRPF e IP son entradas publicadas en la solución."
+    },
+    "avila": {
+      "page": 94,
+      "section": "5. Deducción por impuestos satisfechos en el extranjero. V.G.C., Ávila",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-5-determinacion-cuota-ingresar/deduccion-impuestos-satisfechos-extranjero.html",
+      "quote": "Importe de la deducción (la menor de 355,86 y 350) = 350",
+      "inputs": {
+        "taxable_base": "1.450.000",
+        "foreign_tax_paid": "350",
+        "foreign_taxed_liquidable_base": "82.758,62",
+        "acquisition_price": "200.000",
+        "outstanding": "40.000"
+      },
+      "expected": {
+        "liquidable_base": "750.000",
+        "gross_tax": "3.240,36",
+        "deductible_debts_value": "40.000",
+        "effective_average_rate_pct": "0,43",
+        "deduction_amount": "350"
+      },
+      "scope": "Base liquidable y cuota íntegra del enunciado. La parte de base gravada procede de la nota 1. La deuda es la única declarada."
+    },
+    "ceuta": {
+      "page": 95,
+      "section": "5. Bonificación de la cuota en Ceuta y Melilla. S.M.G., Málaga, pp. 95–96",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-5-determinacion-cuota-ingresar/bonificacion-cuota-ceuta-melilla.html",
+      "quote": "Cuota a ingresar (2.790,35 – 149,48) = 2.640,88",
+      "inputs": {
+        "taxable_base": "1.400.000",
+        "qualifying_shares": "100.000",
+        "premises": "195.000"
+      },
+      "expected": {
+        "liquidable_base": "700.000",
+        "gross_tax": "2.790,36",
+        "bonus_amount": "149,48",
+        "tax_due": "2.640,88"
+      },
+      "scope": "Solo las acciones computan según la nota 2. La línea final imprime 2.790,35, mientras que la solución y las notas 1 y 3 dan 2.790,36. Se conserva el resultado literal de 2.640,88. El patrimonio bruto no figura y no interviene en la cuota. No se contrasta la obligación de declarar."
+    }
+  },
+  "unmapped": [
+    {
+      "page": 50,
+      "section": "3. Rentas temporales o vitalicias. M.P.S.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-3-determinacion-base-imponible/formacion-patrimonio-bruto/rentas-temporales-vitalicias.html",
+      "quote": "29% de 369.230,77 = 107.076,92 euros",
+      "reason": "IpInsuranceAndAnnuitiesValue requiere el valor ya capitalizado y ajustado por edad."
+    },
+    {
+      "page": 52,
+      "section": "3. Derechos reales de uso y disfrute. M.T.S.",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/patrimonio-2025/c-3-determinacion-base-imponible/formacion-patrimonio-bruto/derechos-reales-uso-disfrute.html",
+      "quote": "64% de 90.000 = 57.600 euros",
+      "reason": "IpRightsAndOptionsValue recibe el usufructo ya valorado."
+    }
+  ],
+  "limits": [
+    "El Manual de 2025 no incluye un ejemplo numérico de la exención de vivienda habitual ni una liquidación del ITSGF. No se trasladan casos del IP a ese impuesto.",
+    "Las comprobaciones de deudas no acreditan el patrimonio neto completo. Las ventas tienen distintos titulares pero una única valoración de acciones repetida.",
+    "La coincidencia de salidas parciales no acredita por sí sola el cierre del módulo para 2026."
+  ],
+  "review": {
+    "base": "aadd486463749ae5fa10f4587df2fce8d81beb73",
+    "backends": [
+      "python",
+      "c"
+    ],
+    "criterion": "Dos enunciados con al menos una salida contrastada por módulo. El recuento incluye contrastes parciales y acciones repetidas. Para el cierre se buscan los cuatro informes del ticket. W5-IP__planner.json es colectivo (ticket_id W5-IP) y no sustituye al Planner individual.",
+    "matches": [
+      {
+        "ticket": "W5-IP-04",
+        "module": "Ip_business_and_shareholding_exemption",
+        "cases": [
+          "ahc",
+          "beta"
+        ],
+        "missing_reports": [
+          "planner"
+        ]
+      },
+      {
+        "ticket": "W5-IP-06",
+        "module": "Ip_asset_attribution",
+        "cases": [
+          "aplazado",
+          "reserva"
+        ],
+        "missing_reports": [
+          "planner"
+        ]
+      },
+      {
+        "ticket": "W5-IP-07",
+        "module": "Ip_taxable_base",
+        "cases": [
+          "aplazado",
+          "reserva",
+          "avila"
+        ],
+        "missing_reports": [
+          "planner"
+        ]
+      },
+      {
+        "ticket": "W5-IP-10",
+        "module": "Ip_shares_valuation",
+        "cases": [
+          "aplazado",
+          "reserva"
+        ],
+        "missing_reports": [
+          "planner"
+        ]
+      },
+      {
+        "ticket": "W5-IP-16",
+        "module": "Ip_liquidable_base",
+        "cases": [
+          "avila",
+          "ceuta"
+        ],
+        "missing_reports": [
+          "planner",
+          "coder"
+        ]
+      },
+      {
+        "ticket": "W5-IP-17",
+        "module": "Ip_gross_tax",
+        "cases": [
+          "toledo",
+          "avila",
+          "ceuta"
+        ],
+        "missing_reports": [
+          "planner"
+        ]
+      },
+      {
+        "ticket": "W5-IP-18",
+        "module": "Ip_foreign_tax_and_ceuta_bonus",
+        "cases": [
+          "avila",
+          "ceuta"
+        ],
+        "missing_reports": [
+          "planner",
+          "coder"
+        ]
+      }
+    ],
+    "eligible": [],
+    "discrepancies": [
+      {
+        "case": "galicia",
+        "ticket": "W7-IPC-12",
+        "module": "Ip_galicia",
+        "field": "regional_gross_tax",
+        "aeat_cents": 128886,
+        "catala_cents": 128887,
+        "delta_cents": 1,
+        "note": "Paso 2. El manual imprime 453,23 para el último tramo. El producto exacto es 453,2356 y la escala de Catala da 1.288,87."
+      }
+    ]
+  }
+}

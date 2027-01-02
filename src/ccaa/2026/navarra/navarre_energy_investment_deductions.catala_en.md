@@ -224,7 +224,7 @@ scope NavarreRenewableEnergyDeduction:
       (if shared_self_consumption_or_energy_community then 5% else 0%) +
       (if owners_community_investment then 5% else 0%) +
       (if connected_to_hydraulic_heating_system then 5% else 0%) +
-      (Decimal.min of 15%, (Decimal.max of 0%, renewable_hydrogen_use_percentage * 15%)) in
+      (Decimal.min of 15%, (Decimal.max of 0%, (renewable_hydrogen_use_percentage * 15%))) in
     Decimal.min of 30%, (15% + increase)
   definition renewable_energy_deduction equals
     let base_amount equals
@@ -232,7 +232,7 @@ scope NavarreRenewableEnergyDeduction:
     let renewable_share equals
       Decimal.max of 0.00, (Decimal.min of renewable_share_of_heat_pump, 1.00) in
     if installation_for_self_consumption or grid_isolated_installation then
-      $1.00 * (Decimal.max of 0.00, (decimal of base_amount) * renewable_share * deduction_rate)
+      $1.00 * (Decimal.max of 0.00, ((decimal of base_amount) * renewable_share * deduction_rate))
     else $0.00
 
 scope NavarreElectricVehicleDeduction:

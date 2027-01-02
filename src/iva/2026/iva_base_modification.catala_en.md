@@ -209,7 +209,7 @@ declaration scope IvaProvisionalTaxableBase:
 
 ```catala
 scope IvaBaseReduction:
-  definition total_reduction equals Money.max of $0, returned_reusable_packaging_amount + Money.max of $0, post_operation_discounts_amount + Money.max of $0, operation_void_amount + Money.max of $0, price_altered_amount
+  definition total_reduction equals (Money.max of $0, returned_reusable_packaging_amount) + (Money.max of $0, post_operation_discounts_amount) + (Money.max of $0, operation_void_amount) + (Money.max of $0, price_altered_amount)
   definition modified_taxable_base equals taxable_base_before_reduction - total_reduction
 
 scope IvaInsolvencyBaseReduction:

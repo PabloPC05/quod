@@ -210,6 +210,10 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
     ),
     "lirpf": (
         "test_taxable_bases_reductions_are_bounded",
+        # ADR 087: conservación de pérdidas de la base imponible del ahorro
+        # (arts. 49.1 y 49.2), en `lirpf_2026` y en `lirpf_2025`.
+        "test_savings_tax_base_conserves_losses_and_never_goes_negative",
+        "test_savings_tax_base_2025_conserves_losses_and_never_goes_negative",
         "test_art_50_3_negative_general_base_is_not_raised_to_zero",
         "test_reductions_never_move_a_negative_general_base_towards_zero",
         "test_joint_filing_reduction_is_bounded",
@@ -227,6 +231,7 @@ _TESTS_BY_SHARD: dict[str, tuple[str, ...]] = {
         "test_image_rights_imputed_income_is_not_negative",
         "test_donations_deduction_respects_the_art_69_1_limit",
         "test_donations_deduction_is_not_negative_with_a_negative_taxable_base",
+        "test_transitional_home_deduction_base_respects_the_patrimonial_limit",
         "test_state_gross_tax_minimums_and_non_negative",
         "test_state_gross_tax_is_monotone_in_the_general_base",
         "test_modelo100_core_identities",

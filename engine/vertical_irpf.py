@@ -508,6 +508,7 @@ def assess_with_savings(
                 acquisition_value=_zero(), remaining_employment_compensations=vc.money(employment_cents),
                 vehicle_acquisition_cost=_zero(), vehicle_owned_by_payer=vc.boolean(False),
                 vehicle_market_value_as_new=_zero(), vehicle_valuation_reduction_rate=vc.decimal("0"),
+                vehicle_private_use_share=vc.decimal("1"),
                 interest_paid=_zero(), legal_interest_amount=_zero(), meal_allowance_days=vc.integer(0),
                 insured_persons=vc.integer(insured), insured_disabled_persons=vc.integer(disabled),
                 company_is_emerging_startup=vc.boolean(False), offer_extended_to_all_employees=vc.boolean(False),
@@ -741,7 +742,9 @@ def assess_with_savings(
         cadastral_value=vc.option(None if case.imputed_estate_cadastral_value_cents is None else vc.money(case.imputed_estate_cadastral_value_cents)),
         cadastral_value_notified=vc.boolean(case.imputed_estate_cadastral_value_notified),
         value_verified_by_administration=_zero(), acquisition_or_consideration_value=_zero(),
-        periods_since_collective_valuation_in_force=vc.option(None),
+        periods_since_collective_valuation_in_force=vc.option(
+            None if case.imputed_estate_periods_since_collective_valuation_in_force is None
+            else vc.integer(case.imputed_estate_periods_since_collective_valuation_in_force)),
         imputed_days=vc.integer(case.imputed_estate_days), tax_period_days=vc.integer(366 if case.exercise % 4 == 0 else 365),
         is_shared_use_right=vc.boolean(False), shared_use_right_annual_days=vc.integer(0),
         shared_use_right_acquisition_price=_zero(),
@@ -1048,7 +1051,25 @@ def assess_with_savings(
         amounts_paid_in_the_period=vc.money(case.primary_residence_transitional_amount_cents),
         transitional_housing_deduction_rate=vc.decimal(case.primary_residence_transitional_rate),
         maximum_annual_deduction_base=vc.money(case.primary_residence_transitional_amount_cents),
+        patrimony_at_period_start=vc.option(
+            None if case.primary_residence_transitional_patrimony_start_cents is None
+            else vc.money(case.primary_residence_transitional_patrimony_start_cents)),
+        patrimony_at_period_end=vc.option(
+            None if case.primary_residence_transitional_patrimony_end_cents is None
+            else vc.money(case.primary_residence_transitional_patrimony_end_cents)),
+        interest_and_financing_expenses=vc.option(
+            None if case.primary_residence_transitional_interest_and_financing_expenses_cents is None
+            else vc.money(case.primary_residence_transitional_interest_and_financing_expenses_cents)),
     )
+    if (case.primary_residence_transitional_amount_cents
+            and (case.primary_residence_transitional_patrimony_start_cents is None
+                 or case.primary_residence_transitional_patrimony_end_cents is None
+                 or case.primary_residence_transitional_interest_and_financing_expenses_cents is None)):
+        notes.append(
+            "DT 18.ª.2 y art. 70.1 LIRPF en su redacción a 31-12-2012 (ADR 085): no constan el "
+            "patrimonio inicial y final depurados ni los intereses y gastos de financiación; la base "
+            "de la deducción transitoria por vivienda no se limita por la comprobación patrimonial"
+        )
     article_68_1_and_68_6 = transitional_home.primary_residence_transitional_deduction
     article_68_2_to_68_5 = donations.donations_deduction
     values["donations_deduction"] = vc.reading("State_deductions", "DonationsDeduction", donations, "donations_deduction")

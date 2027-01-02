@@ -135,7 +135,7 @@ scope NavarrePensionDeductions:
       decimal of (Money.max of $0.00, minimum_annual_pension_amount)
       else
       decimal of (Money.max of $0.00,
-        widowhood_pension_annual_amount + retirement_pension_annual_amount)
+        (widowhood_pension_annual_amount + retirement_pension_annual_amount))
 
   # Art. 68.C).1: el límite incluye la propia deducción. Por ello, el importe
   # disponible para la deducción es el límite menos las demás rentas y pensiones.
@@ -188,7 +188,7 @@ scope NavarrePensionDeductions:
           * (decimal of days_entitled_to_pension
               / decimal of (Integer.max of 1, days_in_tax_period))
           * (decimal of (Integer.max of 0,
-                days_in_tax_period - social_guaranteed_income_days)
+                (days_in_tax_period - social_guaranteed_income_days))
               / decimal of (Integer.max of 1, days_in_tax_period)))
 
   definition income_limit equals $1.00 * income_limit_amount

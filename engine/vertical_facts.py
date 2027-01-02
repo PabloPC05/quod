@@ -268,10 +268,22 @@ class Case:
     imputed_estate_cadastral_value_cents: int | None = None
     imputed_estate_cadastral_value_notified: bool = False
     imputed_estate_days: int = 0
+    # Art. 85.1, párrafo segundo, y DA 55.ª: períodos impositivos transcurridos desde que la
+    # valoración colectiva de carácter general entró en vigor (0 = período impositivo
+    # corriente). `None` es «no consta revisión catastral colectiva».
+    imputed_estate_periods_since_collective_valuation_in_force: int | None = None
     # Reducciones y deducciones: importes declarados/documentados, nunca calculados en Python.
     prevision_social_reduction_cents: int = 0
     primary_residence_transitional_amount_cents: int = 0
     primary_residence_transitional_rate: str = "0"
+    # DT 18.ª.2 y art. 70.1 LIRPF en su redacción a 31-12-2012 (ADR 085):
+    # comprobación patrimonial de la deducción transitoria por vivienda habitual.
+    # None = dato no aportado: la base no se limita por el art. 70.1 y la ruta lo
+    # avisa en sus notas, nunca en silencio. Los patrimonios llegan ya depurados
+    # por el art. 70.2 y los intereses son los satisfechos en el período.
+    primary_residence_transitional_patrimony_start_cents: int | None = None
+    primary_residence_transitional_patrimony_end_cents: int | None = None
+    primary_residence_transitional_interest_and_financing_expenses_cents: int | None = None
     donations_base_cents: int = 0
     donations_effective_rate: str = "0"
     donations_to_foundations_cents: int = 0

@@ -161,6 +161,60 @@ def rebuild(instance, **overrides):
 
 
 # --------------------------------------------------------------------------- #
+# Bases imponibles (arts. 48 y 49)
+# --------------------------------------------------------------------------- #
+
+
+@given(gen.savings_tax_base_inputs())
+def test_savings_tax_base_conserves_losses_and_never_goes_negative(inputs):
+    """Art. 49.1 y 49.2 (ADR 087): conservación de pérdidas y base no negativa.
+
+    Las pérdidas iniciales de cada letra (saldo negativo del período más lo
+    pendiente de ejercicios anteriores) se reparten entre lo compensado y lo
+    arrastrado a los cuatro años siguientes: ninguna se pierde ni se compensa
+    dos veces. Lo compensado es lo que consume de los saldos positivos del
+    período, así que, en céntimos exactos,
+
+        base + pérdidas iniciales = saldos positivos del período + pendientes
+
+    además de `0 <= base <= saldos positivos del período` y de que cada letra no
+    arrastra más de lo que tenía. El límite conjunto del 25 por ciento y el orden
+    de compensación que lo reparten entre período y pendientes quedan fijados en
+    los tests Catala del módulo (ADR 087), no aquí.
+    """
+    result = gen.tax_bases_integration.savings_tax_base(inputs)
+
+    movable_period = cents(inputs.net_movable_capital_income_in) - cents(
+        inputs.excess_related_party_income_in
+    )
+    savings_period = cents(inputs.savings_capital_gain_or_loss_in)
+    pending_movable = cents(
+        inputs.pending_movable_capital_income_loss_from_prior_years_in
+    )
+    pending_savings = cents(inputs.pending_savings_capital_loss_from_prior_years_in)
+
+    positive_period = max(0, movable_period) + max(0, savings_period)
+    losses_movable = max(0, -movable_period) + pending_movable
+    losses_savings = max(0, -savings_period) + pending_savings
+
+    base = cents(result.savings_tax_base)
+    carried_movable = cents(result.pending_movable_capital_income_loss_carried_forward)
+    carried_savings = cents(result.pending_savings_capital_loss_carried_forward)
+
+    assert base >= 0
+    assert base <= positive_period
+    assert carried_movable >= 0 and carried_savings >= 0
+    # Cada letra arrastra a lo sumo lo que tenía al empezar el período.
+    assert carried_movable <= losses_movable
+    assert carried_savings <= losses_savings
+    # Conservación: pérdidas iniciales = compensadas (saldos positivos
+    # consumidos) + pendientes arrastradas.
+    assert base + losses_movable + losses_savings == (
+        positive_period + carried_movable + carried_savings
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Base liquidable (arts. 48, 50 a 55)
 # --------------------------------------------------------------------------- #
 
@@ -844,6 +898,41 @@ def test_donations_deduction_is_not_negative_with_a_negative_taxable_base(inputs
     result = gen.state_deductions.donations_deduction(inputs)
     assert cents(result.applied_deduction_base) >= 0
     assert cents(result.donations_deduction) >= 0
+
+
+@given(gen.primary_residence_transitional_deduction_inputs())
+def test_transitional_home_deduction_base_respects_the_patrimonial_limit(inputs):
+    """DT 18.ª.2 y art. 70.1 a 31-12-2012 (ADR 085): la base respeta los dos topes.
+
+    Con los tres datos patrimoniales presentes, la base coincide exactamente con
+    `min(base sin comprobación; max(0; aumento) + intereses y gastos de
+    financiación)`; con cualquiera de ellos ausente, con la base sin
+    comprobación (`min(cantidades; base máxima anual)`), que es el contrato de
+    «sin dato no cambia el importe y el llamador avisa». Todas las operaciones
+    son sumas, restas y `min`/`max` sobre céntimos, exactas en `money`, de modo
+    que la igualdad se afirma al céntimo. El aumento puede ser negativo
+    (patrimonio que disminuye): se acota en $0 antes de sumar los intereses,
+    que no entran en la comprobación.
+    """
+    result = gen.state_deductions.primary_residence_transitional_deduction(inputs)
+
+    amounts = cents(inputs.amounts_paid_in_the_period_in)
+    maximum = cents(inputs.maximum_annual_deduction_base_in)
+    base_before = min(amounts, maximum)
+    start = inputs.patrimony_at_period_start_in.value
+    end = inputs.patrimony_at_period_end_in.value
+    interest = inputs.interest_and_financing_expenses_in.value
+    if start is not None and end is not None and interest is not None:
+        limited = max(0, cents(end) - cents(start)) + max(0, cents(interest))
+        expected = min(base_before, limited)
+    else:
+        expected = base_before
+    base = cents(result.primary_residence_transitional_deduction_base)
+    assert base == expected
+    assert 0 <= base <= base_before
+    # La deducción es la base por el tipo (o $0 cuando falta algún requisito de
+    # la DT 18.ª.1), nunca negativa (ADR 003 §4.1).
+    assert cents(result.primary_residence_transitional_deduction) >= 0
 
 
 # --------------------------------------------------------------------------- #

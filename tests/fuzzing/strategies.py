@@ -53,6 +53,7 @@ imputed_income = _bridge.module("Imputed_income")
 state_deductions = _bridge.module("State_deductions")
 state_gross_tax = _bridge.module("State_gross_tax")
 tax_base_reductions = _bridge.module("Tax_base_reductions")
+tax_bases_integration = _bridge.module("Tax_bases_integration")
 modelo100 = _bridge.module("Filing_obligation_and_modelo100")
 period_en = _bridge.module("Period_en")
 
@@ -389,6 +390,27 @@ def joint_filing_reduction_inputs(draw, negative_bases: bool = True):
 
 
 # --------------------------------------------------------------------------- #
+# Bases imponibles (arts. 48 y 49)
+# --------------------------------------------------------------------------- #
+
+
+@st.composite
+def savings_tax_base_inputs(draw):
+    """Entradas de `SavingsTaxBase` (art. 49): saldos del período con signo y
+    pendientes de ejercicios anteriores no negativas, con los umbrales legales
+    ±1 céntimo que fija `money`."""
+    return tax_bases_integration.SavingsTaxBaseIn(
+        net_movable_capital_income_in=draw(signed_money(20_000_000)),
+        excess_related_party_income_in=draw(money(0, 2_000_000)),
+        savings_capital_gain_or_loss_in=draw(signed_money(20_000_000)),
+        pending_movable_capital_income_loss_from_prior_years_in=draw(
+            money(0, 10_000_000)
+        ),
+        pending_savings_capital_loss_from_prior_years_in=draw(money(0, 10_000_000)),
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Base liquidable (arts. 50 a 55)
 # --------------------------------------------------------------------------- #
 
@@ -588,6 +610,35 @@ def donations_deduction_inputs(draw, negative_bases: bool = True):
         political_party_dues_and_contributions_in=draw(money(0, 700_000)),
         general_taxable_base_in=draw(general),
         savings_taxable_base_in=draw(savings),
+    )
+
+
+@st.composite
+def primary_residence_transitional_deduction_inputs(draw):
+    """DT 18.ª.2 con la comprobación patrimonial del art. 70.1 a 31-12-2012 (ADR 085).
+
+    Las cantidades satisfechas y la base máxima anual entran sin signo negativo
+    (dominio de la ley: una base de deducción no es negativa, ADR 003 §4.1), con
+    la frontera de los 9.040 € de la base máxima del art. 68.1 a 31-12-2012. Los
+    tres datos patrimoniales son `optional of money` y se generan de forma
+    independiente, de modo que el fuzzing cubre también las combinaciones
+    parciales: con cualquiera ausente la comprobación no se aplica y la base no
+    cambia. El patrimonio final se genera con signo libre respecto al inicial,
+    porque el aumento (final − inicial) puede ser negativo: es el caso de
+    patrimonio que disminuye, en el que solo cuentan los intereses (ADR 085).
+    """
+    return state_deductions.PrimaryResidenceTransitionalDeductionIn(
+        housing_acquired_or_construction_amounts_paid_before_2013_in=draw(_boolean()),
+        rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017_in=draw(_boolean()),
+        disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017_in=draw(_boolean()),
+        deduction_practiced_before_2013_in=draw(_boolean()),
+        article_68_1_2_2012_wording_applied_in=draw(_boolean()),
+        amounts_paid_in_the_period_in=draw(money(0, 2_000_000, extra=(904_000,))),
+        transitional_housing_deduction_rate_in=draw(percentage()),
+        maximum_annual_deduction_base_in=draw(money(0, 2_000_000, extra=(904_000,))),
+        patrimony_at_period_start_in=draw(option(money(0, 100_000_000))),
+        patrimony_at_period_end_in=draw(option(money(0, 100_000_000))),
+        interest_and_financing_expenses_in=draw(option(money(0, 2_000_000))),
     )
 
 

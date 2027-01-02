@@ -82,6 +82,6 @@ scope NavarreDoubleTaxationDeduction:
   definition effective_average_tax_rate equals
     if general_taxable_base + savings_taxable_base <= $0.00 then Absent
     else Present content
-      (((decimal of (Money.max of $0.00, general_net_tax_liability + savings_net_tax_liability)) * 10000.0)
+      (((decimal of (Money.max of $0.00, (general_net_tax_liability + savings_net_tax_liability))) * 10000.0)
         / (decimal of (general_taxable_base + savings_taxable_base)) / 10000.0)
 ```

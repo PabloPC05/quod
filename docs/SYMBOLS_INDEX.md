@@ -15,7 +15,7 @@ valor de cada constructor en Catala). Los directorios `tests/` quedan excluidos.
 | Estructuras | 117 |
 | Enumeraciones | 141 |
 | Variantes de enumeración | 655 |
-| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14468 |
+| Campos (`input`/`internal`/`output`/sub-`scope`/`data`) | 14520 |
 
 ## 1. Resumen por módulo
 
@@ -14340,7 +14340,7 @@ Dependencias: `Fiscal_types`
 
 **`InKindValuation2025`**
 
-- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass2025), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
+- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass2025), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_private_use_share` (decimal), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
 - internos: `catastral_base_amount` (decimal), `catastral_value_percentage` (decimal), `company_shares_exempt_limit` (money), `health_insurance_exempt_limit` (money), `housing_valuation` (money), `statutory_exempt_amount` (money), `vehicle_use_base` (money), `vehicle_valuation` (money)
 - sub-scopes: —
 - salidas: `exempt_amount` (money), `gross_value` (money), `taxable_in_kind_income` (money), `valuation_amount` (money)
@@ -14462,7 +14462,7 @@ Dependencias: `Fiscal_math`, `Fiscal_types`
 **`ImputedRealEstateIncome2025`**
 
 - entradas: `acquisition_or_consideration_value` (money), `affected_to_economic_activity` (boolean), `cadastral_value` (optional of money), `cadastral_value_notified` (boolean), `generates_capital_income` (boolean), `imputed_days` (integer), `is_habitual_dwelling` (boolean), `is_non_built_land` (boolean), `is_rustic_estate_with_non_essential_constructions` (boolean), `is_shared_use_right` (boolean), `is_urban_estate` (boolean), `periods_since_collective_valuation_in_force` (optional of integer), `shared_use_right_acquisition_price` (money), `shared_use_right_annual_days` (integer), `tax_period_days` (integer), `under_construction_or_not_susceptible_of_use` (boolean), `value_verified_by_administration` (money)
-- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
+- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `collective_valuation_in_force_since_2012` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
 - sub-scopes: —
 - salidas: `imputed_real_estate_income` (money)
 
@@ -14653,8 +14653,8 @@ Dependencias: `Fiscal_types`
 
 **`PrimaryResidenceTransitionalDeduction2025`**
 
-- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `maximum_annual_deduction_base` (money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
-- internos: `any_transitional_route_available` (boolean), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
+- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `interest_and_financing_expenses` (optional of money), `maximum_annual_deduction_base` (money), `patrimony_at_period_end` (optional of money), `patrimony_at_period_start` (optional of money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
+- internos: `any_transitional_route_available` (boolean), `base_before_patrimonial_check` (money), `patrimonial_data_available` (boolean), `patrimonial_limit_binds` (boolean), `patrimonial_limited_base` (money), `patrimony_increase` (money), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
 - sub-scopes: —
 - salidas: `primary_residence_transitional_deduction` (money), `primary_residence_transitional_deduction_base` (money)
 
@@ -14763,7 +14763,7 @@ Dependencias: `Business_objective_and_reductions`, `Capital_gains_exemptions`, `
 **`SavingsTaxBase2025`**
 
 - entradas: `excess_related_party_income` (money), `net_movable_capital_income` (money), `pending_movable_capital_income_loss_from_prior_years` (money), `pending_savings_capital_loss_from_prior_years` (money), `savings_capital_gain_or_loss` (money)
-- internos: `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `movable_capital_income_balance` (money), `savings_capital_balance` (money)
+- internos: `absorbed_movable_pending_loss` (money), `absorbed_savings_pending_loss` (money), `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `cross_compensated_movable_pending_loss` (money), `cross_compensated_savings_pending_loss` (money), `movable_balance_after_pending_absorption` (money), `movable_balance_after_period_compensation` (money), `movable_capital_compensation_limit` (money), `movable_capital_final_balance` (money), `movable_capital_income_balance` (money), `movable_compensation_limit_remaining` (money), `movable_pending_loss_remaining` (money), `savings_balance_after_pending_absorption` (money), `savings_balance_after_period_compensation` (money), `savings_capital_balance` (money), `savings_capital_compensation_limit` (money), `savings_capital_final_balance` (money), `savings_compensation_limit_remaining` (money), `savings_pending_loss_remaining` (money)
 - sub-scopes: —
 - salidas: `pending_movable_capital_income_loss_carried_forward` (money), `pending_savings_capital_loss_carried_forward` (money), `savings_tax_base` (money)
 
@@ -15098,7 +15098,7 @@ Dependencias: `Fiscal_types`
 
 **`InKindValuation`**
 
-- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
+- entradas: `acquisition_value` (money), `administration_checked_value` (money), `amount_satisfied_by_payer` (money), `catastral_value` (money), `catastral_value_available` (boolean), `catastral_value_revised_last_ten_years` (boolean), `company_is_emerging_startup` (boolean), `income_class` (InKindEmploymentIncomeClass), `insured_disabled_persons` (integer), `insured_persons` (integer), `interest_paid` (money), `legal_interest_amount` (money), `meal_allowance_days` (integer), `offer_extended_to_all_employees` (boolean), `owns_over_five_percent_of_company` (boolean), `payer_delivers_cash_to_acquire_the_goods` (boolean), `payer_is_usual_provider` (boolean), `public_offer_price` (money), `remaining_employment_compensations` (money), `vehicle_acquisition_cost` (money), `vehicle_market_value_as_new` (money), `vehicle_owned_by_payer` (boolean), `vehicle_private_use_share` (decimal), `vehicle_valuation_reduction_rate` (decimal), `withholding_on_account` (money), `withholding_repercutido_to_recipient` (boolean)
 - internos: `catastral_base_amount` (money), `catastral_value_percentage` (decimal), `company_shares_exempt_limit` (money), `health_insurance_exempt_limit` (money), `housing_valuation` (money), `statutory_exempt_amount` (money), `vehicle_use_base` (money), `vehicle_valuation` (money)
 - sub-scopes: —
 - salidas: `exempt_amount` (money), `gross_value` (money), `taxable_in_kind_income` (money), `valuation_amount` (money)
@@ -15213,7 +15213,7 @@ Dependencias: `Fiscal_types`
 **`ImputedRealEstateIncome`**
 
 - entradas: `acquisition_or_consideration_value` (money), `affected_to_economic_activity` (boolean), `cadastral_value` (optional of money), `cadastral_value_notified` (boolean), `generates_capital_income` (boolean), `imputed_days` (integer), `is_habitual_dwelling` (boolean), `is_non_built_land` (boolean), `is_rustic_estate_with_non_essential_constructions` (boolean), `is_shared_use_right` (boolean), `is_urban_estate` (boolean), `periods_since_collective_valuation_in_force` (optional of integer), `shared_use_right_acquisition_price` (money), `shared_use_right_annual_days` (integer), `tax_period_days` (integer), `under_construction_or_not_susceptible_of_use` (boolean), `value_verified_by_administration` (money)
-- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
+- internos: `cadastral_value_missing` (boolean), `collective_valuation_in_force` (boolean), `collective_valuation_in_force_since_2012` (boolean), `day_share` (decimal), `imputable_estate` (boolean), `imputation_base` (money), `imputation_days` (integer), `imputation_rate` (decimal), `imputed_income_coefficient` (decimal), `non_imputable_estate` (boolean), `reference_cadastral_value` (money), `shared_use_right_within_two_weeks` (boolean)
 - sub-scopes: —
 - salidas: `imputed_real_estate_income` (money)
 
@@ -15501,8 +15501,8 @@ Dependencias: `Fiscal_types`
 
 **`PrimaryResidenceTransitionalDeduction`**
 
-- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `maximum_annual_deduction_base` (money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
-- internos: `any_transitional_route_available` (boolean), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
+- entradas: `amounts_paid_in_the_period` (money), `article_68_1_2_2012_wording_applied` (boolean), `deduction_practiced_before_2013` (boolean), `disability_adaptation_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `housing_acquired_or_construction_amounts_paid_before_2013` (boolean), `interest_and_financing_expenses` (optional of money), `maximum_annual_deduction_base` (money), `patrimony_at_period_end` (optional of money), `patrimony_at_period_start` (optional of money), `rehabilitation_or_extension_amounts_paid_before_2013_with_works_finished_before_2017` (boolean), `transitional_housing_deduction_rate` (decimal)
+- internos: `any_transitional_route_available` (boolean), `base_before_patrimonial_check` (money), `patrimonial_data_available` (boolean), `patrimonial_limit_binds` (boolean), `patrimonial_limited_base` (money), `patrimony_increase` (money), `transitional_regime_requirements_met` (boolean), `transitional_regime_requirements_not_met` (boolean)
 - sub-scopes: —
 - salidas: `primary_residence_transitional_deduction` (money), `primary_residence_transitional_deduction_base` (money)
 
@@ -15597,7 +15597,7 @@ Dependencias: `Business_objective_and_reductions`, `Capital_gains_exemptions`, `
 **`SavingsTaxBase`**
 
 - entradas: `excess_related_party_income` (money), `net_movable_capital_income` (money), `pending_movable_capital_income_loss_from_prior_years` (money), `pending_savings_capital_loss_from_prior_years` (money), `savings_capital_gain_or_loss` (money)
-- internos: `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `movable_capital_income_balance` (money), `savings_capital_balance` (money)
+- internos: `absorbed_movable_pending_loss` (money), `absorbed_savings_pending_loss` (money), `compensated_movable_capital_loss` (money), `compensated_savings_capital_loss` (money), `cross_compensated_movable_pending_loss` (money), `cross_compensated_savings_pending_loss` (money), `movable_balance_after_pending_absorption` (money), `movable_balance_after_period_compensation` (money), `movable_capital_compensation_limit` (money), `movable_capital_final_balance` (money), `movable_capital_income_balance` (money), `movable_compensation_limit_remaining` (money), `movable_pending_loss_remaining` (money), `savings_balance_after_pending_absorption` (money), `savings_balance_after_period_compensation` (money), `savings_capital_balance` (money), `savings_capital_compensation_limit` (money), `savings_capital_final_balance` (money), `savings_compensation_limit_remaining` (money), `savings_pending_loss_remaining` (money)
 - sub-scopes: —
 - salidas: `pending_movable_capital_income_loss_carried_forward` (money), `pending_savings_capital_loss_carried_forward` (money), `savings_tax_base` (money)
 

@@ -250,3 +250,40 @@ scope Test_Ip_illes_balears_ProportionalBonus:
   assertion result.regional_bonus_amount = $450.00
 
 ```
+
+# Regresión precedencia `of` (bonificación autonómica IP Illes Balears): el `Money.min` que
+# calcula la cuota disponible tras las deducciones estatales debe tomar como segundo argumento
+# la SUMA (deducción por imposición internacional + bonificación Ceuta/Melilla). Con el
+# agrupamiento anterior, `Money.min of A, B + C` se leía como `(Money.min of A, B) + C` y el
+# bonus podía salir negativo cuando las deducciones estatales superaban la cuota.
+
+```catala
+#[test]
+declaration scope Test_Ip_illes_balears_StateDeductions_Exceed_Tax:
+  output result scope Ip_illes_balears.IpIllesBalearsRelief
+scope Test_Ip_illes_balears_StateDeductions_Exceed_Tax:
+  # Cuota disponible = max(0, 1.000) − min(max(0, 1.000), 600 + 600) = 1.000 − 1.000 = 0.
+  # Bonus = 0 × (100/200) × 90% = 0.
+  # Con el agrupamiento anterior: min(1.000, 600) + 600 = 1.200 → base = −200 → bonus = −90.
+  definition result.net_gross_tax equals $1,000.00
+  definition result.foreign_tax_deduction equals $600.00
+  definition result.ceuta_melilla_bonus equals $600.00
+  definition result.net_wealth equals $200.00
+  definition result.cultural_assets_value equals $100.00
+  assertion result.regional_bonus_amount = $0.00
+  assertion result.deductions_and_bonuses_amount = $1,000.00
+```
+
+```catala
+#[test]
+declaration scope Test_Ip_illes_balears_StateDeductions_Below_Tax:
+  output result scope Ip_illes_balears.IpIllesBalearsRelief
+scope Test_Ip_illes_balears_StateDeductions_Below_Tax:
+  # Cuota disponible = 1.000 − min(1.000, 300 + 200) = 500. Bonus = 500 × 0,5 × 0,90 = 225,00.
+  definition result.net_gross_tax equals $1,000.00
+  definition result.foreign_tax_deduction equals $300.00
+  definition result.ceuta_melilla_bonus equals $200.00
+  definition result.net_wealth equals $200.00
+  definition result.cultural_assets_value equals $100.00
+  assertion result.regional_bonus_amount = $225.00
+```

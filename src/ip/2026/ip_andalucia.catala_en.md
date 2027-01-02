@@ -61,9 +61,9 @@ scope IpAndaluciaRelief:
   definition regional_bonus_amount equals
     if claims_difference_bonus
     then Money.min of
-      (Money.max of $0, (Money.max of $0, net_gross_tax)
-        - Money.min of (Money.max of $0, net_gross_tax),
-            (Money.max of $0, foreign_tax_deduction) + (Money.max of $0, ceuta_melilla_bonus)),
-      (Money.max of $0, (Money.max of $0, net_gross_tax) - (Money.max of $0, itsgf_net_gross_tax))
+      (Money.max of $0, ((Money.max of $0, net_gross_tax)
+        - (Money.min of (Money.max of $0, net_gross_tax),
+            ((Money.max of $0, foreign_tax_deduction) + (Money.max of $0, ceuta_melilla_bonus))))),
+      (Money.max of $0, ((Money.max of $0, net_gross_tax) - (Money.max of $0, itsgf_net_gross_tax)))
     else $0.00
 ```

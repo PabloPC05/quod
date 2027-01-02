@@ -276,6 +276,30 @@ def test_2026_all_common_regions(client, region):
     assert result["resultado_centimos"] == result["values"]["modelo100_self_assessment_result"]["value"]
 
 
+@pytest.mark.parametrize("periods, expected_cents", [
+    (None, 200_000),  # sin revisión catastral colectiva consta: 2 % general del art. 85.1
+    (10, 110_000),    # art. 85.1, párrafo segundo: período corriente y diez anteriores
+    (11, 110_000),    # DA 55.ª: en vigor en 2015 (2026 - 11), a partir del 1-1-2012
+    (14, 110_000),    # DA 55.ª, frontera: en vigor desde el 1-1-2012 (2026 - 2012)
+    (15, 200_000),    # en vigor en 2011, anterior al 1-1-2012: 2 % general
+])
+def test_2026_imputacion_da55_periodos_valoracion_colectiva(client, periods, expected_cents):
+    data = dict(WORK, region="MD", imputed_estate_is_urban=True,
+                imputed_estate_cadastral_value_cents=10_000_000,
+                imputed_estate_cadastral_value_notified=True, imputed_estate_days=365)
+    if periods is not None:
+        data["imputed_estate_periods_since_collective_valuation_in_force"] = periods
+    response = client.post(BASE + "2026/liquidar", json=data)
+    assert response.status_code == 200, response.text
+    assert response.json()["values"]["imputed_real_estate_income"]["value"] == expected_cents
+
+
+def test_2026_sin_inmueble_imputable_declarado_no_cambia_el_resultado(client):
+    # Sin los campos de imputación (defaults) la ruta se comporta como antes: renta imputada 0.
+    result = client.post(BASE + "2026/liquidar", json=dict(WORK, region="MD")).json()
+    assert result["values"]["imputed_real_estate_income"]["value"] == 0
+
+
 @pytest.mark.parametrize("territory,expected", [("NA", -32_137), ("BI", -55_900), ("VI", -55_900)])
 def test_foral(client, territory, expected):
     response = client.post(BASE + "foral/liquidar", json={

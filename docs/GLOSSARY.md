@@ -347,6 +347,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | Término BOE / AEAT | Identificador Catala | Artículo |
 | :--- | :--- | :--- |
 | Precio, contraprestación o valor de la adquisición | `acquisition_value` | Art. 43.1.1.º a), párrafo 3.º |
+| Disponibilidad del vehículo para fines particulares (cuota de 0 a 1) | `vehicle_private_use_share` | Arts. 42.1 y 43.1.1.º b) (ADR 089) |
 
 #### Nota para el Integrador
 
@@ -641,7 +642,7 @@ _Sin identificadores compartidos con otros módulos: el inventario completo de e
 | :--- | :--- | :--- |
 | renta inmobiliaria imputada | `imputed_real_estate_income` | 85.1 |
 
-Internos: `reference_cadastral_value`, `cadastral_value_missing`, `collective_valuation_in_force`, `imputable_estate`, `non_imputable_estate`, `shared_use_right_within_two_weeks`, `imputation_base`, `imputation_rate`, `imputation_days`, `day_share`.
+Internos: `reference_cadastral_value`, `cadastral_value_missing`, `collective_valuation_in_force`, `collective_valuation_in_force_since_2012` (DA 55.ª), `imputable_estate`, `non_imputable_estate`, `shared_use_right_within_two_weeks`, `imputation_base`, `imputation_rate`, `imputation_days`, `day_share`.
 
 #### Artículos 86 a 90. Régimen de atribución de rentas
 

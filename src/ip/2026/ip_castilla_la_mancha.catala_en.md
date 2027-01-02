@@ -66,6 +66,6 @@ scope IpCastillaLaManchaParameters:
 scope IpCastillaLaManchaStateRelief:
   definition deductions_and_bonuses_amount equals
     Money.min of (Money.max of $0, net_gross_tax),
-      (Money.max of $0, (Money.max of $0, foreign_tax_deduction) + (Money.max of $0, ceuta_melilla_bonus))
+      ((Money.max of $0, (Money.max of $0, foreign_tax_deduction)) + (Money.max of $0, ceuta_melilla_bonus))
 
 ```

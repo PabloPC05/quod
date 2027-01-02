@@ -4,7 +4,7 @@
 
 # Ley 35/2006 (LIRPF) — Título X. Regímenes especiales: artículos 85 a 92
 
-Fuentes literales: los artículos 86 a 92 se copian de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md`. El artículo 85 se copia de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md`. No se reproducen notas editoriales de consolidación, que no son Derecho aplicable.
+Fuentes literales: los artículos 86 a 92 se copian de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md`. El artículo 85 se copia de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md`. La disposición adicional 55.ª se copia de `sources/lirpf_35_2006/2025/BOE-A-2006-20764.md`. No se reproducen notas editoriales de consolidación, que no son Derecho aplicable.
 
 ## TÍTULO X. Regímenes especiales
 
@@ -30,9 +30,15 @@ Si a la fecha de devengo del impuesto los inmuebles a que se refiere este aparta
 
 No procederá la imputación de renta inmobiliaria a los titulares de derechos de aprovechamiento por turno de bienes inmuebles cuando su duración no exceda de dos semanas por año.
 
-## Modelo del artículo 85
+###### Disposición adicional quincuagésima quinta. Imputación de rentas inmobiliarias durante los períodos impositivos 2023, 2024 y 2025.
+
+En los períodos impositivos 2023, 2024 y 2025, el porcentaje de imputación del 1,1 por ciento previsto en el artículo 85 de esta ley resultará de aplicación en el caso de inmuebles localizados en municipios en los que los valores catastrales hayan sido revisados, modificados o determinados mediante un procedimiento de valoración colectiva de carácter general, de conformidad con la normativa catastral, siempre que hubieran entrado en vigor a partir de 1 de enero de 2012.
+
+## Modelo del artículo 85 y de la disposición adicional 55.ª
 
 `ImputedRealEstateIncome` reproduce el apartado 1 (perímetro, base, porcentaje y prorrateo por días) y el apartado 3 (aprovechamiento por turno). El apartado 2 no añade fórmula: fija quién es el sujeto de la imputación y ordena que, con derechos reales de disfrute, el titular compute la renta que correspondería al propietario, que es exactamente lo que calcula este *scope*; la titularidad del art. 11.3 y las calificaciones catastrales entran como datos de quien llama. `tax_period_days` es el número de días del período impositivo (365 o 366) y debe ser mayor que cero: un período impositivo de duración nula no existe en los arts. 12 y 13 LIRPF, así que el cero es error de quien llama, no un supuesto modelado.
+
+La disposición adicional 55.ª extiende el 1,1 % del art. 85.1, durante los períodos 2023 a 2025, a los inmuebles en municipios cuyos valores catastrales fueron revisados por valoración colectiva general y entraron en vigor a partir del 1 de enero de 2012. Se modela reutilizando la entrada `periods_since_collective_valuation_in_force`: con la convención del módulo (0 = en vigor en el período impositivo corriente) y dado que los valores catastrales de una valoración colectiva surten efecto el 1 de enero, estar en vigor desde el 1-1-2012 equivale a un máximo de 13 períodos en el ejercicio 2025 (2025 − 2012). El art. 85.1 conserva su propia regla (`collective_valuation_in_force`, período corriente y diez anteriores) con su propio `label`; la DA 55.ª se encadena como `exception` posterior —nunca como hermana, para que la concurrencia de ambas no produzca `Conflict`— y el párrafo tercero del art. 85.1 (carencia de valor catastral) sigue cerrando la cadena.
 
 ```catala-metadata
 declaration scope ImputedRealEstateIncome2025:
@@ -56,6 +62,7 @@ declaration scope ImputedRealEstateIncome2025:
   internal reference_cadastral_value content money
   internal cadastral_value_missing content boolean
   internal collective_valuation_in_force content boolean
+  internal collective_valuation_in_force_since_2012 content boolean
   internal imputable_estate content boolean
   internal non_imputable_estate content boolean
   internal shared_use_right_within_two_weeks content boolean
@@ -87,6 +94,17 @@ scope ImputedRealEstateIncome2025:
     match periods_since_collective_valuation_in_force with pattern
     -- Absent: false
     -- Present content periods: periods <= 10
+
+  # DA 55.ª: durante los períodos impositivos 2023 a 2025 el 1,1 % del art. 85
+  # también se aplica si la valoración colectiva de carácter general entró en vigor
+  # a partir del 1-1-2012. Con la convención de la entrada (0 = período impositivo
+  # corriente) y dado que los valores catastrales surten efecto el 1 de enero, en
+  # vigor desde el 1-1-2012 equivale a 13 períodos como máximo en el ejercicio 2025
+  # (2025 - 2012); 14 períodos ya sería en vigor en 2011, antes del 1-1-2012.
+  definition collective_valuation_in_force_since_2012 equals
+    match periods_since_collective_valuation_in_force with pattern
+    -- Absent: false
+    -- Present content periods: periods <= 13
 
   # Art. 85.1, párrafo primero: perímetro de los inmuebles que generan renta imputada.
   definition imputable_estate equals
@@ -132,8 +150,14 @@ scope ImputedRealEstateIncome2025:
   under condition collective_valuation_in_force
   consequence equals 1.1%
 
-  label rate_without_cadastral_value_art_85_1
+  label collective_valuation_since_2012_rate_da_55
   exception collective_valuation_rate_art_85_1
+  definition imputation_rate
+  under condition collective_valuation_in_force_since_2012
+  consequence equals 1.1%
+
+  label rate_without_cadastral_value_art_85_1
+  exception collective_valuation_since_2012_rate_da_55
   definition imputation_rate
   under condition cadastral_value_missing
   consequence equals 1.1%

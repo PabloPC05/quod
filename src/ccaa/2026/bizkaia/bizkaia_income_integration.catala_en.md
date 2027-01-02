@@ -116,7 +116,7 @@ scope BizkaiaIncomeIntegration:
         + (decimal of (Money.max of $0, prior_years_general_capital_loss)) in
     money of (positive_general_income
       + (Decimal.max of 0.0, (decimal of general_capital_balance))
-      - (Decimal.min of loss_pool, (Decimal.max of 0.0, positive_general_income * 25%)))
+      - (Decimal.min of loss_pool, (Decimal.max of 0.0, (positive_general_income * 25%))))
 
   definition savings_tax_base equals
     money of ((Decimal.max of 0.0,

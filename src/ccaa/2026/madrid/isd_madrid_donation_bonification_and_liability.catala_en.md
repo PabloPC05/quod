@@ -150,5 +150,5 @@ scope IsdMadridDonationTaxLiability:
   definition bonification_scope.proportion_of_assets_declared_in_self_assessment equals proportion_of_assets_declared_in_self_assessment
   definition bonification_rate equals bonification_scope.bonification_rate
   definition bonification_amount equals bonification_scope.bonification_amount
-  definition tax_liability equals Money.max of $0.00, (Money.max of $0.00, tax_liability_before_bonification - bonification_amount)
+  definition tax_liability equals Money.max of $0.00, ((Money.max of $0.00, tax_liability_before_bonification) - bonification_amount)
 ```

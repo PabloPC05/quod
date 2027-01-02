@@ -82,13 +82,13 @@ declaration scope ItsgfCeutaMelillaBonus:
 ```catala
 scope ItsgfJointLimit:
   definition adjusted_bases_sum equals
-    Money.max of $0.00, irpf_general_taxable_base
-    + Money.max of $0.00, (irpf_savings_taxable_base - long_term_gains_in_savings_base)
+    (Money.max of $0.00, irpf_general_taxable_base)
+    + (Money.max of $0.00, (irpf_savings_taxable_base - long_term_gains_in_savings_base))
+  # La cuota acumulada conserva su importe íntegro para el tope del 80 %. La exclusión de la
+  # letra b) por remisión se aplica solo al exceso comparado con el 60 % (ADR 086).
   definition adjusted_itsgf_gross_tax equals
     if joint_filing_in_family_unit
-    then Money.max of $0.00,
-      (Money.sum of (map each quota among family_unit_itsgf_gross_tax to Money.max of $0.00, quota)
-        - Money.max of $0.00, family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income)
+    then Money.sum of (map each quota among family_unit_itsgf_gross_tax to Money.max of $0.00, quota)
     else itsgf_gross_tax
   definition limit_amount equals $1.00 * (60% * (decimal of adjusted_bases_sum))
   definition excess_amount equals
@@ -103,7 +103,7 @@ scope ItsgfJointLimit:
         + (Money.max of
             (adjusted_itsgf_gross_tax
               - (if joint_filing_in_family_unit
-                 then $0.00
+                 then Money.max of $0.00, family_unit_itsgf_gross_tax_on_assets_not_producing_irpf_income
                  else Money.max of $0.00, itsgf_gross_tax_on_assets_not_producing_irpf_income)),
             $0.00)
         - limit_amount)

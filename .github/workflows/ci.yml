@@ -100,6 +100,14 @@ jobs:
             python3 -m pytest tests/engine -q
           '
 
+      # Ejemplos publicados en los Manuales de Renta y Patrimonio 2025, al céntimo en Python y C. Las
+      # erratas del propio Manual constan en los JSON con su diferencia exacta y su motivo.
+      - name: Ejemplos oficiales de la AEAT
+        run: |
+          LD_LIBRARY_PATH= nix develop --command bash -euo pipefail -c '
+            python3 -m pytest tests/golden_aeat/test_irpf_manual_official.py tests/golden_aeat/test_ip_manual_official.py -q
+          '
+
       # El fuzzing importa el backend Python que acaba de generar `clerk build`
       # (`_bridge.py` en `_target/python`) y contrasta IRPF 2025 con el de C, que
       # lee las bibliotecas y las cabeceras. Se publican una vez y cada shard los

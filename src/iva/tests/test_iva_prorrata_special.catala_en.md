@@ -155,3 +155,50 @@ scope Test_W4IVA10_Special_Prorrata_Negative_Amounts_Floored:
   definition result.non_deductible_quotas_under_articles_95_and_96 equals $0
   assertion result.deductible_amount = $0
 ```
+
+# Regresión precedencia `of` (art. 106.Dos LIVA): el suelo $0 de `deductible_amount` debe
+# aplicar al total (cuotas exclusivas + parcial - no deducibles 95/96), no solo al primer
+# sumando. Con el agrupamiento anterior, `Money.max of $0, A + B - C` se leía como
+# `(Money.max of $0, A) + B - C` y el resultado podía ser negativo.
+
+```catala
+#[test]
+declaration scope Test_W4IVA10_Special_Prorrata_Total_Floor_When_95_96_Exceed:
+  output result scope Iva_prorrata_special.IvaSpecialProrrataDeduction
+scope Test_W4IVA10_Special_Prorrata_Total_Floor_When_95_96_Exceed:
+  # Art. 106.Dos LIVA: las cuotas no deducibles de arts. 95 y 96 se restan del total;
+  # el resultado no puede ser negativo. 10 + 0 - 100 = -90 → suelo $0.
+  definition result.quotas_used_exclusively_in_operations_granting_deduction equals $10.00
+  definition result.quotas_used_exclusively_in_operations_not_granting_deduction equals $0
+  definition result.quotas_used_only_in_part_in_operations_granting_deduction equals $0
+  definition result.deduction_percentage equals 0
+  definition result.non_deductible_quotas_under_articles_95_and_96 equals $100.00
+  assertion result.deductible_amount = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA10_Special_Prorrata_Total_Floor_Boundary:
+  output result scope Iva_prorrata_special.IvaSpecialProrrataDeduction
+scope Test_W4IVA10_Special_Prorrata_Total_Floor_Boundary:
+  # Frontera: 100 + 0 - 100 = 0 exacto; 100 + 0 - 99.99 = 0.01 positivo.
+  definition result.quotas_used_exclusively_in_operations_granting_deduction equals $100.00
+  definition result.quotas_used_exclusively_in_operations_not_granting_deduction equals $0
+  definition result.quotas_used_only_in_part_in_operations_granting_deduction equals $0
+  definition result.deduction_percentage equals 0
+  definition result.non_deductible_quotas_under_articles_95_and_96 equals $100.00
+  assertion result.deductible_amount = $0
+```
+
+```catala
+#[test]
+declaration scope Test_W4IVA10_Special_Prorrata_Total_Floor_Above:
+  output result scope Iva_prorrata_special.IvaSpecialProrrataDeduction
+scope Test_W4IVA10_Special_Prorrata_Total_Floor_Above:
+  definition result.quotas_used_exclusively_in_operations_granting_deduction equals $100.00
+  definition result.quotas_used_exclusively_in_operations_not_granting_deduction equals $0
+  definition result.quotas_used_only_in_part_in_operations_granting_deduction equals $0
+  definition result.deduction_percentage equals 0
+  definition result.non_deductible_quotas_under_articles_95_and_96 equals $99.99
+  assertion result.deductible_amount = $0.01
+```

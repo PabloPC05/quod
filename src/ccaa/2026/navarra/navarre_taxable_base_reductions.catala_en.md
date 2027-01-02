@@ -209,7 +209,9 @@ scope NavarreTaxBaseReductions:
   definition income_percentage_limit equals
     Decimal.max of 0.0, ((if participant_completed_age >= 50 then 50% else 30%) * (decimal of net_employment_and_business_income))
   definition total_prevision_social_reduction equals
-    $1.00 * ((Decimal.min of (Decimal.min of contribution_limit, income_percentage_limit),
+    # Art. 55.1.7.º.a): el límite conjunto incluye las primas de dependencia severa (4.º). Quedan
+    # fuera las colectivas de la empresa (7.º.b) y las aportaciones por el cónyuge (9.º).
+    $1.00 * (((Decimal.min of (Decimal.min of contribution_limit, income_percentage_limit),
       (Decimal.max of 0.0,
         ((decimal of employer_contributions) +
         (Decimal.min of (decimal of pension_plan_contributions),
@@ -218,8 +220,8 @@ scope NavarreTaxBaseReductions:
            else if employer_contributions <= $500.00 then 250% * (decimal of employer_contributions)
            else if employer_contributions <= $1,500.00 then 1250.0 + (25% * ((decimal of employer_contributions) - 500.0))
            else (decimal of employer_contributions)))) +
-        (decimal of mutualidad_contributions) + (decimal of sectoral_plan_contributions))) +
-      (Decimal.min of 1500.0, (Decimal.max of 0.0, (decimal of severe_dependency_insurance_premiums))) +
+        (decimal of mutualidad_contributions) + (decimal of sectoral_plan_contributions) +
+        (Decimal.min of 1500.0, (Decimal.max of 0.0, (decimal of severe_dependency_insurance_premiums)))))) +
       (Decimal.min of 5000.0, (Decimal.max of 0.0, (decimal of employer_collective_dependency_premiums))) +
       (if spouse_net_income < $8,500.00 then
         Decimal.min of 1000.0, (Decimal.max of 0.0, (decimal of spouse_contributions))
@@ -233,7 +235,7 @@ scope NavarreTaxableBases:
   definition general_taxable_base equals $1.00 * positive_general_base
   definition savings_taxable_base equals savings_tax_base
   definition pending_negative_taxable_base equals $1.00 * (Decimal.max of 0.0,
-    (- (decimal of prior_years_negative_taxable_base)) - (decimal of general_tax_base) + (decimal of reductions_scope.reductions_amount))
+    ((- (decimal of prior_years_negative_taxable_base)) - (decimal of general_tax_base) + (decimal of reductions_scope.reductions_amount)))
   definition reductions_scope.pension_plan_contributions equals pension_plan_contributions
   definition reductions_scope.employer_contributions equals employer_contributions
   definition reductions_scope.mutualidad_contributions equals mutualidad_contributions

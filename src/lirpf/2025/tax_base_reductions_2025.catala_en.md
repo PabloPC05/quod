@@ -235,7 +235,7 @@ El art. 49.2 y 49.3 RIRPF regulan la disposición anticipada y la movilización 
 
 ## Modelado de los límites y de las cuantías reducibles
 
-`PensionPlanReductionLimit` reúne los límites que el texto sitúa entre la aportación y la reducción: el límite máximo conjunto del art. 52.1 (con la tabla del número 1.º, la regla del multiplicador 1 del párrafo final y los incrementos de 8.500 y 4.250 euros con su tope conjunto), el límite propio e independiente de 5.000 euros de las primas a seguros colectivos de dependencia satisfechas por la empresa, el de 1.500 euros de las primas de dependencia del art. 51.5, el de 1.000 euros de las aportaciones a los sistemas del cónyuge del art. 51.7, los de 10.000 y 24.250 euros de los sistemas constituidos a favor de personas con discapacidad (art. 53.1) y los de 10.000 y 24.250 euros de los patrimonios protegidos (art. 54.1). Cada límite se aplica a las aportaciones del ejercicio y el resultado es la cuantía máxima reducible, que `TaxableBases` recibe como entrada.
+`PensionPlanReductionLimit` reúne los límites que el texto sitúa entre la aportación y la reducción: el límite máximo conjunto del art. 52.1 (con la tabla del número 1.º, la regla del multiplicador 1 del párrafo final y los incrementos de 8.500 y 4.250 euros con su tope conjunto), el tope de 5.000 euros de las primas a seguros colectivos de dependencia satisfechas por la empresa dentro del límite porcentual del 30 por 100 (art. 52.1, último párrafo, según el criterio de la AEAT del ADR 088), el de 1.500 euros de las primas de dependencia del art. 51.5, el de 1.000 euros de las aportaciones a los sistemas del cónyuge del art. 51.7, los de 10.000 y 24.250 euros de los sistemas constituidos a favor de personas con discapacidad (art. 53.1) y los de 10.000 y 24.250 euros de los patrimonios protegidos (art. 54.1). Cada límite se aplica a las aportaciones del ejercicio y el resultado es la cuantía máxima reducible, que `TaxableBases` recibe como entrada.
 
 ```catala-metadata
 declaration scope PensionPlanReductionLimit2025:
@@ -295,7 +295,7 @@ declaration scope PensionPlanReductionLimit2025:
 scope PensionPlanReductionLimit2025:
   # Art. 52.1.a): «El 30 por 100 de la suma de los rendimientos netos del trabajo y de actividades económicas percibidos individualmente en el ejercicio».
   definition net_income_percentage_limit equals
-    Money.max of $0, (Money.max of $0, net_employment_and_business_income) * 30%
+    Money.max of $0, ((Money.max of $0, net_employment_and_business_income) * 30%)
 
   # Art. 52.1.1.º: cuadro de la aportación máxima del trabajador en función del importe anual de la contribución empresarial.
   label employee_contribution_table_rule_art_52_1_1
@@ -330,19 +330,18 @@ scope PensionPlanReductionLimit2025:
   label joint_maximum_limit_rule_art_52_1
   definition prevision_social_limit equals Money.min of net_income_percentage_limit, $1,500
 
-  # Art. 52.1: «Este límite se incrementará en los siguientes supuestos».
+  # Art. 52.1: «Este límite se incrementará en los siguientes supuestos». Criterio de la AEAT
+  # (ADR 088): el 30 por 100 de la letra a) es el tope del total, así que los incrementos se
+  # suman a la letra b) antes de aplicar «la menor de las cantidades siguientes», no después:
+  # min(30 % de los rendimientos, 1.500 + incrementos), no min(30 %, 1.500) + incrementos.
   label limit_increase_rule_art_52_1
   exception joint_maximum_limit_rule_art_52_1
   definition prevision_social_limit
   under condition applicable_increases > $0
-  consequence equals (Money.min of net_income_percentage_limit, $1,500) + applicable_increases
+  consequence equals Money.min of net_income_percentage_limit, ($1,500 + applicable_increases)
   # Art. 51.5: las primas de dependencia «no podrán exceder de 1.500 euros anuales».
   definition dependency_insurance_premium_reduction equals
     Money.min of (Money.max of $0, dependency_insurance_premiums), $1,500
-
-  # Art. 52.1, último párrafo: «Además, 5.000 euros anuales para las primas a seguros colectivos de dependencia satisfechas por la empresa», límite propio e independiente.
-  definition company_collective_dependency_premium_reduction equals
-    Money.min of (Money.max of $0, company_collective_dependency_premiums), $5,000
 
   # Art. 52.2 y art. 51 RIRPF: las aportaciones de ejercicios anteriores se entienden reducidas «en primer lugar» y dentro del límite máximo conjunto.
   definition reduction_applied_to_carried_forward_contributions equals
@@ -361,6 +360,17 @@ scope PensionPlanReductionLimit2025:
   definition prevision_social_reduction equals
     reduction_applied_to_carried_forward_contributions + reduction_applied_to_current_year_contributions
 
+  # Art. 52.1, último párrafo, y art. 51.5, párrafo tercero, según el criterio de la AEAT
+  # (ADR 088): la prima colectiva conserva su tope propio de 5.000 euros anuales, pero se
+  # reduce dentro del límite porcentual del 30 por 100 que queda libre tras las reducciones
+  # practicadas con el límite conjunto, no aparte de él. El Manual práctico de Renta de la
+  # AEAT integra la prima en el límite máximo conjunto y la deja en cero cuando el 30 % ya
+  # está agotado, con el remanente como exceso trasladable (art. 52.2).
+  definition company_collective_dependency_premium_reduction equals
+    Money.min of
+      (Money.min of (Money.max of $0, company_collective_dependency_premiums), $5,000),
+      (net_income_percentage_limit - prevision_social_reduction)
+
   # Art. 51.7: «los contribuyentes cuyo cónyuge no obtenga rendimientos netos del trabajo ni de actividades económicas, o los obtenga en cuantía inferior a 8.000 euros anuales».
   definition spouse_meets_income_requirement equals
     spouse_net_employment_and_business_income < $8,000
@@ -377,8 +387,9 @@ scope PensionPlanReductionLimit2025:
 
   # Total del art. 51 que minora la base imponible general (input `prevision_social_reduction`
   # de `TaxableBases2025`): reducción del límite conjunto del art. 52.1 más la del cónyuge
-  # (art. 51.7, límite propio de 1.000 euros) y la de las primas de seguros colectivos de
-  # dependencia de la empresa (art. 52.1, último párrafo, límite propio de 5.000 euros).
+  # (art. 51.7, límite propio de 1.000 euros, «además de» las del art. 52) y la de las primas
+  # de seguros colectivos de dependencia de la empresa (art. 52.1, último párrafo, tope propio
+  # de 5.000 euros dentro del 30 por 100; ADR 088).
   # Añadido por el Integrador en la Wave Gate 3: antes se calculaban pero no llegaban a la base.
   definition total_prevision_social_reduction equals
     prevision_social_reduction + spouse_prevision_social_reduction
@@ -433,7 +444,7 @@ scope PensionPlanReductionLimit2025:
 
 1. **Arts. 50.1 y 50.2 — orden y bases no negativas.** El orden del texto decide qué reducción queda sin practicar cuando la base es insuficiente, porque cada una se limita a la base que encuentra (`Money.min` en cada paso). Solo el remanente de la reducción del art. 55 pasa a la base del ahorro; los de las demás no la minoran.
 2. **Art. 52.1 — orden interno entre las primas de dependencia y las aportaciones.** El texto no fija el orden con que se reparte el límite máximo conjunto entre el apartado 5 y los apartados 1 a 4, porque solo limita la suma. Se reduce primero la prima dentro de su tope propio de 1.500 euros y después las aportaciones: el total practicado es el que resulta de aplicar el límite a la suma y ninguna cuantía se reduce por encima de su propio límite.
-3. **Art. 52.1.a) — redondeo del porcentaje.** `money` redondea a céntimos en cada operación, así que el 30 por 100 se redondea antes de compararse con 1.500 euros: el cruce está en 5.000 euros de rendimientos y los tests del porcentaje se fijan en los rendimientos que dan 1.499,99 y 1.500,00 euros.
+3. **Art. 52.1 — el 30 por 100 como tope del total y la prima colectiva (ADR 088).** El art. 52.1 es ambiguo: «se aplicará la menor de las cantidades siguientes: a) el 30 por 100…; b) 1.500 euros. Este límite se incrementará en…» admite dos lecturas. Quod adopta el criterio de la AEAT (Manual práctico de Renta, capítulo 13, ejemplo de aportaciones a sistemas de previsión social): el límite máximo conjunto es `min(30 % de los rendimientos, 1.500 + incrementos)` —el 30 por 100 topes el total, incrementos incluidos— y la prima colectiva de dependencia de la empresa conserva su tope propio de 5.000 euros pero se reduce dentro del 30 por 100 que queda libre tras el límite conjunto, no aparte de él. En el ejemplo de la AEAT (rendimientos de 30.500 euros, excesos arrastrados de 5.000 euros y aportaciones del ejercicio de 5.200 euros, incluida una prima de 1.000 euros) el límite es 9.150 euros y la prima queda en 0 euros con su remanente como exceso trasladable. La lectura contraria (sumar los incrementos después del mínimo y reducir la prima aparte) queda documentada en el ADR 088 como lectura gramatical posible pero no adoptada. El 30 por 100 se calcula en `money`, que redondea a céntimos en cada operación, así que se redondea antes de compararse con la letra b): el cruce con los 1.500 euros está en 5.000 euros de rendimientos y los tests del porcentaje se fijan en los rendimientos que dan 1.499,99 y 1.500,00 euros.
 4. **Art. 52.1.1.º y arts. 52.2 y 51 RIRPF — cuadro, multiplicador 1 y ejercicios anteriores.** La regla del párrafo final se modela como `exception` del cuadro, y el incremento de 8.500 euros exige que las aportaciones del trabajador no superen el cuadro, por eso el límite del cuadro es salida del *scope*. Las aportaciones de ejercicios anteriores se imputan respetando el límite del art. 52.1 y en primer lugar; el exceso que no se reduce aquí es el punto de partida del ejercicio siguiente y no se calcula.
 5. **Arts. 53.1.c y 54.2 — arrastre de excesos.** Repiten el mecanismo de arrastre (cinco y cuatro ejercicios) y lo hacen depender de la «insuficiencia de la base imponible», que se conoce al cerrar el art. 50. Este módulo no modela ese estado plurianual: solo el sistema del art. 51 tiene regla expresa de orden en el art. 51 RIRPF y recibe las aportaciones pendientes como dato; el arrastre de los arts. 53 y 54 queda pendiente y se señala en el informe del ticket.
 6. **Arts. 53.1.b) y 54.1 — límites conjuntos entre declarantes.** Las cuantías que reclaman las demás declaraciones no son un dato de esta declaración: entran como `other_declarants_*` y sin ellas el reparto proporcional coincide con la cuantía propia.

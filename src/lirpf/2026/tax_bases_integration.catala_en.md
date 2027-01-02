@@ -236,6 +236,7 @@ Si tras dicha compensación quedase saldo negativo, su importe se compensará en
 - **Modelado.** La base es el «saldo positivo» de sumar los dos saldos del apartado 1. Cada letra solo aporta su saldo cuando es positivo; cuando una es negativa se compensa con el saldo positivo de la otra con el límite del 25 por ciento de ese saldo positivo y el resto queda pendiente para los cuatro ejercicios siguientes (apartado 2). Si los dos saldos son negativos no hay saldo positivo con el que compensar: la base es cero y los dos saldos quedan pendientes.
 - El saldo de la letra a) se minora en la parte del art. 25.2 que el art. 46.a), párrafo segundo, traslada a la renta general (`excess_related_party_income`), de modo que esa renta no se compute dos veces.
 - `pending_movable_capital_income_loss_from_prior_years` y `pending_savings_capital_loss_from_prior_years` reciben los saldos negativos pendientes de los cuatro ejercicios anteriores de cada letra, en positivo; se compensan «en el mismo orden», primero dentro de su propia letra y después con el saldo positivo de la otra letra y su límite del 25 por ciento.
+- **Orden de compensación (ADR 087).** El límite del 25 por ciento se calcula sobre el saldo positivo de la letra de destino «obtenido en el mismo período impositivo», es decir, el saldo del período antes de compensar nada, y es un límite **conjunto**: lo comparten la compensación cruzada del período y la de las pérdidas pendientes que crucen a esa misma letra. El orden es: (1) compensación cruzada de los saldos del período; (2) cada pendiente se absorbe dentro de su propia letra, sin límite, contra el saldo positivo que le queda; (3) el resto de cada pendiente cruza a la otra letra con el remanente del límite conjunto y con el saldo positivo que le queda a esa letra. Es el criterio del Manual práctico de Renta 2025 de la AEAT, capítulo 12, caso práctico («límite conjunto del 25 por 100 de dicho saldo», 25 por 100 s/4.000 = 1.000; se compensan 800 del período, 2.800 dentro de su letra y 200 de los 500 pendientes, base 200).
 
 ```catala-metadata
 declaration scope SavingsTaxBase:
@@ -246,8 +247,24 @@ declaration scope SavingsTaxBase:
   input pending_savings_capital_loss_from_prior_years content money
   internal movable_capital_income_balance content money
   internal savings_capital_balance content money
+  internal movable_capital_compensation_limit content money
+  internal savings_capital_compensation_limit content money
   internal compensated_movable_capital_loss content money
   internal compensated_savings_capital_loss content money
+  internal movable_balance_after_period_compensation content money
+  internal savings_balance_after_period_compensation content money
+  internal movable_compensation_limit_remaining content money
+  internal savings_compensation_limit_remaining content money
+  internal absorbed_movable_pending_loss content money
+  internal absorbed_savings_pending_loss content money
+  internal movable_balance_after_pending_absorption content money
+  internal savings_balance_after_pending_absorption content money
+  internal movable_pending_loss_remaining content money
+  internal savings_pending_loss_remaining content money
+  internal cross_compensated_movable_pending_loss content money
+  internal cross_compensated_savings_pending_loss content money
+  internal movable_capital_final_balance content money
+  internal savings_capital_final_balance content money
   output savings_tax_base content money
   output pending_movable_capital_income_loss_carried_forward content money
   output pending_savings_capital_loss_carried_forward content money
@@ -259,65 +276,119 @@ declaration scope SavingsTaxBase:
 
 ```catala
 scope SavingsTaxBase:
-  # Art. 49.1.a), en relación con el art. 46.a): los rendimientos del capital
-  # mobiliario del ahorro se integran exclusivamente entre sí, sin la parte que
-  # el art. 46.a), párrafo segundo, traslada a la renta general.
+  # Art. 49.1.a), en relación con el art. 46.a): saldo del período de la letra a),
+  # sin la parte que el art. 46.a), párrafo segundo, traslada a la renta general.
+  # Las pérdidas pendientes de ejercicios anteriores no se restan aquí: se
+  # compensan después, «en el mismo orden» (ADR 087).
   definition movable_capital_income_balance equals
-    (net_movable_capital_income - excess_related_party_income)
-    - pending_movable_capital_income_loss_from_prior_years
+    net_movable_capital_income - excess_related_party_income
 
-  # Art. 49.1.b), en relación con el art. 46.b).
+  # Art. 49.1.b), en relación con el art. 46.b): saldo del período de la letra b).
   definition savings_capital_balance equals
-    savings_capital_gain_or_loss - pending_savings_capital_loss_from_prior_years
+    savings_capital_gain_or_loss
 
-  # Art. 49.1.a), párrafo segundo: el saldo negativo de los rendimientos se
-  # compensa con el saldo positivo de las ganancias y pérdidas del mismo
-  # período, con el límite del 25 por ciento de dicho saldo positivo.
+  # Art. 49.1.a) y b), párrafo segundo: el límite del 25 por ciento se calcula
+  # sobre el saldo positivo de la letra de destino «obtenido en el mismo período
+  # impositivo», antes de practicar compensación alguna (Manual AEAT 2025, cap. 12:
+  # «25 por 100 s/4.000»; ADR 087). Es un límite conjunto: lo comparten la
+  # compensación del período y la de las pendientes que crucen a esa letra.
+  definition movable_capital_compensation_limit equals
+    Money.max of $0, (movable_capital_income_balance * 25%)
+  definition savings_capital_compensation_limit equals
+    Money.max of $0, (savings_capital_balance * 25%)
+
+  # Art. 49.1.a), párrafo segundo: el saldo negativo del período de la letra a) se
+  # compensa con el saldo positivo del período de la letra b), con el límite
+  # conjunto de esta última.
   definition compensated_movable_capital_loss equals
     if movable_capital_income_balance < $0
-    then Money.min of ($0 - movable_capital_income_balance), (Money.max of $0, (savings_capital_balance * 25%))
+    then Money.min of ($0 - movable_capital_income_balance), savings_capital_compensation_limit
     else $0
 
-  # Art. 49.1.b), párrafo segundo: y a la inversa.
+  # Art. 49.1.b), párrafo segundo: y a la inversa. Las dos direcciones son
+  # excluyentes: la cruzada exige saldo negativo en el origen y positivo en el
+  # destino, de modo que a lo sumo una de las dos se practica.
   definition compensated_savings_capital_loss equals
     if savings_capital_balance < $0
-    then Money.min of ($0 - savings_capital_balance), (Money.max of $0, (movable_capital_income_balance * 25%))
+    then Money.min of ($0 - savings_capital_balance), movable_capital_compensation_limit
     else $0
+
+  # Saldos de cada letra tras la compensación cruzada del período, y remanente del
+  # límite conjunto de cada letra de destino.
+  definition movable_balance_after_period_compensation equals
+    movable_capital_income_balance + compensated_movable_capital_loss - compensated_savings_capital_loss
+  definition savings_balance_after_period_compensation equals
+    savings_capital_balance - compensated_movable_capital_loss + compensated_savings_capital_loss
+  definition movable_compensation_limit_remaining equals
+    movable_capital_compensation_limit - compensated_savings_capital_loss
+  definition savings_compensation_limit_remaining equals
+    savings_capital_compensation_limit - compensated_movable_capital_loss
+
+  # Art. 49.1.a) y b), párrafo tercero («en el mismo orden establecido en los
+  # párrafos anteriores»): cada pendiente se compensa primero dentro de su propia
+  # letra, contra el saldo positivo que le queda, sin límite (la integración dentro
+  # de la letra no tiene tope; el 25 por ciento solo limita la cruzada).
+  definition absorbed_movable_pending_loss equals
+    Money.min of pending_movable_capital_income_loss_from_prior_years, (Money.max of $0, movable_balance_after_period_compensation)
+  definition absorbed_savings_pending_loss equals
+    Money.min of pending_savings_capital_loss_from_prior_years, (Money.max of $0, savings_balance_after_period_compensation)
+  definition movable_balance_after_pending_absorption equals
+    movable_balance_after_period_compensation - absorbed_movable_pending_loss
+  definition savings_balance_after_pending_absorption equals
+    savings_balance_after_period_compensation - absorbed_savings_pending_loss
+  definition movable_pending_loss_remaining equals
+    pending_movable_capital_income_loss_from_prior_years - absorbed_movable_pending_loss
+  definition savings_pending_loss_remaining equals
+    pending_savings_capital_loss_from_prior_years - absorbed_savings_pending_loss
+
+  # Art. 49.1.a) y b), párrafos segundo y tercero, y apartado 2 («en la cuantía
+  # máxima que permita cada uno de los ejercicios siguientes»): el resto de cada
+  # pendiente cruza a la otra letra con el remanente del límite conjunto de esa
+  # letra y con el saldo positivo que le queda (Manual AEAT 2025, cap. 12: «límite
+  # conjunto del 25 por 100 de dicho saldo»; ADR 087).
+  definition cross_compensated_movable_pending_loss equals
+    Money.min of movable_pending_loss_remaining, (Money.min of savings_compensation_limit_remaining, (Money.max of $0, savings_balance_after_pending_absorption))
+  definition cross_compensated_savings_pending_loss equals
+    Money.min of savings_pending_loss_remaining, (Money.min of movable_compensation_limit_remaining, (Money.max of $0, movable_balance_after_pending_absorption))
+
+  # Saldos finales de cada letra tras todas las compensaciones.
+  definition movable_capital_final_balance equals
+    movable_balance_after_pending_absorption - cross_compensated_savings_pending_loss
+  definition savings_capital_final_balance equals
+    savings_balance_after_pending_absorption - cross_compensated_movable_pending_loss
 
   # Art. 49.1: la base imponible del ahorro es el saldo positivo de sumar los dos
   # saldos del apartado.
   label art_49_1_suma_de_los_saldos
   definition savings_tax_base equals
-    movable_capital_income_balance + savings_capital_balance
+    movable_capital_final_balance + savings_capital_final_balance
 
-  # Art. 49.1.a), párrafo segundo: el saldo negativo de la letra a) se compensa
-  # con el saldo positivo de la letra b), con el límite del 25 por ciento.
+  # Art. 49.1.a), párrafo segundo: si el saldo final de la letra a) es negativo no
+  # entra en la suma; se ha compensado con la letra b) hasta donde alcanzaba el
+  # límite y el resto queda pendiente para los cuatro ejercicios siguientes.
   label art_49_1_a_segundo_parrafo_limite_25
   exception art_49_1_suma_de_los_saldos
   definition savings_tax_base
-  under condition movable_capital_income_balance < $0
-  consequence equals
-    Money.max of $0, (savings_capital_balance - compensated_movable_capital_loss)
+  under condition movable_capital_final_balance < $0
+  consequence equals Money.max of $0, savings_capital_final_balance
 
-  # Art. 49.1.b), párrafo segundo: el saldo negativo de la letra b) se compensa
-  # con el saldo positivo de la letra a), con el límite del 25 por ciento. Si
-  # los dos saldos son negativos no hay saldo positivo con el que compensar y la
-  # base es cero.
+  # Art. 49.1.b), párrafo segundo: y a la inversa. Si los dos saldos finales son
+  # negativos no hay saldo positivo con el que compensar y la base es cero.
   label art_49_1_b_segundo_parrafo_limite_25
   exception art_49_1_a_segundo_parrafo_limite_25
   definition savings_tax_base
-  under condition savings_capital_balance < $0
-  consequence equals
-    Money.max of $0, (movable_capital_income_balance - compensated_savings_capital_loss)
+  under condition savings_capital_final_balance < $0
+  consequence equals Money.max of $0, movable_capital_final_balance
 
-  # Art. 49.1.a), párrafo tercero, y apartado 2: el saldo negativo que no se
-  # compensa queda para los cuatro ejercicios siguientes.
+  # Art. 49.1.a), párrafo tercero, y apartado 2: lo que no se compensa de la letra
+  # a) —el resto de su saldo negativo del período más su pendiente sin compensar—
+  # queda para los cuatro ejercicios siguientes.
   definition pending_movable_capital_income_loss_carried_forward equals
-    Money.max of $0, (($0 - movable_capital_income_balance) - compensated_movable_capital_loss)
+    (Money.max of $0, ($0 - movable_capital_final_balance)) + (movable_pending_loss_remaining - cross_compensated_movable_pending_loss)
 
   # Art. 49.1.b), párrafo tercero, y apartado 2.
   definition pending_savings_capital_loss_carried_forward equals
-    Money.max of $0, (($0 - savings_capital_balance) - compensated_savings_capital_loss)
+    (Money.max of $0, ($0 - savings_capital_final_balance)) + (savings_pending_loss_remaining - cross_compensated_savings_pending_loss)
 ```
 
 ## 7. Composición con los módulos de la tanda anterior

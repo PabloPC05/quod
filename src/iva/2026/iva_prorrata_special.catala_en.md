@@ -173,7 +173,7 @@ scope IvaSpecialProrrataDeduction:
   # Cuotas no deducibles de arts. 95 y 96 se restan una vez del total resultante; suelo legal $0.
   definition deductible_amount equals
     Money.max of $0,
-      (Money.max of $0, quotas_used_exclusively_in_operations_granting_deduction)
+      ((Money.max of $0, quotas_used_exclusively_in_operations_granting_deduction)
       + partially_deductible_amount
-      - Money.max of $0, non_deductible_quotas_under_articles_95_and_96
+      - (Money.max of $0, non_deductible_quotas_under_articles_95_and_96))
 ```

@@ -181,7 +181,7 @@ scope IsdMadridMultiplierCoefficient:
     -- Present content band_maximum:
       Money.max of $0.00,
         ($1.00 * (Decimal.max of 0.00,
-          (decimal of (tax_with_multiplier - tax_with_lower_coefficient))
-          - (decimal of ((Money.max of $0.00, preexisting_wealth) - band_maximum))))
+          ((decimal of (tax_with_multiplier - tax_with_lower_coefficient))
+          - (decimal of ((Money.max of $0.00, preexisting_wealth) - band_maximum)))))
   definition tax_liability equals Money.max of $0.00, (tax_with_multiplier - excess_reduction)
 ```
