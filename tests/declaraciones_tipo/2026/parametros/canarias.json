@@ -1,0 +1,703 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "canarias",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_canarias": [
+      [
+        0,
+        0,
+        1374800,
+        900
+      ],
+      [
+        1374800,
+        123732,
+        1942200,
+        1150
+      ],
+      [
+        1942200,
+        188983,
+        3592400,
+        1400
+      ],
+      [
+        3592400,
+        420011,
+        5756600,
+        1850
+      ],
+      [
+        5756600,
+        820388,
+        9326800,
+        2350
+      ],
+      [
+        9326800,
+        1659385,
+        12374500,
+        2500
+      ],
+      [
+        12374500,
+        2421310,
+        null,
+        2600
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "can_min_contribuyente": {
+      "valor": 560600,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Uno.a) TR Canarias: mínimo general de 5.606 €",
+      "fuente": "canarias"
+    },
+    "can_min_mayor_65": {
+      "valor": 116200,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Uno.b) TR Canarias: incremento de 1.162 € por edad superior a 65 años",
+      "fuente": "canarias"
+    },
+    "can_min_mayor_75": {
+      "valor": 141400,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Uno.b) y Tres.b) TR Canarias: incremento adicional de 1.414 € por edad superior a 75 años",
+      "fuente": "canarias"
+    },
+    "can_min_desc_1": {
+      "valor": 242400,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Dos.a) TR Canarias: 2.424 € por el primer descendiente",
+      "fuente": "canarias"
+    },
+    "can_min_desc_2": {
+      "valor": 272700,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Dos.b) TR Canarias: 2.727 € por el segundo descendiente",
+      "fuente": "canarias"
+    },
+    "can_min_desc_3": {
+      "valor": 404000,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Dos.c) TR Canarias: 4.040 € por el tercer descendiente",
+      "fuente": "canarias"
+    },
+    "can_min_desc_4": {
+      "valor": 454500,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Dos.d) TR Canarias: 4.545 € por el cuarto y siguientes",
+      "fuente": "canarias"
+    },
+    "can_min_menor_3": {
+      "valor": 282800,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Dos TR Canarias: incremento de 2.828 € por descendiente menor de 3 años",
+      "fuente": "canarias"
+    },
+    "can_min_asc": {
+      "valor": 116200,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Tres.a) TR Canarias: 1.162 € por ascendiente",
+      "fuente": "canarias"
+    },
+    "can_min_asc_75": {
+      "valor": 141400,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Tres.b) TR Canarias: incremento de 1.414 € por ascendiente mayor de 75 años",
+      "fuente": "canarias"
+    },
+    "can_min_disc": {
+      "valor": 303000,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Cuatro.a),c) TR Canarias: mínimo de 3.030 € por discapacidad >=33 %",
+      "fuente": "canarias"
+    },
+    "can_min_disc_65": {
+      "valor": 909000,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Cuatro.a),c) TR Canarias: mínimo de 9.090 € por discapacidad >=65 %",
+      "fuente": "canarias"
+    },
+    "can_min_asistencia": {
+      "valor": 303000,
+      "unidad": "centimos",
+      "articulo": "Art. 18 quater.Cuatro.b),d) TR Canarias: incremento de asistencia de 3.030 €",
+      "fuente": "canarias"
+    },
+    "can_3_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 3.1 TR Canarias: 10 % de donaciones ecológicas",
+      "fuente": "canarias"
+    },
+    "can_3_limite_ci": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 3.1 TR Canarias: límite del 10 % de la CI autonómica",
+      "fuente": "canarias"
+    },
+    "can_3_max": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 3.2 TR Canarias: máximo de 150 €",
+      "fuente": "canarias"
+    },
+    "can_4_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 4.1 TR Canarias: 20 % para patrimonio histórico canario",
+      "fuente": "canarias"
+    },
+    "can_4_limite_ci": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 4.1 TR Canarias: límite del 10 % de la CI autonómica",
+      "fuente": "canarias"
+    },
+    "can_4_max": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.2 TR Canarias: máximo de 150 €",
+      "fuente": "canarias"
+    },
+    "can_4bis_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 4 bis TR Canarias: 15 % para fines culturales, deportivos, investigación o docencia",
+      "fuente": "canarias"
+    },
+    "can_4bis_limite_ci": {
+      "valor": 500,
+      "unidad": "cpp",
+      "articulo": "Art. 4 bis TR Canarias: límite del 5 % de la CI autonómica",
+      "fuente": "canarias"
+    },
+    "can_4ter_tramo": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 4 ter.1 TR Canarias: primer tramo de base de 150 €",
+      "fuente": "canarias"
+    },
+    "can_4ter_tipo_tramo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 4 ter.1 TR Canarias: 20 % hasta 150 €",
+      "fuente": "canarias"
+    },
+    "can_4ter_tipo_exceso": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 4 ter.1 TR Canarias: 15 % sobre el exceso sin fidelidad",
+      "fuente": "canarias"
+    },
+    "can_4ter_tipo_fidelidad": {
+      "valor": 1750,
+      "unidad": "cpp",
+      "articulo": "Art. 4 ter.1 TR Canarias: 17,5 % sobre el exceso con fidelidad",
+      "fuente": "canarias"
+    },
+    "can_4ter_base_max_cpp": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 4 ter.2 TR Canarias: base máxima del 10 % de la base liquidable",
+      "fuente": "canarias"
+    },
+    "can_6_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 6 TR Canarias: 10 % de restauración, rehabilitación o reparación",
+      "fuente": "canarias"
+    },
+    "can_6_limite_ci": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 6 TR Canarias: límite del 10 % de la CI autonómica",
+      "fuente": "canarias"
+    },
+    "can_7_fuera_isla": {
+      "valor": 180000,
+      "unidad": "centimos",
+      "articulo": "Art. 7.1.a) TR Canarias: 1.800 € por estudios fuera de la isla",
+      "fuente": "canarias"
+    },
+    "can_7_misma_isla_traslado": {
+      "valor": 90000,
+      "unidad": "centimos",
+      "articulo": "Art. 7.1.b) TR Canarias: 900 € en la misma isla con traslado",
+      "fuente": "canarias"
+    },
+    "can_7_fuera_isla_baja_renta": {
+      "valor": 192000,
+      "unidad": "centimos",
+      "articulo": "Art. 7.2 TR Canarias: 1.920 € si la base liquidable es inferior a 37.062 €",
+      "fuente": "canarias"
+    },
+    "can_7_base_baja_renta": {
+      "valor": 3706200,
+      "unidad": "centimos",
+      "articulo": "Art. 7.2 TR Canarias: umbral de base liquidable de 37.062 €",
+      "fuente": "canarias"
+    },
+    "can_7_limite_ci": {
+      "valor": 4000,
+      "unidad": "cpp",
+      "articulo": "Art. 7.2 TR Canarias: límite del 40 % de la CI autonómica",
+      "fuente": "canarias"
+    },
+    "can_7bis_max_primero": {
+      "valor": 13300,
+      "unidad": "centimos",
+      "articulo": "Art. 7 bis.1 TR Canarias: máximo de 133 € por el primer descendiente",
+      "fuente": "canarias"
+    },
+    "can_7bis_max_adicional": {
+      "valor": 6600,
+      "unidad": "centimos",
+      "articulo": "Art. 7 bis.1 TR Canarias: 66 € adicionales por cada descendiente posterior",
+      "fuente": "canarias"
+    },
+    "can_8_cuantia": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 8.1 TR Canarias: 300 € por traslado de residencia entre islas",
+      "fuente": "canarias"
+    },
+    "can_9_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 9.1 TR Canarias: 20 % de inversión en nuevas entidades",
+      "fuente": "canarias"
+    },
+    "can_9_max": {
+      "valor": 400000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.2 TR Canarias: máximo de 4.000 €",
+      "fuente": "canarias"
+    },
+    "can_9_tipo_especial": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 9.4-5 TR Canarias: 30 % en los supuestos especiales",
+      "fuente": "canarias"
+    },
+    "can_9_max_especial": {
+      "valor": 600000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.4-5 TR Canarias: máximo de 6.000 € en los supuestos especiales",
+      "fuente": "canarias"
+    },
+    "can_10_primer_segundo": {
+      "valor": 26500,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.a) TR Canarias: 265 € por primer o segundo hijo nacido/adoptado",
+      "fuente": "canarias"
+    },
+    "can_10_tercero": {
+      "valor": 53000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.a) TR Canarias: 530 € por el tercer hijo",
+      "fuente": "canarias"
+    },
+    "can_10_cuarto": {
+      "valor": 79600,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.a) TR Canarias: 796 € por el cuarto hijo",
+      "fuente": "canarias"
+    },
+    "can_10_quinto_sucesivos": {
+      "valor": 92800,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.a) TR Canarias: 928 € por el quinto o sucesivos",
+      "fuente": "canarias"
+    },
+    "can_10_disc_primer_segundo": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.b) TR Canarias: incremento de 600 € para primer/segundo hijo con discapacidad >=65 %",
+      "fuente": "canarias"
+    },
+    "can_10_disc_tercero_posterior": {
+      "valor": 110000,
+      "unidad": "centimos",
+      "articulo": "Art. 10.1.b) TR Canarias: incremento de 1.100 € para tercer/posterior hijo con discapacidad >=65 %",
+      "fuente": "canarias"
+    },
+    "can_11_discapacidad": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 11.1.a) TR Canarias: 400 € por contribuyente con discapacidad >=33 %",
+      "fuente": "canarias"
+    },
+    "can_11_mayor_65": {
+      "valor": 16000,
+      "unidad": "centimos",
+      "articulo": "Art. 11.1.b) TR Canarias: 160 € por contribuyente mayor de 65 años",
+      "fuente": "canarias"
+    },
+    "can_11bis_menor": {
+      "valor": 33000,
+      "unidad": "centimos",
+      "articulo": "Art. 11 bis.1 TR Canarias: 330 € por menor acogido",
+      "fuente": "canarias"
+    },
+    "can_11ter_cuantia": {
+      "valor": 13300,
+      "unidad": "centimos",
+      "articulo": "Art. 11 ter.1 TR Canarias: 133 € por familia monoparental",
+      "fuente": "canarias"
+    },
+    "can_11ter_dias": {
+      "valor": 183,
+      "unidad": "unidades",
+      "articulo": "Art. 11 ter.4 TR Canarias: mínimo de 183 días ante alteración familiar",
+      "fuente": "canarias"
+    },
+    "can_12_tipo": {
+      "valor": 1800,
+      "unidad": "cpp",
+      "articulo": "Art. 12.1 TR Canarias: 18 % de gastos de custodia en guardería",
+      "fuente": "canarias"
+    },
+    "can_12_max": {
+      "valor": 53000,
+      "unidad": "centimos",
+      "articulo": "Art. 12.1 TR Canarias: máximo anual de 530 € por descendiente",
+      "fuente": "canarias"
+    },
+    "can_13_general": {
+      "valor": 59700,
+      "unidad": "centimos",
+      "articulo": "Art. 13.1 TR Canarias: 597 € para familia numerosa general",
+      "fuente": "canarias"
+    },
+    "can_13_especial": {
+      "valor": 79600,
+      "unidad": "centimos",
+      "articulo": "Art. 13.1 TR Canarias: 796 € para familia numerosa especial",
+      "fuente": "canarias"
+    },
+    "can_13_general_disc": {
+      "valor": 132600,
+      "unidad": "centimos",
+      "articulo": "Art. 13.1 TR Canarias: 1.326 € para categoría general con cónyuge/descendiente con mínimo y discapacidad >=65 %",
+      "fuente": "canarias"
+    },
+    "can_13_especial_disc": {
+      "valor": 145900,
+      "unidad": "centimos",
+      "articulo": "Art. 13.1 TR Canarias: 1.459 € para categoría especial con cónyuge/descendiente con mínimo y discapacidad >=65 %",
+      "fuente": "canarias"
+    },
+    "can_14_tipo_bajo": {
+      "valor": 500,
+      "unidad": "cpp",
+      "articulo": "Art. 14 TR Canarias: 5 % si la renta es inferior a 26.035 €",
+      "fuente": "canarias"
+    },
+    "can_14_tipo_medio": {
+      "valor": 350,
+      "unidad": "cpp",
+      "articulo": "Art. 14 TR Canarias: 3,5 % si la renta está entre 26.035 y 46.455 €",
+      "fuente": "canarias"
+    },
+    "can_14_tipo_menor40_bajo": {
+      "valor": 550,
+      "unidad": "cpp",
+      "articulo": "Art. 14 TR Canarias: 5,5 % para menores de 40 años con renta inferior a 26.035 €",
+      "fuente": "canarias"
+    },
+    "can_14_tipo_menor40_medio": {
+      "valor": 400,
+      "unidad": "cpp",
+      "articulo": "Art. 14 TR Canarias: 4 % para menores de 40 años con renta entre 26.035 y 46.455 €",
+      "fuente": "canarias"
+    },
+    "can_14_umbral_bajo": {
+      "valor": 2603500,
+      "unidad": "centimos",
+      "articulo": "Art. 14 TR Canarias: umbral de renta de 26.035 €",
+      "fuente": "canarias"
+    },
+    "can_14_limite_renta": {
+      "valor": 4645500,
+      "unidad": "centimos",
+      "articulo": "Art. 14 TR Canarias: el tramo medio exige renta inferior a 46.455 €",
+      "fuente": "canarias"
+    },
+    "can_14_edad_menor": {
+      "valor": 40,
+      "unidad": "anios",
+      "articulo": "Art. 14 TR Canarias: porcentajes incrementados para menores de 40 años",
+      "fuente": "canarias"
+    },
+    "can_14_base_max": {
+      "valor": 600000,
+      "unidad": "centimos",
+      "articulo": "Art. 14 TR Canarias: base máxima anual de 6.000 €",
+      "fuente": "canarias"
+    },
+    "can_14quater_limite_ci": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 14 quater TR Canarias: límite conjunto del 15 % de la CI autonómica para arts. 6, 14, 14 bis y 14 ter",
+      "fuente": "canarias"
+    },
+    "can_14bis_tipo": {
+      "valor": 1200,
+      "unidad": "cpp",
+      "articulo": "Art. 14 bis.1 TR Canarias: 12 % de rehabilitación energética",
+      "fuente": "canarias"
+    },
+    "can_14bis_limite_ci": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 14 bis.1 TR Canarias: límite del 10 % de la CI autonómica",
+      "fuente": "canarias"
+    },
+    "can_14bis_base_max": {
+      "valor": 700000,
+      "unidad": "centimos",
+      "articulo": "Art. 14 bis.3 TR Canarias: base máxima de 7.000 €",
+      "fuente": "canarias"
+    },
+    "can_14ter_tipo": {
+      "valor": 1400,
+      "unidad": "cpp",
+      "articulo": "Art. 14 ter.1 TR Canarias: 14 % de adecuación por discapacidad",
+      "fuente": "canarias"
+    },
+    "can_14ter_tipo_mayor65": {
+      "valor": 1800,
+      "unidad": "cpp",
+      "articulo": "Art. 14 ter.1-2 TR Canarias: 18 % si la persona discapacitada es mayor de 65 años",
+      "fuente": "canarias"
+    },
+    "can_14ter_base_max": {
+      "valor": 1500000,
+      "unidad": "centimos",
+      "articulo": "Art. 14 ter.5 TR Canarias: base máxima de 15.000 €",
+      "fuente": "canarias"
+    },
+    "can_15_tipo": {
+      "valor": 2400,
+      "unidad": "cpp",
+      "articulo": "Art. 15.1 TR Canarias: 24 % de alquiler de vivienda habitual",
+      "fuente": "canarias"
+    },
+    "can_15_max": {
+      "valor": 74000,
+      "unidad": "centimos",
+      "articulo": "Art. 15.1 TR Canarias: máximo general de 740 €",
+      "fuente": "canarias"
+    },
+    "can_15_max_edad": {
+      "valor": 76000,
+      "unidad": "centimos",
+      "articulo": "Art. 15.1 TR Canarias: máximo de 760 € para menores de 40 años o mayores de 75",
+      "fuente": "canarias"
+    },
+    "can_15_edad_menor": {
+      "valor": 40,
+      "unidad": "anios",
+      "articulo": "Art. 15.1 TR Canarias: edad inferior a 40 años para el máximo incrementado",
+      "fuente": "canarias"
+    },
+    "can_15_edad_mayor": {
+      "valor": 75,
+      "unidad": "anios",
+      "articulo": "Art. 15.1 TR Canarias: edad igual o superior a 75 años para el máximo incrementado",
+      "fuente": "canarias"
+    },
+    "can_15_alquiler_pct_renta": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 15.1.b) TR Canarias: el alquiler debe exceder del 10 % de las rentas",
+      "fuente": "canarias"
+    },
+    "can_15bis_tipo": {
+      "valor": 2500,
+      "unidad": "cpp",
+      "articulo": "Art. 15 bis TR Canarias: 25 % en alquiler vinculado a dación en pago",
+      "fuente": "canarias"
+    },
+    "can_15bis_max": {
+      "valor": 120000,
+      "unidad": "centimos",
+      "articulo": "Art. 15 bis TR Canarias: máximo de 1.200 €",
+      "fuente": "canarias"
+    },
+    "can_15ter_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 15 ter.1 TR Canarias: 10 % de gastos de adecuación para arrendamiento",
+      "fuente": "canarias"
+    },
+    "can_15ter_max": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 15 ter.3 TR Canarias: máximo de 150 € por inmueble",
+      "fuente": "canarias"
+    },
+    "can_15quater_tipo": {
+      "valor": 7500,
+      "unidad": "cpp",
+      "articulo": "Art. 15 quater TR Canarias: 75 % de primas de seguro de crédito por impagos",
+      "fuente": "canarias"
+    },
+    "can_15quater_max": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 15 quater TR Canarias: máximo de 150 €",
+      "fuente": "canarias"
+    },
+    "can_15quater_canon_mensual_max": {
+      "valor": 80000,
+      "unidad": "centimos",
+      "articulo": "Art. 15 quater.e) TR Canarias: renta mensual máxima de 800 €",
+      "fuente": "canarias"
+    },
+    "can_16_cuantia": {
+      "valor": 100000,
+      "unidad": "centimos",
+      "articulo": "Art. 16.1 TR Canarias: 1.000 € por vivienda puesta en el mercado de alquiler",
+      "fuente": "canarias"
+    },
+    "can_16_max_inmuebles": {
+      "valor": 5,
+      "unidad": "unidades",
+      "articulo": "Art. 16.3.c) TR Canarias: máximo de cinco inmuebles",
+      "fuente": "canarias"
+    },
+    "can_16bis_cuantia": {
+      "valor": 12000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 bis TR Canarias: 120 € por contribuyente desempleado",
+      "fuente": "canarias"
+    },
+    "can_16bis_meses": {
+      "valor": 6,
+      "unidad": "meses",
+      "articulo": "Art. 16 bis TR Canarias: desempleo legal durante más de seis meses",
+      "fuente": "canarias"
+    },
+    "can_16bis_rit_min": {
+      "valor": 1587600,
+      "unidad": "centimos",
+      "articulo": "Art. 16 bis TR Canarias: RIT superior a 15.876 €",
+      "fuente": "canarias"
+    },
+    "can_16bis_rit_max": {
+      "valor": 2200000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 bis TR Canarias: RIT igual o inferior a 22.000 €",
+      "fuente": "canarias"
+    },
+    "can_16bis_otras_bi_max": {
+      "valor": 160000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 bis TR Canarias: BI general + ahorro excluido trabajo <=1.600 €",
+      "fuente": "canarias"
+    },
+    "can_16ter_tipo": {
+      "valor": 1200,
+      "unidad": "cpp",
+      "articulo": "Art. 16 ter.1 TR Canarias: 12 % de gastos de enfermedad",
+      "fuente": "canarias"
+    },
+    "can_16ter_max_ind": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 ter.1 TR Canarias: límite individual de 500 €",
+      "fuente": "canarias"
+    },
+    "can_16ter_max_conj": {
+      "valor": 70000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 ter.1 TR Canarias: límite de 700 € en tributación conjunta",
+      "fuente": "canarias"
+    },
+    "can_16ter_incremento": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 ter.1 TR Canarias: incremento individual de 100 €",
+      "fuente": "canarias"
+    },
+    "can_16ter_max_renta_alta": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 ter.4 TR Canarias: límite de 150 € con rentas superiores a los límites generales",
+      "fuente": "canarias"
+    },
+    "can_16quater_cuantia": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 quater.1 TR Canarias: 600 € por dependiente con discapacidad >=65 %",
+      "fuente": "canarias"
+    },
+    "can_16quater_tipo_ayuda": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 16 quater.4 TR Canarias: 20 % de cuotas de hogar con ayuda de terceras personas",
+      "fuente": "canarias"
+    },
+    "can_16quater_max_ayuda": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 quater.4 TR Canarias: máximo de 500 € por contribuyente",
+      "fuente": "canarias"
+    },
+    "can_16quinquies_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 16 quinquies.1 TR Canarias: 20 % de cuotas de empleados de hogar",
+      "fuente": "canarias"
+    },
+    "can_16quinquies_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 16 quinquies.1 TR Canarias: máximo de 500 € por contribuyente",
+      "fuente": "canarias"
+    },
+    "can_renta_limite_ind": {
+      "valor": 4645500,
+      "unidad": "centimos",
+      "articulo": "Arts. 7, 7 bis, 8, 10, 11, 11 ter, 12, 15, 15 bis, 16 ter y 16 quater TR Canarias: umbral general individual de 46.455 €, con las excepciones de cada precepto",
+      "fuente": "canarias"
+    },
+    "can_renta_limite_conj": {
+      "valor": 6177000,
+      "unidad": "centimos",
+      "articulo": "Arts. 7, 7 bis, 8, 10, 11, 11 ter, 12, 16 ter y 16 quater TR Canarias: umbral general de 61.770 € en tributación conjunta; el art. 15 usa 46.455 € +15.315 €",
+      "fuente": "canarias"
+    },
+    "can_renta_incremento_conj": {
+      "valor": 1531500,
+      "unidad": "centimos",
+      "articulo": "Art. 15.1.a) TR Canarias: incremento de 15.315 € al límite en tributación conjunta",
+      "fuente": "canarias"
+    },
+    "can_discapacidad_33_cpp": {
+      "valor": 3300,
+      "unidad": "cpp",
+      "articulo": "Arts. 11 y 18 quater TR Canarias: discapacidad igual o superior al 33 %",
+      "fuente": "canarias"
+    },
+    "can_discapacidad_65_cpp": {
+      "valor": 6500,
+      "unidad": "cpp",
+      "articulo": "Arts. 10, 13, 14 ter, 16 quater y 18 quater TR Canarias: discapacidad igual o superior al 65 %",
+      "fuente": "canarias"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 2012, vía DT 18.ª: 7,5 % supletorio; el art. 14 TR Canarias es adicional por su cláusula «sin perjuicio»",
+      "fuente": "lirpf2012"
+    }
+  }
+}
