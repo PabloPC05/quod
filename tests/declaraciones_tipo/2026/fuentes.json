@@ -42,6 +42,10 @@
       "ruta": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
       "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
     },
+    "extremadura": {
+      "ruta": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54"
+    },
     "url_ley40": {
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21052&p=20230509"
     },

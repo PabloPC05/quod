@@ -1,0 +1,965 @@
+{
+  "version": 2,
+  "ejercicio": 2026,
+  "devengo": "2026-12-31",
+  "comunidad": "extremadura",
+  "comunidad_nombre": "Extremadura",
+  "perfil": "P2",
+  "titulo": "Sueldo bajo con dos pagadores: DA 61.ª, reducción del art. 20 y obligación de declarar (art. 96)",
+  "fuentes_ref": "fuentes.json",
+  "declaraciones": [
+    {
+      "id": "individual",
+      "modalidad": "individual",
+      "etiqueta": "individual",
+      "descripcion_hechos": "Persona soltera de 34 años, sin hijos, con dos pagadores: el principal le paga 16.800,00 € brutos (cotizaciones 1.083,60 €; retención 1.102,34 €) y el segundo 1.700,00 € brutos (cotizaciones 109,65 €; retención 85,00 €). Total bruto 18.500,00 €. Sin otras rentas.",
+      "hechos": {
+        "rendimiento_integro_pagador_1": 1680000,
+        "cotizaciones_ss_pagador_1": 108360,
+        "retencion_pagador_1": 110234,
+        "rendimiento_integro_pagador_2": 170000,
+        "cotizaciones_ss_pagador_2": 10965,
+        "retencion_pagador_2": 8500,
+        "otras_rentas_no_trabajo": 0,
+        "edad": 34
+      },
+      "parametros_ref": {
+        "estatal": "parametros/estatal.json",
+        "autonomico": "parametros/extremadura.json"
+      },
+      "pasos": [
+        {
+          "id": "rendimiento_integro_trabajo",
+          "descripcion": "Suma de los rendimientos íntegros del trabajo de todos los pagadores",
+          "articulo": "Art. 17.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(hechos.rendimiento_integro_pagador_1 + hechos.rendimiento_integro_pagador_2) = 1850000",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "hechos.rendimiento_integro_pagador_1"
+              },
+              {
+                "op": "ref",
+                "ref": "hechos.rendimiento_integro_pagador_2"
+              }
+            ]
+          },
+          "resultado_centimos": 1850000
+        },
+        {
+          "id": "gastos_deducibles_seguridad_social",
+          "descripcion": "Cotizaciones a la Seguridad Social a cargo del trabajador",
+          "articulo": "Art. 19.2.a) LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(hechos.cotizaciones_ss_pagador_1 + hechos.cotizaciones_ss_pagador_2) = 119325",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "hechos.cotizaciones_ss_pagador_1"
+              },
+              {
+                "op": "ref",
+                "ref": "hechos.cotizaciones_ss_pagador_2"
+              }
+            ]
+          },
+          "resultado_centimos": 119325
+        },
+        {
+          "id": "gastos_otros_deducibles",
+          "descripcion": "Otros gastos deducibles: 2.000 € anuales con límite del rendimiento íntegro menos el resto de gastos",
+          "articulo": "Art. 19.2.f) LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "min(P[gastos_otros_anual], max(0, (pasos.rendimiento_integro_trabajo - pasos.gastos_deducibles_seguridad_social))) = 200000",
+          "calculo": {
+            "op": "min",
+            "args": [
+              {
+                "op": "param",
+                "ref": "gastos_otros_anual"
+              },
+              {
+                "op": "max",
+                "args": [
+                  {
+                    "op": "const",
+                    "centimos": 0
+                  },
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "ref": "pasos.rendimiento_integro_trabajo"
+                      },
+                      {
+                        "op": "ref",
+                        "ref": "pasos.gastos_deducibles_seguridad_social"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 200000
+        },
+        {
+          "id": "rendimiento_neto_trabajo",
+          "descripcion": "Rendimiento íntegro menos los gastos deducibles",
+          "articulo": "Art. 19.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "((pasos.rendimiento_integro_trabajo - pasos.gastos_deducibles_seguridad_social) - pasos.gastos_otros_deducibles) = 1530675",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.gastos_deducibles_seguridad_social"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.gastos_otros_deducibles"
+              }
+            ]
+          },
+          "resultado_centimos": 1530675
+        },
+        {
+          "id": "rendimiento_neto_a_efectos_del_art20",
+          "descripcion": "Rendimiento neto minorado solo en los gastos de las letras a) a e) del art. 19.2 (sin los 2.000 € de la f))",
+          "articulo": "Art. 20 LIRPF, párrafo final",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.rendimiento_integro_trabajo - pasos.gastos_deducibles_seguridad_social) = 1730675",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.rendimiento_integro_trabajo"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.gastos_deducibles_seguridad_social"
+              }
+            ]
+          },
+          "resultado_centimos": 1730675
+        },
+        {
+          "id": "reduccion_por_rendimientos_del_trabajo",
+          "descripcion": "Reducción del art. 20: tramos sobre el RNT sin los 2.000 €; solo si RNT* < 19.747,50 € y otras rentas <= 6.500 €",
+          "articulo": "Art. 20 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "si(((pasos.rendimiento_neto_a_efectos_del_art20 < P[art20_limite_general]) * (hechos.otras_rentas_no_trabajo <= P[art20_otras_rentas_max])), tramo[art20 #1](pasos.rendimiento_neto_a_efectos_del_art20), 0) = 300619",
+          "calculo": {
+            "op": "si",
+            "condicion": {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "cmp",
+                  "operador": "<",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_neto_a_efectos_del_art20"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "art20_limite_general"
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.otras_rentas_no_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "art20_otras_rentas_max"
+                  }
+                }
+              ]
+            },
+            "si": {
+              "op": "tramo",
+              "tabla": "art20",
+              "base": {
+                "op": "ref",
+                "ref": "pasos.rendimiento_neto_a_efectos_del_art20"
+              },
+              "seleccionado": 1,
+              "formula": {
+                "op": "formula_lineal",
+                "constante": 730200,
+                "coef_centesimal": 175,
+                "limite_inferior": 1485200,
+                "base": {
+                  "op": "ref",
+                  "ref": "pasos.rendimiento_neto_a_efectos_del_art20"
+                }
+              }
+            },
+            "sino": {
+              "op": "const",
+              "centimos": 0
+            }
+          },
+          "resultado_centimos": 300619,
+          "requisitos": [
+            {
+              "id": "otras_rentas_no_trabajo",
+              "tipo": "condicion",
+              "descripcion": "la reducción se mantiene exactamente en 6.500 € (ADR-003 §1.1)",
+              "cumplido": true,
+              "valor_centimos": 0,
+              "limite_centimos": 650000,
+              "comparacion": "<="
+            }
+          ]
+        },
+        {
+          "id": "rendimiento_neto_reducido",
+          "descripcion": "Rendimiento neto tras la reducción del art. 20; el saldo no puede ser negativo",
+          "articulo": "Art. 20 LIRPF, último párrafo",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.rendimiento_neto_trabajo - pasos.reduccion_por_rendimientos_del_trabajo)) = 1230056",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_neto_trabajo"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.reduccion_por_rendimientos_del_trabajo"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 1230056
+        },
+        {
+          "id": "base_imponible_general",
+          "descripcion": "Base imponible general: saldo de los rendimientos y imputaciones de renta general",
+          "articulo": "Arts. 47.2.a) y 48.a) LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "pasos.rendimiento_neto_reducido = 1230056",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.rendimiento_neto_reducido"
+          },
+          "resultado_centimos": 1230056
+        },
+        {
+          "id": "base_imponible_del_ahorro",
+          "descripcion": "Base imponible del ahorro: no hay rentas del ahorro en este perfil",
+          "articulo": "Arts. 46, 47.2.b) y 49 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "reducciones_de_la_base_imponible_general",
+          "descripcion": "No hay reducciones de la base imponible general en este perfil",
+          "articulo": "Art. 50.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "base_liquidable_general",
+          "descripcion": "Base imponible general menos las reducciones, sin resultado negativo",
+          "articulo": "Art. 50.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.base_imponible_general - pasos.reducciones_de_la_base_imponible_general)) = 1230056",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.base_imponible_general"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.reducciones_de_la_base_imponible_general"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 1230056
+        },
+        {
+          "id": "base_liquidable_del_ahorro",
+          "descripcion": "Base liquidable del ahorro: no hay rentas del ahorro en este perfil",
+          "articulo": "Art. 50.2 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "minimo_personal_y_familiar_estatal",
+          "descripcion": "Mínimo personal y familiar a efectos del gravamen estatal (cuantías de los arts. 57 a 60)",
+          "articulo": "Arts. 56 a 61 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "555000 = 555000",
+          "calculo": {
+            "op": "const",
+            "centimos": 555000
+          },
+          "resultado_centimos": 555000
+        },
+        {
+          "id": "minimo_personal_y_familiar_autonomico",
+          "descripcion": "Mínimo personal y familiar autonómico: el capítulo I del DL 1/2018 no aprueba cuantías propias del mínimo personal y familiar en el IRPF (sus arts. 1 a 13 regulan escala y deducciones; el art. 14, «mínimo exento», pertenece al Impuesto sobre el Patrimonio), por lo que aplican las cuantías estatales (art. 56.3 LIRPF) y el mínimo autonómico coincide con el estatal",
+          "articulo": "Art. 56.3 LIRPF y capítulo I del DL 1/2018 (Extremadura), arts. 1 a 13",
+          "fuente": "extremadura",
+          "origen": "boe_statutory_reference",
+          "operacion": "pasos.minimo_personal_y_familiar_estatal = 555000",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.minimo_personal_y_familiar_estatal"
+          },
+          "resultado_centimos": 555000,
+          "requisitos": [
+            {
+              "id": "nota_ex",
+              "tipo": "nota",
+              "descripcion": "Revisados los arts. 1 a 13 del capítulo I del DL 1/2018: ninguno fija cuantías propias del mínimo personal, por descendientes, ascendientes o discapacidad para el IRPF; en consecuencia el mínimo autonómico es el estatal en todos los perfiles."
+            }
+          ]
+        },
+        {
+          "id": "cuota_integra_estatal_general",
+          "descripcion": "Cuota íntegra estatal general: escala del art. 63.1 sobre la BLG, minorada en la escala aplicada a la parte de la BLG correspondiente al mínimo",
+          "articulo": "Art. 63.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(escala[escala_estatal_general](pasos.base_liquidable_general) - escala[escala_estatal_general](min(pasos.minimo_personal_y_familiar_estatal, pasos.base_liquidable_general))) = 64130",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "escala",
+                "tabla": "escala_estatal_general",
+                "base": {
+                  "op": "ref",
+                  "ref": "pasos.base_liquidable_general"
+                }
+              },
+              {
+                "op": "escala",
+                "tabla": "escala_estatal_general",
+                "base": {
+                  "op": "min",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "ref": "pasos.minimo_personal_y_familiar_estatal"
+                    },
+                    {
+                      "op": "ref",
+                      "ref": "pasos.base_liquidable_general"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "resultado_centimos": 64130
+        },
+        {
+          "id": "cuota_integra_autonomica_general",
+          "descripcion": "Cuota íntegra autonómica general: escala autonómica sobre la BLG, minorada en la escala aplicada a la parte correspondiente al mínimo autonómico",
+          "articulo": "Art. 74.1 LIRPF y art. 1 del DL 1/2018 (texto refundido de tributos cedidos de Extremadura)",
+          "fuente": "extremadura",
+          "origen": "boe_statutory_reference",
+          "operacion": "(escala[escala_extremadura](pasos.base_liquidable_general) - escala[escala_extremadura](min(pasos.minimo_personal_y_familiar_autonomico, pasos.base_liquidable_general))) = 52316",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "escala",
+                "tabla": "escala_extremadura",
+                "base": {
+                  "op": "ref",
+                  "ref": "pasos.base_liquidable_general"
+                }
+              },
+              {
+                "op": "escala",
+                "tabla": "escala_extremadura",
+                "base": {
+                  "op": "min",
+                  "args": [
+                    {
+                      "op": "ref",
+                      "ref": "pasos.minimo_personal_y_familiar_autonomico"
+                    },
+                    {
+                      "op": "ref",
+                      "ref": "pasos.base_liquidable_general"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "resultado_centimos": 52316
+        },
+        {
+          "id": "cuota_integra_estatal_del_ahorro",
+          "descripcion": "Cuota íntegra estatal del ahorro: base liquidable del ahorro nula",
+          "articulo": "Arts. 62 y 66 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_integra_autonomica_del_ahorro",
+          "descripcion": "Cuota íntegra autonómica del ahorro: base liquidable del ahorro nula",
+          "articulo": "Arts. 73 y 76 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_integra_estatal_total",
+          "descripcion": "Suma de las cuotas íntegras estatales (general y del ahorro)",
+          "articulo": "Art. 62 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.cuota_integra_estatal_general + pasos.cuota_integra_estatal_del_ahorro) = 64130",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_estatal_general"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_estatal_del_ahorro"
+              }
+            ]
+          },
+          "resultado_centimos": 64130
+        },
+        {
+          "id": "cuota_integra_autonomica_total",
+          "descripcion": "Suma de las cuotas íntegras autonómicas (general y del ahorro)",
+          "articulo": "Art. 73 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.cuota_integra_autonomica_general + pasos.cuota_integra_autonomica_del_ahorro) = 52316",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_autonomica_general"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_integra_autonomica_del_ahorro"
+              }
+            ]
+          },
+          "resultado_centimos": 52316
+        },
+        {
+          "id": "deducciones_estatales_total",
+          "descripcion": "No hay deducciones estatales en este perfil",
+          "articulo": "Art. 67.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "0 = 0",
+          "calculo": {
+            "op": "const",
+            "centimos": 0
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_liquida_estatal",
+          "descripcion": "Cuota líquida estatal: cuota íntegra estatal menos las deducciones estatales (sin resultado negativo)",
+          "articulo": "Art. 67.1 y 67.2 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.cuota_integra_estatal_total - pasos.deducciones_estatales_total)) = 64130",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.cuota_integra_estatal_total"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.deducciones_estatales_total"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 64130
+        },
+        {
+          "id": "ex_2_trabajo_dependiente_descartada",
+          "descripcion": "Deducción por trabajo dependiente (art. 2): NO aplicable — los rendimientos íntegros del trabajo (18.500,00 €) superan el límite de 12.000 € anuales",
+          "articulo": "Art. 2 del DL 1/2018 (Extremadura)",
+          "fuente": "extremadura",
+          "origen": "boe_statutory_reference",
+          "operacion": "si(((pasos.rendimiento_integro_trabajo <= P[ex_2_rit_max]) * (hechos.otras_rentas_no_trabajo <= P[ex_2_resto_rentas_max])), P[ex_2_cuantia], 0) = 0",
+          "calculo": {
+            "op": "si",
+            "condicion": {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "ex_2_rit_max"
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.otras_rentas_no_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "ex_2_resto_rentas_max"
+                  }
+                }
+              ]
+            },
+            "si": {
+              "op": "param",
+              "ref": "ex_2_cuantia"
+            },
+            "sino": {
+              "op": "const",
+              "centimos": 0
+            }
+          },
+          "resultado_centimos": 0,
+          "requisitos": [
+            {
+              "id": "rit_dentro_del_limite",
+              "tipo": "condicion",
+              "descripcion": "Art. 2: rendimientos íntegros del trabajo no superiores a 12.000 € anuales; P2 percibe 18.500,00 € (16.800,00 € del pagador principal + 1.700,00 € del segundo)",
+              "cumplido": false,
+              "valor_centimos": 1850000,
+              "limite_centimos": 1200000,
+              "comparacion": "<="
+            },
+            {
+              "id": "resto_rentas_dentro_del_limite",
+              "tipo": "condicion",
+              "descripcion": "Art. 2: la suma del resto de rendimientos netos, ganancias y pérdidas patrimoniales e imputaciones no excede de 300 €; P2 no tiene otras rentas (0 €)",
+              "cumplido": true,
+              "valor_centimos": 0,
+              "limite_centimos": 30000,
+              "comparacion": "<="
+            },
+            {
+              "id": "nota_1",
+              "tipo": "nota",
+              "descripcion": "Efecto si se cumplieran ambos requisitos: 75 € = 7.500 céntimos sobre la cuota íntegra autonómica. El art. 7 (viudos) es incompatible con este art. 2 y tampoco concurre (P2 no es viudo). Resto de artículos revisados frente a P2 en la tabla de dudas/extremadura.md."
+            }
+          ]
+        },
+        {
+          "id": "deducciones_autonomicas_total",
+          "descripcion": "Suma de las deducciones que minoran la cuota íntegra autonómica",
+          "articulo": "Art. 77.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.ex_2_trabajo_dependiente_descartada) = 0",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.ex_2_trabajo_dependiente_descartada"
+          },
+          "resultado_centimos": 0
+        },
+        {
+          "id": "cuota_liquida_autonomica",
+          "descripcion": "Cuota líquida autonómica: cuota íntegra autonómica menos las deducciones autonómicas y la parte autonómica de las estatales (sin resultado negativo)",
+          "articulo": "Art. 77.1 y 77.2 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "max(0, (pasos.cuota_integra_autonomica_total - pasos.deducciones_autonomicas_total)) = 52316",
+          "calculo": {
+            "op": "max",
+            "args": [
+              {
+                "op": "const",
+                "centimos": 0
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.cuota_integra_autonomica_total"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.deducciones_autonomicas_total"
+                  }
+                ]
+              }
+            ]
+          },
+          "resultado_centimos": 52316
+        },
+        {
+          "id": "cuota_liquida_total",
+          "descripcion": "Cuota líquida total: suma de las cuotas líquidas estatal y autonómica",
+          "articulo": "Art. 79 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(pasos.cuota_liquida_estatal + pasos.cuota_liquida_autonomica) = 116446",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_liquida_estatal"
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.cuota_liquida_autonomica"
+              }
+            ]
+          },
+          "resultado_centimos": 116446
+        },
+        {
+          "id": "deduccion_da61_rendimientos_del_trabajo",
+          "descripcion": "Deducción por obtención de rendimientos del trabajo (DA 61.ª): tramos sobre el RIT, con límite en la parte proporcional de las cuotas íntegras; se resta de la cuota líquida total tras la deducción del art. 80",
+          "articulo": "DA 61.ª.1 y 2 LIRPF (redacción vigente en 2026)",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "si(((pasos.rendimiento_integro_trabajo < P[da61_limite_rit]) * (hechos.otras_rentas_no_trabajo <= P[da61_otras_rentas_max])), min(tramo[da61 #1](pasos.rendimiento_integro_trabajo), si(((pasos.base_liquidable_general + pasos.base_imponible_del_ahorro) > 0), red((((pasos.cuota_integra_estatal_total + pasos.cuota_integra_autonomica_total) * pasos.rendimiento_neto_reducido) / (pasos.base_liquidable_general + pasos.base_imponible_del_ahorro))), 0)), 0) = 30969",
+          "calculo": {
+            "op": "si",
+            "condicion": {
+              "op": "mul",
+              "args": [
+                {
+                  "op": "cmp",
+                  "operador": "<",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "da61_limite_rit"
+                  }
+                },
+                {
+                  "op": "cmp",
+                  "operador": "<=",
+                  "izq": {
+                    "op": "ref",
+                    "ref": "hechos.otras_rentas_no_trabajo"
+                  },
+                  "der": {
+                    "op": "param",
+                    "ref": "da61_otras_rentas_max"
+                  }
+                }
+              ]
+            },
+            "si": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "tramo",
+                  "tabla": "da61",
+                  "base": {
+                    "op": "ref",
+                    "ref": "pasos.rendimiento_integro_trabajo"
+                  },
+                  "seleccionado": 1,
+                  "formula": {
+                    "op": "formula_lineal",
+                    "constante": 59089,
+                    "coef_centesimal": 20,
+                    "limite_inferior": 1709400,
+                    "base": {
+                      "op": "ref",
+                      "ref": "pasos.rendimiento_integro_trabajo"
+                    }
+                  }
+                },
+                {
+                  "op": "si",
+                  "condicion": {
+                    "op": "cmp",
+                    "operador": ">",
+                    "izq": {
+                      "op": "sum",
+                      "args": [
+                        {
+                          "op": "ref",
+                          "ref": "pasos.base_liquidable_general"
+                        },
+                        {
+                          "op": "ref",
+                          "ref": "pasos.base_imponible_del_ahorro"
+                        }
+                      ]
+                    },
+                    "der": {
+                      "op": "const",
+                      "centimos": 0
+                    }
+                  },
+                  "si": {
+                    "op": "redondear",
+                    "args": [
+                      {
+                        "op": "div",
+                        "args": [
+                          {
+                            "op": "mul",
+                            "args": [
+                              {
+                                "op": "sum",
+                                "args": [
+                                  {
+                                    "op": "ref",
+                                    "ref": "pasos.cuota_integra_estatal_total"
+                                  },
+                                  {
+                                    "op": "ref",
+                                    "ref": "pasos.cuota_integra_autonomica_total"
+                                  }
+                                ]
+                              },
+                              {
+                                "op": "ref",
+                                "ref": "pasos.rendimiento_neto_reducido"
+                              }
+                            ]
+                          },
+                          {
+                            "op": "sum",
+                            "args": [
+                              {
+                                "op": "ref",
+                                "ref": "pasos.base_liquidable_general"
+                              },
+                              {
+                                "op": "ref",
+                                "ref": "pasos.base_imponible_del_ahorro"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "sino": {
+                    "op": "const",
+                    "centimos": 0
+                  }
+                }
+              ]
+            },
+            "sino": {
+              "op": "const",
+              "centimos": 0
+            }
+          },
+          "resultado_centimos": 30969,
+          "requisitos": [
+            {
+              "id": "nota_1",
+              "tipo": "nota",
+              "descripcion": "Fórmula del límite declarada: (cuota íntegra estatal + autonómica) × RNT computado en base / base liquidable total. La ley no desarrolla la proporcionalidad (ver DUDAS.md)."
+            }
+          ]
+        },
+        {
+          "id": "retenciones_e_ingresos_a_cuenta",
+          "descripcion": "Retenciones e ingresos a cuenta soportadas en el ejercicio",
+          "articulo": "Arts. 79.e) y 99 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "(hechos.retencion_pagador_1 + hechos.retencion_pagador_2) = 118734",
+          "calculo": {
+            "op": "sum",
+            "args": [
+              {
+                "op": "ref",
+                "ref": "hechos.retencion_pagador_1"
+              },
+              {
+                "op": "ref",
+                "ref": "hechos.retencion_pagador_2"
+              }
+            ]
+          },
+          "resultado_centimos": 118734
+        },
+        {
+          "id": "cuota_diferencial",
+          "descripcion": "Cuota diferencial: cuota líquida total menos las deducciones sobre ella (DA 61.ª, maternidad, art. 81 bis) y menos retenciones e ingresos a cuenta",
+          "articulo": "Art. 79 LIRPF; DA 61.ª.2; arts. 81.1 y 81 bis.1 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "((pasos.cuota_liquida_total - pasos.deduccion_da61_rendimientos_del_trabajo) - pasos.retenciones_e_ingresos_a_cuenta) = -33257",
+          "calculo": {
+            "op": "sub",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "ref": "pasos.cuota_liquida_total"
+                  },
+                  {
+                    "op": "ref",
+                    "ref": "pasos.deduccion_da61_rendimientos_del_trabajo"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "ref": "pasos.retenciones_e_ingresos_a_cuenta"
+              }
+            ]
+          },
+          "resultado_centimos": -33257
+        },
+        {
+          "id": "resultado_de_la_declaracion",
+          "descripcion": "Resultado de la declaración: cuota diferencial (positivo = a ingresar; negativo = a devolver)",
+          "articulo": "Arts. 79 y 97 LIRPF",
+          "fuente": "lirpf",
+          "origen": "boe_statutory_reference",
+          "operacion": "pasos.cuota_diferencial = -33257",
+          "calculo": {
+            "op": "ref",
+            "ref": "pasos.cuota_diferencial"
+          },
+          "resultado_centimos": -33257
+        }
+      ],
+      "resultado_final": {
+        "cuota_diferencial_centimos": -33257,
+        "resultado": "a_devolver",
+        "importe_centimos": 33257
+      },
+      "obligacion_declarar": {
+        "articulo": "Art. 96 LIRPF y art. 61 RIRPF",
+        "fuente": "lirpf",
+        "fuente_reglamento": "rirpf",
+        "origen": "boe_statutory_reference",
+        "rentas_exclusivamente_del_trabajo": true,
+        "otras_rentas_centimos": 0,
+        "rendimientos_integros_trabajo_centimos": 1850000,
+        "numero_pagadores": 2,
+        "suma_segundo_y_restantes_pagadores_centimos": 170000,
+        "limite_aplicable_centimos": 1587600,
+        "regla_del_limite": "Art. 96.3.a) LIRPF: más de un pagador y la suma del segundo y restantes pagadores, por orden de cuantía (170000 céntimos), supera 1.500 €; límite de 15.876 €",
+        "supera_el_limite": true,
+        "reglas_especiales": [],
+        "obligado": true,
+        "motivo": "rendimientos íntegros del trabajo de 1850000 céntimos superiores al límite aplicable de 1587600 céntimos (Art. 96.3.a) LIRPF: más de un pagador y la suma del segundo y restantes pagadores, por orden de cuantía (170000 céntimos), supera 1.500 €; límite de 15.876 €)",
+        "limite_alternativo_rirpf_centimos": 1500000,
+        "discrepancia_lirpf_rirpf": "El art. 61.3.A)2.º del RIRPF fija 15.000 € para este supuesto, frente a los 15.876 € del art. 96.3 LIRPF; prevalece la ley por rango. sensible_a_discrepancia indica si la obligación cambiaría con el límite del reglamento.",
+        "sensible_a_discrepancia": false
+      }
+    }
+  ]
+}
