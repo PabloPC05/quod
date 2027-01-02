@@ -1,0 +1,206 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "comunitat_valenciana",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_comunitat_valenciana": [
+      [
+        0,
+        0,
+        1200000,
+        880
+      ],
+      [
+        1200000,
+        105600,
+        2200000,
+        1170
+      ],
+      [
+        2200000,
+        222600,
+        3200000,
+        1460
+      ],
+      [
+        3200000,
+        368600,
+        4200000,
+        1700
+      ],
+      [
+        4200000,
+        538600,
+        5200000,
+        1940
+      ],
+      [
+        5200000,
+        732600,
+        6200000,
+        2190
+      ],
+      [
+        6200000,
+        951600,
+        7200000,
+        2440
+      ],
+      [
+        7200000,
+        1195600,
+        10000000,
+        2610
+      ],
+      [
+        10000000,
+        1926400,
+        15000000,
+        2735
+      ],
+      [
+        15000000,
+        3293900,
+        20000000,
+        2835
+      ],
+      [
+        20000000,
+        4711400,
+        null,
+        2935
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "cv_ap4_limite_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Apartado Cuatro, párrafo primero, del art. 4 de la Ley 13/1997: suma de base liquidable general y del ahorro no superior a 30.000 € en tributación individual (47.000 € en conjunta) para las deducciones allí listadas",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_cinco1_banda_inicio": {
+      "valor": 2700000,
+      "unidad": "centimos",
+      "articulo": "Apartado Cinco.1 del art. 4 de la Ley 13/1997: importes y límites plenos por debajo de 27.000 € en tributación individual (44.000 € en conjunta)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_cinco1_divisor": {
+      "valor": 30,
+      "unidad": "unidades",
+      "articulo": "Apartado Cinco.1.a) del art. 4 de la Ley 13/1997: porcentaje = 100 × (1 − (BLG+BLA − 27.000 €) / 3.000 €); en cpp el factor es 10.000 − (x − 2.700.000) / 30 (3.000 € = 300.000 céntimos; 300.000 / 10.000 = 30)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4a1_cuantia_primer_hijo": {
+      "valor": 60000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.a).1.a) de la Ley 13/1997: 600 € por el primer hijo nacido o adoptado en el período (aplicable también en los dos ejercicios posteriores)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4a1_cuantia_segundo_hijo": {
+      "valor": 75000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.a).1.b) de la Ley 13/1997: 750 € por el segundo hijo",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4a1_cuantia_tercero_y_sucesivos": {
+      "valor": 90000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.a).1.c) de la Ley 13/1997: 900 € por el tercero y sucesivos",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4d_cuantia_general": {
+      "valor": 33000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.d) de la Ley 13/1997: 330 € por ostentar la condición de familia numerosa o monoparental de categoría general a la fecha de devengo",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4d_cuantia_especial": {
+      "valor": 66000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.d) de la Ley 13/1997: 660 € en categoría especial (límite del apartado Cuatro: 35.000 € individual)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4e_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 4.Uno.e) de la Ley 13/1997: 15 por 100 de las cantidades satisfechas por custodia no ocasional en guarderías de menores de 3 años (1500 cpp; la operación divide entre 10.000)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4e_limite": {
+      "valor": 29700,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.e) de la Ley 13/1997: límite de 297 € por cada menor, prorrateado por los días del período en que el menor tenga menos de 3 años",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4e_dias_anio": {
+      "valor": 365,
+      "unidad": "unidades",
+      "articulo": "Días del período impositivo 2026 (año no bisiesto) para el prorrateo del límite de la letra e)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_tipo_20": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: 20 por 100 del alquiler de la vivienda habitual, con límite de 800 €",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_max_20": {
+      "valor": 80000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: límite de 800 € (sin condiciones personales)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_tipo_25": {
+      "valor": 2500,
+      "unidad": "cpp",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: 25 por 100 si el arrendatario reúne una de las condiciones (edad igual o inferior a 35 años, discapacidad igual o superior al 65 %, víctima de violencia de género)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_max_25": {
+      "valor": 95000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: límite de 950 € con una condición personal",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_tipo_30": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: 30 por 100 si reúne dos o más condiciones",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_max_30": {
+      "valor": 110000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: límite de 1.100 € con dos o más condiciones",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4n_edad_max": {
+      "valor": 35,
+      "unidad": "anios",
+      "articulo": "Art. 4.Uno.n) de la Ley 13/1997: edad igual o inferior a 35 años (primera condición personal)",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4t_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 4.Uno.t) de la Ley 13/1997: 10 por 100 de la cuota íntegra autonómica (tras las minoraciones estatales para la cuota líquida autonómica, excluida esta deducción) para contribuyentes con dos o más descendientes",
+      "fuente": "comunitat_valenciana"
+    },
+    "cv_4t_suma_bi_max": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 4.Uno.t).2 de la Ley 13/1997: la suma de las bases imponibles de los contribuyentes con derecho al mínimo por los mismos descendientes, de los descendientes y de los miembros que tributen conjuntamente no superior a 30.000 €",
+      "fuente": "comunitat_valenciana"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF en redacción de 31-12-2012 (vía DT 18.ª.2): 7,5 por 100 supletorio — el art. 3 bis de la Ley 13/1997 está «Sin contenido» (se deja sin contenido por el art. 51 de la Ley 5/2013), por lo que la CCAA no ha aprobado porcentaje propio (750 cpp; la operación divide entre 10.000)",
+      "fuente": "comunitat_valenciana"
+    }
+  },
+  "notas": "Fuente: sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md (Ley 13/1997, last_updated 2026-08-11). La escala de 2026 está en el CUERPO del art. 2: redacción dada por el art. 18 de la Ley 5/2026, de 31 de julio, «con efectos para los hechos imponibles devengados desde el 1 de enero de 2026, inclusive». La nota «Téngase en cuenta» del mismo artículo trae la redacción de la disposición transitoria tercera de la Ley 5/2026 con efectos desde 1-1-2027 y se EXCLUYE (AGENTS.md §5.10). La instantánea pre20260811 solo difiere en el art. 2 (diff verificada) y está fijada para los arts. 10 bis y 12 bis del Impuesto sobre Sucesiones y Donaciones (ADR 082), no para el IRPF; con devengo 31-12-2026 aplica el fichero principal. Mínimo: art. 2 bis (añadido por el Decreto-ley 14/2022), con cuantías propias. Tramo autonómico de la DT 18.ª: art. 3 bis «Sin contenido» (art. 51 de la Ley 5/2013), por lo que aplica el 7,5 % supletorio del art. 78.2.a) LIRPF en redacción de 31-12-2012."
+}
