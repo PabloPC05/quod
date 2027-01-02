@@ -112,9 +112,29 @@ def validar_parametro(nombre, p, donde):
     if "fuente" in p:
         verificar_fuente_id(p["fuente"], "%s/parámetro %s" % (donde, nombre))
 
-def verificar_escala(nombre, tramos, donde):
+def verificar_escala(nombre, tramos, donde, desviaciones=None):
     """La cuota publicada en el techo de cada tramo debe ser la del tramo anterior
-    calculada con el tipo en centésimos de punto porcentual (se divide entre 10.000)."""
+    calculada con el tipo en centésimos de punto porcentual (se divide entre 10.000).
+
+    `desviaciones` (opcional) es la lista declarada en el fichero de parámetros bajo
+    la clave `desviaciones_cadena_admitidas` (nombre de escala -> lista de objetos
+    {tramo, calculada, publicada, motivo}). Solo se admiten las desviaciones
+    declaradas que coinciden exactamente con el recálculo y con la tabla transcrita;
+    cualquier otra disparidad sigue siendo error, y una desviación declarada que no
+    exista en la tabla (o con valores que no coinciden) también lo es. Sin declaración
+    el comportamiento es idéntico al anterior."""
+    declaradas = {}
+    for d in (desviaciones or []):
+        if (not isinstance(d, dict) or not isinstance(d.get("tramo"), int)
+                or not es_entero(d.get("calculada")) or not es_entero(d.get("publicada"))
+                or not isinstance(d.get("motivo"), str) or not d.get("motivo")):
+            error("%s: escala %s: desviación de cadena mal formada: %r" % (donde, nombre, d))
+            continue
+        if not 0 <= d["tramo"] < len(tramos) - 1:
+            error("%s: escala %s: desviación declarada en el tramo %r, fuera de rango"
+                  % (donde, nombre, d["tramo"]))
+            continue
+        declaradas[d["tramo"]] = d
     for i, t in enumerate(tramos):
         if not (isinstance(t, list) and len(t) == 4):
             error("%s: escala %s: tramo %d mal formado: %r" % (donde, nombre, i, t))
@@ -127,6 +147,7 @@ def verificar_escala(nombre, tramos, donde):
             error("%s: escala %s: tramo %d con li >= ls" % (donde, nombre, i))
         if ls is None and i != len(tramos) - 1:
             error("%s: escala %s: solo el último tramo puede no tener techo" % (donde, nombre))
+    admitidas = set()
     for i in range(len(tramos) - 1):
         li, cuota, ls, tipo = tramos[i]
         li2, cuota2 = tramos[i + 1][0], tramos[i + 1][1]
@@ -136,8 +157,20 @@ def verificar_escala(nombre, tramos, donde):
             continue
         calculado = r2(Decimal(cuota) + Decimal(tipo) * (Decimal(ls) - Decimal(li)) / Decimal(10000))
         if calculado != cuota2:
+            d = declaradas.get(i)
+            if d is not None and d["calculada"] == calculado and d["publicada"] == cuota2:
+                admitidas.add(i)
+                print("NOTA %s: escala %s: desviación de cadena declarada y admitida en el "
+                      "techo del tramo %d (recalculada %d, publicada %d): %s"
+                      % (donde, nombre, i, calculado, cuota2, d["motivo"]))
+                continue
             error("%s: escala %s: cuota en el techo del tramo %d recalculada %d != publicada %d"
                   % (donde, nombre, i, calculado, cuota2))
+    for i in sorted(declaradas):
+        if i not in admitidas:
+            error("%s: escala %s: desviación de cadena declarada en el tramo %d pero no "
+                  "corresponde a una disparidad real de la tabla (la cadena cierra ahí o los "
+                  "valores declarados no coinciden)" % (donde, nombre, i))
 
 def validar_tramos_tabla(nombre, tramos, donde):
     for i, t in enumerate(tramos):
@@ -191,8 +224,16 @@ def cargar_compartido(rel, donde):
         error("%s: fuentes_ref inesperado: %r" % (d2, doc.get("fuentes_ref")))
     for nombre, p in doc.get("parametros", {}).items():
         validar_parametro(nombre, p, d2)
+    desv = doc.get("desviaciones_cadena_admitidas", {})
+    if not isinstance(desv, dict):
+        error("%s: desviaciones_cadena_admitidas no es un objeto" % d2)
+        desv = {}
+    for nombre in desv:
+        if nombre not in doc.get("escalas", {}):
+            error("%s: desviaciones_cadena_admitidas declara la escala %r, que no existe en "
+                  "este fichero" % (d2, nombre))
     for nombre, esc in doc.get("escalas", {}).items():
-        verificar_escala(nombre, esc, d2)
+        verificar_escala(nombre, esc, d2, desv.get(nombre))
     for nombre, trs in doc.get("tramos", {}).items():
         validar_tramos_tabla(nombre, trs, d2)
     COMPARTIDOS_CACHE[rel] = doc

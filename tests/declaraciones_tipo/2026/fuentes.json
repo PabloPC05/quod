@@ -45,6 +45,18 @@
     },
     "url_convalidacion": {
       "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-23755"
+    },
+    "aragon": {
+      "ruta": "sources/ccaa/2026/aragon/BOA-d-2005-90006.md",
+      "sha256": "9b58257aa8c16997d73fd3d9b6c0e0c52389879af2233727945a702e3e80e5a0"
+    },
+    "asturias": {
+      "ruta": "sources/ccaa/2026/asturias/BOE-A-2015-945.md",
+      "sha256": "7caf36926a2d1d13cb06ac72640a33dfc854814d48353e7c7771113c9daff1fe"
+    },
+    "canarias": {
+      "ruta": "sources/ccaa/2026/canarias/BOC-j-2009-90008.md",
+      "sha256": "b71d656a2249fa546705f1b0e20709211922f93bef955e91dd2bcbbc985d4d05"
     }
   }
 }
