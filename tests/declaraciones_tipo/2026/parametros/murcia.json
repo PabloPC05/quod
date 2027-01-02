@@ -1,0 +1,241 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "murcia",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_murcia": [
+      [
+        0,
+        0,
+        1245000,
+        950
+      ],
+      [
+        1245000,
+        118275,
+        2020000,
+        1120
+      ],
+      [
+        2020000,
+        205075,
+        3400000,
+        1330
+      ],
+      [
+        3400000,
+        388615,
+        6000000,
+        1790
+      ],
+      [
+        6000000,
+        854015,
+        null,
+        2250
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "mu_1_uno_tipo": {
+      "valor": 500,
+      "unidad": "cpp",
+      "articulo": "Art. 1.Uno.1 DL 1/2010: 5 % por inversión en vivienda habitual para <=40 años con BI < 40.000 € y BIA <= 1.800 € (500 cpp)",
+      "fuente": "murcia"
+    },
+    "mu_1_uno_edad_max": {
+      "valor": 40,
+      "unidad": "anios",
+      "articulo": "Art. 1.Uno.1 DL 1/2010: edad igual o inferior a 40 años en el devengo",
+      "fuente": "murcia"
+    },
+    "mu_1_uno_bi_max": {
+      "valor": 4000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Uno.1 DL 1/2010: base imponible < 40.000 € y base imponible del ahorro <= 1.800 €",
+      "fuente": "murcia"
+    },
+    "mu_1_uno_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Uno.6 DL 1/2010: el importe no podrá superar 300 € anuales; base máxima = límite estatal (9.040 €) minorado en la base de la deducción estatal",
+      "fuente": "murcia"
+    },
+    "mu_1_tres_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 1.Tres.1 DL 1/2010: 20 % de los gastos educativos de primer ciclo de educación infantil (0-3 años) en centros autorizados (2000 cpp)",
+      "fuente": "murcia"
+    },
+    "mu_1_tres_max": {
+      "valor": 100000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Tres.3 DL 1/2010: máximo de 1.000 € por cada hijo o descendiente",
+      "fuente": "murcia"
+    },
+    "mu_1_tres_bi_max_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Tres.4 DL 1/2010: BIG + BIA <= 30.000 € en declaraciones individuales (50.000 € conjuntas)",
+      "fuente": "murcia"
+    },
+    "mu_1_nueve_primer_hijo": {
+      "valor": 10000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Nueve.1.a) DL 1/2010: 100 € por el primer hijo nacido o adoptado en el período",
+      "fuente": "murcia"
+    },
+    "mu_1_nueve_segundo_hijo": {
+      "valor": 20000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Nueve.1.b) DL 1/2010: 200 € por el segundo hijo",
+      "fuente": "murcia"
+    },
+    "mu_1_nueve_bi_max_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Nueve.2 DL 1/2010: BIG + BIA <= 30.000 € en declaraciones individuales (50.000 € conjuntas)",
+      "fuente": "murcia"
+    },
+    "mu_1_diez_cuantia": {
+      "valor": 15000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Diez.1 DL 1/2010: 150 € para contribuyentes con discapacidad >=33 %",
+      "fuente": "murcia"
+    },
+    "mu_1_diez_bi_max": {
+      "valor": 4000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Diez.2 DL 1/2010: BIG + BIA <= 40.000 € (individual o conjunta)",
+      "fuente": "murcia"
+    },
+    "mu_1_once_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 1.Once.1 DL 1/2010: 20 % de las cuotas ingresadas por el Sistema Especial de Empleados de Hogar para cuidado de descendientes menores (2000 cpp)",
+      "fuente": "murcia"
+    },
+    "mu_1_once_max": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Once.1 DL 1/2010: límite de 400 € anuales (800 € si se aplican a la vez los apartados 1 y 3 con personas distintas)",
+      "fuente": "murcia"
+    },
+    "mu_1_once_bi_max": {
+      "valor": 3400000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Once.2.b) DL 1/2010: BIG + BIA <= 34.000 € en la unidad familiar",
+      "fuente": "murcia"
+    },
+    "mu_1_trece_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 1.Trece.1 DL 1/2010: 10 % de las cantidades no subvencionadas satisfechas por alquiler de vivienda habitual (1000 cpp)",
+      "fuente": "murcia"
+    },
+    "mu_1_trece_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Trece.1 DL 1/2010: límite de 300 € anuales por contrato de arrendamiento",
+      "fuente": "murcia"
+    },
+    "mu_1_trece_edad_max": {
+      "valor": 40,
+      "unidad": "anios",
+      "articulo": "Art. 1.Trece.3.1.a) DL 1/2010: cuarenta años o menos a fecha de devengo (o familia numerosa, o discapacidad >=65 %)",
+      "fuente": "murcia"
+    },
+    "mu_1_trece_bi_menos_minimo_max": {
+      "valor": 4000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Trece.3.4 DL 1/2010: base imponible general menos el mínimo personal y familiar < 40.000 €, con BIA <= 1.800 €",
+      "fuente": "murcia"
+    },
+    "mu_1_trece_bla_max": {
+      "valor": 180000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Trece.3.4 DL 1/2010: base imponible del ahorro <= 1.800 €",
+      "fuente": "murcia"
+    },
+    "mu_1_catorce_primer_hijo": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Catorce.1 DL 1/2010: 300 € por el primer hijo menor de 18 años (350 € segundo, 400 € tercero y sucesivos; 400 € por persona dependiente)",
+      "fuente": "murcia"
+    },
+    "mu_1_catorce_segundo_hijo": {
+      "valor": 35000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Catorce.1 DL 1/2010: 350 € por el segundo hijo",
+      "fuente": "murcia"
+    },
+    "mu_1_catorce_tercer_hijo": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Catorce.1 DL 1/2010: 400 € por el tercer hijo o sucesivos y por persona dependiente",
+      "fuente": "murcia"
+    },
+    "mu_1_catorce_bi_max_ind": {
+      "valor": 2000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Catorce.2 DL 1/2010: BIG + BIA <= 20.000 € en declaraciones individuales (40.000 € conjuntas)",
+      "fuente": "murcia"
+    },
+    "mu_1_dieciseis_cuantia": {
+      "valor": 30300,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Dieciseis.1 DL 1/2010: 303 € para contribuyentes con descendientes a su cargo que no convivan con otra persona ajena a ellos (salvo ascendientes con mínimo por ascendientes)",
+      "fuente": "murcia"
+    },
+    "mu_1_dieciseis_bi_max": {
+      "valor": 3524000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Dieciseis.5 DL 1/2010: suma de base imponible y anualidades por alimentos exentas <= 35.240 €",
+      "fuente": "murcia"
+    },
+    "mu_1_ocho_cuantia": {
+      "valor": 12000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Ocho.2 DL 1/2010: 120 € por cada descendiente escolarizado (material escolar y libros de texto)",
+      "fuente": "murcia"
+    },
+    "mu_1_ocho_bi_max_ind": {
+      "valor": 2000000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Ocho.3.a) DL 1/2010: BIG + BIA <= 20.000 € individual (40.000 € conjunta) sin familia numerosa",
+      "fuente": "murcia"
+    },
+    "mu_1_ocho_bi_max_fn_ind": {
+      "valor": 3300000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Ocho.3.b) DL 1/2010: BIG + BIA <= 33.000 € individual (53.000 € conjunta) con familia numerosa",
+      "fuente": "murcia"
+    },
+    "mu_1_diecisiete_tipo": {
+      "valor": 1500,
+      "unidad": "cpp",
+      "articulo": "Art. 1.Diecisiete.1 DL 1/2010: 15 % de los gastos de aprendizaje extraescolar de idiomas (1500 cpp)",
+      "fuente": "murcia"
+    },
+    "mu_1_diecisiete_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Diecisiete.1 DL 1/2010: límite de 300 € por hijo",
+      "fuente": "murcia"
+    },
+    "mu_1_diecisiete_bi_max_ind": {
+      "valor": 2500000,
+      "unidad": "centimos",
+      "articulo": "Art. 1.Diecisiete.1 DL 1/2010: BIG + BIA < 25.000 € individual (40.000 € conjunta)",
+      "fuente": "murcia"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 78.2.a) LIRPF redacción 31-12-2012 (vía DT 18.ª.2): 7,5 % supletorio; el art. 1.Uno del DL 1/2010 aprueba un 5 % condicionado (<=40 años, BI < 40.000 €, vivienda nueva, base minorada en la estatal, máx. 300 €) del que este perfil queda fuera (750 cpp; la operación divide entre 10.000; ver dudas/murcia.md)",
+      "fuente": "murcia"
+    }
+  }
+}

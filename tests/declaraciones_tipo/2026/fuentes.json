@@ -85,6 +85,18 @@
     "extremadura": {
       "ruta": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
       "sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54"
+    },
+    "illes_balears": {
+      "ruta": "sources/ccaa/2026/illes_balears/BOE-A-2014-6925.md",
+      "sha256": "5d83b579592035d393c5a11e2dbd067c542a843df717236c830bef01fed943c1"
+    },
+    "la_rioja": {
+      "ruta": "sources/ccaa/2026/la_rioja/BOE-A-2017-13750.md",
+      "sha256": "5ba12b8ff098152cd41dbe099c455b6928104765d29cba11400dfe34122bee16"
+    },
+    "murcia": {
+      "ruta": "sources/ccaa/2026/murcia/BOE-A-2011-10542.md",
+      "sha256": "8569e361abe5c359b06d124775c08a99a31c327210edb36f215849c74a8917f0"
     }
   }
 }
