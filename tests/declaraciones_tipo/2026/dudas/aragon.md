@@ -255,7 +255,7 @@ acreditados.
 ## 10. Doble cálculo y redondeo
 
 Se han calculado las 11 declaraciones por (i) las especificaciones jurídicas y
-el generador con `Decimal` y (ii) `/tmp/independent_check.py`, que reproduce
+el generador con `Decimal` y (ii) un segundo script independiente (fuera del repositorio), que reproduce
 proceduralmente la cadena desde `hechos`, sin evaluar los árboles `calculo`.
 El segundo camino termina con **0 errores** en los pasos comprobados y en los
 resultados finales.

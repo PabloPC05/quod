@@ -297,7 +297,7 @@ se conserva solo la parte autonómica de la deducción general del art. 68.3:
 ## 12. Doble cálculo
 
 Las 11 declaraciones se calcularon por (i) las especificaciones jurídicas y el
-generador `Decimal` y (ii) `/tmp/independent_check.py`, que reproduce
+generador `Decimal` y (ii) un segundo script independiente (fuera del repositorio), que reproduce
 proceduralmente la cadena desde `hechos` sin evaluar los árboles `calculo`.
 El segundo camino termina con **0 errores** en los pasos comprobados y en los
 resultados finales. La única nota de escala es la de P5 señalada en §2; se adopta
