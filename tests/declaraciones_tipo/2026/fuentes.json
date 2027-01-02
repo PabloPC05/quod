@@ -57,6 +57,10 @@
     "castilla_la_mancha": {
       "ruta": "sources/ccaa/2026/castilla_la_mancha/BOE-A-2014-1368.md",
       "sha256": "25674bfac9773300a367513a35a981806e18c6706d79a177c96c65aa501d0568"
+    },
+    "castilla_y_leon": {
+      "ruta": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
+      "sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c"
     }
   }
 }
