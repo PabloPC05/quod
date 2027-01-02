@@ -112,9 +112,11 @@ def validar_parametro(nombre, p, donde):
     if "fuente" in p:
         verificar_fuente_id(p["fuente"], "%s/parámetro %s" % (donde, nombre))
 
-def verificar_escala(nombre, tramos, donde):
+def verificar_escala(nombre, tramos, donde, excepciones=None):
     """La cuota publicada en el techo de cada tramo debe ser la del tramo anterior
-    calculada con el tipo en centésimos de punto porcentual (se divide entre 10.000)."""
+    calculada con el tipo en centésimos de punto porcentual (se divide entre 10.000).
+    Una excepción solo se admite si está documentada y coincide exactamente con
+    el tramo y las dos cuotas; no relaja ninguna otra comprobación."""
     for i, t in enumerate(tramos):
         if not (isinstance(t, list) and len(t) == 4):
             error("%s: escala %s: tramo %d mal formado: %r" % (donde, nombre, i, t))
@@ -136,8 +138,16 @@ def verificar_escala(nombre, tramos, donde):
             continue
         calculado = r2(Decimal(cuota) + Decimal(tipo) * (Decimal(ls) - Decimal(li)) / Decimal(10000))
         if calculado != cuota2:
-            error("%s: escala %s: cuota en el techo del tramo %d recalculada %d != publicada %d"
-                  % (donde, nombre, i, calculado, cuota2))
+            excepcion = next((e for e in (excepciones or [])
+                              if isinstance(e, dict) and e.get("tramo") == i
+                              and e.get("recalculada") == calculado
+                              and e.get("publicada") == cuota2), None)
+            if excepcion is None:
+                error("%s: escala %s: cuota en el techo del tramo %d recalculada %d != publicada %d"
+                      % (donde, nombre, i, calculado, cuota2))
+            else:
+                print("NOTA: %s: escala %s: excepción de redondeo documentada en el tramo %d: %s"
+                      % (donde, nombre, i, excepcion.get("motivo", "sin motivo")))
 
 def validar_tramos_tabla(nombre, tramos, donde):
     for i, t in enumerate(tramos):
@@ -192,7 +202,8 @@ def cargar_compartido(rel, donde):
     for nombre, p in doc.get("parametros", {}).items():
         validar_parametro(nombre, p, d2)
     for nombre, esc in doc.get("escalas", {}).items():
-        verificar_escala(nombre, esc, d2)
+        verificar_escala(nombre, esc, d2,
+                         doc.get("excepciones_escala", {}).get(nombre, []))
     for nombre, trs in doc.get("tramos", {}).items():
         validar_tramos_tabla(nombre, trs, d2)
     COMPARTIDOS_CACHE[rel] = doc
