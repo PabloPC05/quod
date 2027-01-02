@@ -74,17 +74,11 @@ a 172.051 falsificaría la ley. Comprobado: sin la declaración el verificador f
 en la declaración también falla (exit 1); con la declaración correcta pasa con una NOTA
 explícita.
 
-**Efecto materializado en esta tanda:** la aplicación de la escala usa la cuota publicada de
-cada tramo con el límite al tramo inferior (regla uniforme del repo, README). En las bases
-liquidable de los perfiles, el método de la cuota publicada y la acumulación exacta **coinciden**
-(segundo camino de cálculo: 0 diferencias). La única materialización es **P5**, cuyo mínimo
-autonómico (2.020.000 cts = 20.200 €, idéntico al estatal) cae **exactamente en ese techo**:
-la escala en el mínimo da 172.051 (regla adoptada) frente a 172.050 (acumulación exacta /
-cuota mostrada en la tabla), por lo que la cuota íntegra autonómica de P5 es **234.815
-céntimos** en lugar de 234.816 (−1 céntimo; cuota diferencial −322.238 en lugar de −322.239).
-Lectura alternativa (asignar el techo al tramo superior o usar la acumulación exacta en el
-mínimo): +1 céntimo en P5. No se ha elegido en silencio: queda declarada aquí y en el motivo
-de `desviaciones_cadena_admitidas`.
+**Efecto en esta tanda: 0 céntimos.** Solo **P5** lo roza: su mínimo autonómico (2.020.000 cts =
+20.200 €) cae exactamente en ese techo. Se aplica la cuota que la tabla publica para esa base,
+1.720,50 €, y la cuota íntegra autonómica es 234.816 céntimos. Recalcularla desde el tramo anterior
+daría 172.051 y una cuota un céntimo menor (234.815; cuota diferencial −322.238 en lugar de
+−322.237), en contra de la cifra de la ley.
 
 ## 2. Art. 6.b): «ambos padres» en familia monoparental (P4) — **efecto 40.000 céntimos**
 

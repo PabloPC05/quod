@@ -55,7 +55,7 @@ que redondea a **11.377,61 €**, no a 11.377,62 €.
 - **Adaptación imprescindible de `verificar.py`:** el cheque original exigía que
   todas las cuotas publicada coincideran con la recomposición y rechazaba la
   tabla legal. Se ha añadido una excepción declarada en
-  `parametros/asturias.json` (`excepciones_escala`) con tramo, cuota recalculada,
+  `parametros/asturias.json` (`desviaciones_cadena_admitidas`) con tramo, cuota recalculada,
   cuota publicada y motivo. El verificador solo la acepta cuando esos tres
   valores coinciden exactamente; cualquier alteración del dato vuelve a fallar.
   No se ha relajado ninguna otra comprobación ni se ha editado `README.md` ni

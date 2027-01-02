@@ -455,7 +455,7 @@
           "articulo": "Art. 74.1 LIRPF y art. 1 del DL 1/2018 (texto refundido de tributos cedidos de Extremadura)",
           "fuente": "extremadura",
           "origen": "boe_statutory_reference",
-          "operacion": "(escala[escala_extremadura](pasos.base_liquidable_general) - escala[escala_extremadura](min(pasos.minimo_personal_y_familiar_autonomico, pasos.base_liquidable_general))) = 234815",
+          "operacion": "(escala[escala_extremadura](pasos.base_liquidable_general) - escala[escala_extremadura](min(pasos.minimo_personal_y_familiar_autonomico, pasos.base_liquidable_general))) = 234816",
           "calculo": {
             "op": "sub",
             "args": [
@@ -486,7 +486,7 @@
               }
             ]
           },
-          "resultado_centimos": 234815
+          "resultado_centimos": 234816
         },
         {
           "id": "cuota_integra_estatal_del_ahorro",
@@ -542,7 +542,7 @@
           "articulo": "Art. 73 LIRPF",
           "fuente": "lirpf",
           "origen": "boe_statutory_reference",
-          "operacion": "(pasos.cuota_integra_autonomica_general + pasos.cuota_integra_autonomica_del_ahorro) = 234815",
+          "operacion": "(pasos.cuota_integra_autonomica_general + pasos.cuota_integra_autonomica_del_ahorro) = 234816",
           "calculo": {
             "op": "sum",
             "args": [
@@ -556,7 +556,7 @@
               }
             ]
           },
-          "resultado_centimos": 234815
+          "resultado_centimos": 234816
         },
         {
           "id": "deducciones_estatales_total",
@@ -823,7 +823,7 @@
           "articulo": "Art. 77.1 y 77.2 LIRPF",
           "fuente": "lirpf",
           "origen": "boe_statutory_reference",
-          "operacion": "max(0, (pasos.cuota_integra_autonomica_total - pasos.deducciones_autonomicas_total)) = 234815",
+          "operacion": "max(0, (pasos.cuota_integra_autonomica_total - pasos.deducciones_autonomicas_total)) = 234816",
           "calculo": {
             "op": "max",
             "args": [
@@ -846,7 +846,7 @@
               }
             ]
           },
-          "resultado_centimos": 234815
+          "resultado_centimos": 234816
         },
         {
           "id": "cuota_liquida_total",
@@ -854,7 +854,7 @@
           "articulo": "Art. 79 LIRPF",
           "fuente": "lirpf",
           "origen": "boe_statutory_reference",
-          "operacion": "(pasos.cuota_liquida_estatal + pasos.cuota_liquida_autonomica) = 441229",
+          "operacion": "(pasos.cuota_liquida_estatal + pasos.cuota_liquida_autonomica) = 441230",
           "calculo": {
             "op": "sum",
             "args": [
@@ -868,7 +868,7 @@
               }
             ]
           },
-          "resultado_centimos": 441229
+          "resultado_centimos": 441230
         },
         {
           "id": "deduccion_da61_rendimientos_del_trabajo",
@@ -1125,7 +1125,7 @@
           "articulo": "Art. 79 LIRPF; DA 61.ª.2; arts. 81.1 y 81 bis.1 LIRPF",
           "fuente": "lirpf",
           "origen": "boe_statutory_reference",
-          "operacion": "((((pasos.cuota_liquida_total - pasos.deduccion_da61_rendimientos_del_trabajo) - pasos.deduccion_81bis_ascendiente_discapacitado_1) - pasos.deduccion_81bis_familia_numerosa) - pasos.retenciones_e_ingresos_a_cuenta) = -322238",
+          "operacion": "((((pasos.cuota_liquida_total - pasos.deduccion_da61_rendimientos_del_trabajo) - pasos.deduccion_81bis_ascendiente_discapacitado_1) - pasos.deduccion_81bis_familia_numerosa) - pasos.retenciones_e_ingresos_a_cuenta) = -322237",
           "calculo": {
             "op": "sub",
             "args": [
@@ -1166,7 +1166,7 @@
               }
             ]
           },
-          "resultado_centimos": -322238
+          "resultado_centimos": -322237
         },
         {
           "id": "resultado_de_la_declaracion",
@@ -1174,18 +1174,18 @@
           "articulo": "Arts. 79 y 97 LIRPF",
           "fuente": "lirpf",
           "origen": "boe_statutory_reference",
-          "operacion": "pasos.cuota_diferencial = -322238",
+          "operacion": "pasos.cuota_diferencial = -322237",
           "calculo": {
             "op": "ref",
             "ref": "pasos.cuota_diferencial"
           },
-          "resultado_centimos": -322238
+          "resultado_centimos": -322237
         }
       ],
       "resultado_final": {
-        "cuota_diferencial_centimos": -322238,
+        "cuota_diferencial_centimos": -322237,
         "resultado": "a_devolver",
-        "importe_centimos": 322238
+        "importe_centimos": 322237
       },
       "obligacion_declarar": {
         "articulo": "Art. 96 LIRPF y art. 61 RIRPF",

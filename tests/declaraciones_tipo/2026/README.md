@@ -1,6 +1,6 @@
-# Declaraciones tipo de Renta 2026 — primera tanda (8 perfiles × 3 comunidades), formato v2
+# Declaraciones tipo de Renta 2026 (8 perfiles × 15 comunidades), formato v2
 
-Referencia ciega («oráculo») para medir el motor fiscal: 24 ficheros con 33 declaraciones
+Referencia ciega («oráculo») para medir el motor fiscal: 120 ficheros con 165 declaraciones
 calculadas directamente desde la ley, sin leer ni ejecutar la implementación. Ejercicio 2026,
 devengo 31-12-2026, residentes todo el año en la comunidad correspondiente.
 
@@ -11,10 +11,12 @@ devengo 31-12-2026, residentes todo el año en la comunidad correspondiente.
   P6 joven en alquiler (autonómica con todos sus requisitos + art. 68.6 estatal en **criterio
   pendiente**: dos declaraciones completas por fichero) · P7 hipoteca anterior a 2013 (DT 18.ª,
   pagos > 9.040 €) · P8 plan de pensiones, donativos y anualidades (arts. 51, 52, 64, 68.3, 75).
-- **Comunidades:** `madrid/`, `galicia/`, `andalucia/` (8 JSON por carpeta). P3 tiene 3
+- **Comunidades:** las 15 de régimen común, una carpeta por comunidad (8 JSON cada una). P3 tiene 3
   declaraciones por fichero (`individual_a`, `individual_b`, `conjunta`) y P6 tiene 2
-  (`individual_criterio_A`, `individual_criterio_B`); el resto, 1. Total: 33 declaraciones.
-- **DUDAS.md:** 14 dudas abiertas ordenadas por importancia económica (con texto literal,
+  (`individual_criterio_A`, `individual_criterio_B`); el resto, 1. Total: 165 declaraciones.
+- **`dudas/<comunidad>.md`:** dudas propias de las 12 comunidades añadidas después de la primera
+  tanda.
+- **DUDAS.md:** dudas estatales y de Madrid, Galicia y Andalucía: 14 dudas abiertas ordenadas por importancia económica (con texto literal,
   lecturas, efecto en euros y lectura adoptada), 3 resueltas en esta revisión y la constancia
   de que el Manual práctico de la AEAT no ha podido ser localizado. Léanse antes de usar estas
   cifras como referencia.
@@ -41,7 +43,8 @@ devengo 31-12-2026, residentes todo el año en la comunidad correspondiente.
   Madrid difieren 1 céntimo entre ambos métodos; los JSON siguen el método de la cuota
   publicada, verificado a mano: p. ej. P7-Madrid, 3.841,42 € + 17,4 % × 1.133,76 € = 4.038,69 €).
 - **Desigualdades:** cada tramo de `tramos` declara `incluye_inf`/`incluye_sup`; los límites
-  de tabla pertenecen al tramo inferior. «Inferiores a» del art. 20 y de la DA 61.ª se
+  de tabla pertenecen al tramo inferior. En las escalas, una base igual al techo de un tramo
+  toma la cuota que la tabla publica para ella. «Inferiores a» del art. 20 y de la DA 61.ª se
   aplican como estrictos.
 - **Vigencia:** la LIRPF y el RIRPF se citan desde los snapshots
   `sources/lirpf_35_2006/2026/pre2027/` (los ficheros consolidados ya aplican reformas con
@@ -59,8 +62,9 @@ devengo 31-12-2026, residentes todo el año en la comunidad correspondiente.
   fuentes.json                 # registro de fuentes: id -> {ruta, sha256} o {url}
   parametros/
     estatal.json               # parámetros, escalas y tramos estatales compartidos
-    madrid.json  galicia.json  andalucia.json   # ídem por comunidad
-  madrid/P1.json ... P8.json   # una carpeta por comunidad, un JSON por perfil
+    <comunidad>.json           # ídem por comunidad
+  <comunidad>/P1.json ... P8.json   # una carpeta por comunidad, un JSON por perfil
+  dudas/<comunidad>.md         # dudas propias de cada comunidad
   verificar.py  README.md  DUDAS.md
 ```
 
@@ -182,7 +186,8 @@ ya documentadas arriba).
 
 1. Añadir su fuente a `fuentes.json` (ruta de `sources/` + SHA-256, o URL) y crear
    `parametros/<comunidad>.json` con sus parámetros, escala (`escala_<comunidad>`, tipos en
-   `cpp`), tramos y deducciones autonómicas, cada uno con `articulo` y `fuente`.
+   `cpp`), tramos y deducciones autonómicas, cada uno con `articulo` y `fuente`. Si la tabla legal no cierra
+   por un redondeo, se transcribe igual y se declara en `desviaciones_cadena_admitidas`.
 2. Crear la carpeta `<comunidad>/` con un JSON por perfil (P1…P8), copiando los `hechos` del
    perfil y poniendo `parametros_ref.autonomico = "parametros/<comunidad>.json"`. La cadena
    estatal es idéntica; solo cambian la escala autonómica, el mínimo autonómico (paso

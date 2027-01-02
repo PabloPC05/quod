@@ -414,7 +414,10 @@ class Evaluador:
         return Decimal(0)
 
     def aplicar_escala(self, tabla, base):
-        """Cuota del tramo + tipo (cpp) sobre el exceso; un redondeo al final."""
+        """Cuota del tramo + tipo (cpp) sobre el exceso; un redondeo al final.
+
+        Si la base es justo el techo de un tramo, la cuota es la que la tabla publica
+        para esa base («Base liquidable hasta»), sin recalcularla."""
         if tabla not in self.escalas:
             error("%s: escala no declarada: %s" % (self.donde, tabla))
             return 0
@@ -422,6 +425,10 @@ class Evaluador:
             return 0
         x = Decimal(base)
         for (li, cuota, ls, tipo) in self.escalas[tabla]:
+            if x == Decimal(li):
+                return Decimal(cuota)
+            if ls is not None and x == Decimal(ls):
+                continue
             if ls is None or x <= Decimal(ls):
                 return r2(Decimal(cuota) + (x - Decimal(li)) * Decimal(tipo) / Decimal(10000))
         error("%s: escala %s sin tramo aplicable a base %d" % (self.donde, tabla, base))

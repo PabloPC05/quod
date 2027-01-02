@@ -370,11 +370,11 @@
       "fuente": "lirpf2012"
     }
   },
-  "excepciones_escala": {
+  "desviaciones_cadena_admitidas": {
     "escala_asturias": [
       {
         "tramo": 4,
-        "recalculada": 1137761,
+        "calculada": 1137761,
         "publicada": 1137762,
         "motivo": "Art. 2 TR Asturias: la tabla publica 11.377,62 € en 70.000 €; 7.810,16 + 21,5 % × 16.592,80 = 11.377,612 € (11.377,61 € redondeados). Se conserva la cuota publicada conforme a v2; véase dudas/asturias.md."
       }
