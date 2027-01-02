@@ -38,7 +38,7 @@ corresponda a cada uno de los que tienen derecho a la deducción será del 50% d
 **Efecto en euros:** la lectura B reduciría la deducción en **45.000 céntimos** en P4-IB, pero por la insuficiencia
 de cuota documentada en la duda 4 el efecto neto sobre la cuota diferencial es de **30.660 céntimos**: con
 45.000 + 72.000 = 117.000 de deducciones frente a una cuota íntegra autonómica de 147.660, la cuota líquida
-autonómica pasaría de 0 a 30.660 y la cuota diferencial de −318.396 a **−349.056** (detalle en la duda 4).
+autonómica pasaría de 0 a 30.660 y la cuota diferencial de −318.396 a **−287.736** (detalle en la duda 4).
 
 **Lectura adoptada:** A, marcada en el paso `ib_6ter_nacimiento` (requisito `nota_prorrateo`).
 
@@ -101,7 +101,7 @@ bis primero, el exceso no aplicado sería del art. 6 ter (14.340) y sí llevarí
 
 **Consecuencia de la duda 1 sobre esta aritmética:** con la lectura B de la duda 1 (45.000 en lugar de 90.000),
 las deducciones sumarían 117.000 < 147.660, la cuota líquida autonómica sería 30.660 y la cuota diferencial
-pasaría de −318.396 a **−349.056** (efecto neto de la duda 1 sobre la CD: **30.660 céntimos**, no 45.000, por la
+pasaría de −318.396 a **−287.736** (efecto neto de la duda 1 sobre la CD: **30.660 céntimos**, no 45.000, por la
 insuficiencia de cuota).
 
 ## 5. Art. 2.b): el incremento del 10 % no alcanza al 1.er descendiente ni al aumento de 2.800 € del art. 58.2 LIRPF (P4 y P3) — 5.850 céntimos en P4 si se leyera extensivamente
