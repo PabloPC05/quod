@@ -34,6 +34,10 @@
       "ruta": "sources/ccaa/2026/andalucia/BOE-A-2021-17915.md",
       "sha256": "dc52bd9a0cea483fe84f9c78c4b146be5370a84d4c6398db0dd98f5bec6097de"
     },
+    "cataluna": {
+      "ruta": "sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md",
+      "sha256": "0110822e127c2ac4f01aed5896177e3fd5fac10799cc2d791ad42aa38c78debf"
+    },
     "url_ley40": {
       "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21052&p=20230509"
     },
