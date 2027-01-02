@@ -73,6 +73,18 @@
     "castilla_y_leon": {
       "ruta": "sources/ccaa/2026/castilla_y_leon/BOCL-h-2013-90254.md",
       "sha256": "1543ae731a80864c2780acff19f423565cbca817d49f6664dff4ed949d15f61c"
+    },
+    "cataluna": {
+      "ruta": "sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md",
+      "sha256": "0110822e127c2ac4f01aed5896177e3fd5fac10799cc2d791ad42aa38c78debf"
+    },
+    "comunitat_valenciana": {
+      "ruta": "sources/ccaa/2026/comunitat_valenciana/BOE-A-1998-8202.md",
+      "sha256": "a163e0eec4d7804b3207b6e38f181a7de89aa2adf92bec7547058d61f8a4f607"
+    },
+    "extremadura": {
+      "ruta": "sources/ccaa/2026/extremadura/BOE-A-2018-8159.md",
+      "sha256": "32d85e9cd1543a103b41f7a8e589a68395f148977a01e937cb000270b31eac54"
     }
   }
 }

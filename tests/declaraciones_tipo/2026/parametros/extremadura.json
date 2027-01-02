@@ -1,0 +1,222 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "extremadura",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_extremadura": [
+      [
+        0,
+        0,
+        1245000,
+        775
+      ],
+      [
+        1245000,
+        96488,
+        2020000,
+        975
+      ],
+      [
+        2020000,
+        172050,
+        2420000,
+        1600
+      ],
+      [
+        2420000,
+        236050,
+        3520000,
+        1750
+      ],
+      [
+        3520000,
+        428550,
+        6000000,
+        2100
+      ],
+      [
+        6000000,
+        949350,
+        8020000,
+        2350
+      ],
+      [
+        8020000,
+        1424050,
+        9920000,
+        2400
+      ],
+      [
+        9920000,
+        1880050,
+        12020000,
+        2450
+      ],
+      [
+        12020000,
+        2394550,
+        null,
+        2500
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "ex_2_cuantia": {
+      "valor": 7500,
+      "unidad": "centimos",
+      "articulo": "Art. 2 del DL 1/2018 (Extremadura): deducción de 75 euros sobre la cuota íntegra autonómica por trabajo dependiente",
+      "fuente": "extremadura"
+    },
+    "ex_2_rit_max": {
+      "valor": 1200000,
+      "unidad": "centimos",
+      "articulo": "Art. 2 del DL 1/2018: rendimientos íntegros del trabajo no superiores a 12.000 euros anuales",
+      "fuente": "extremadura"
+    },
+    "ex_2_resto_rentas_max": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 2 del DL 1/2018: suma del resto de rendimientos netos, ganancias y pérdidas patrimoniales e imputaciones de renta no superior a 300 euros",
+      "fuente": "extremadura"
+    },
+    "ex_3bis_cuantia_1": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.1.a) del DL 1/2018 (añadido por la disp. final 2.3 de la Ley 2/2026, efectos 1-1-2026): 500 euros por el primer hijo nacido o adoptado",
+      "fuente": "extremadura"
+    },
+    "ex_3bis_cuantia_2": {
+      "valor": 100000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.1.b) del DL 1/2018: 1.000 euros por el segundo hijo",
+      "fuente": "extremadura"
+    },
+    "ex_3bis_cuantia_3": {
+      "valor": 120000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.1.c) del DL 1/2018: 1.200 euros por el tercero y sucesivos",
+      "fuente": "extremadura"
+    },
+    "ex_3bis_bi_max_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.2 del DL 1/2018: suma de las bases imponibles general y del ahorro no superior a 30.000 euros en tributación individual",
+      "fuente": "extremadura"
+    },
+    "ex_3bis_bi_max_conj": {
+      "valor": 5500000,
+      "unidad": "centimos",
+      "articulo": "Art. 3 bis.2 del DL 1/2018: suma de las bases imponibles general y del ahorro no superior a 55.000 euros en tributación conjunta",
+      "fuente": "extremadura"
+    },
+    "ex_6_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 6 del DL 1/2018: 10 por 100 de las cantidades satisfechas por el cuidado de hijos (1000 cpp; la operación divide entre 10.000)",
+      "fuente": "extremadura"
+    },
+    "ex_6_limite_unidad_familiar": {
+      "valor": 40000,
+      "unidad": "centimos",
+      "articulo": "Art. 6 del DL 1/2018: límite máximo de 400 euros por unidad familiar",
+      "fuente": "extremadura"
+    },
+    "ex_6_bi_max_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 6.f) del DL 1/2018 (redacción de la disp. final 2.5 de la Ley 2/2026, efectos 1-1-2026): base imponible total no superior a 30.000 euros en tributación individual",
+      "fuente": "extremadura"
+    },
+    "ex_6_bi_max_conj": {
+      "valor": 5500000,
+      "unidad": "centimos",
+      "articulo": "Art. 6.f) del DL 1/2018: base imponible total no superior a 55.000 euros en tributación conjunta",
+      "fuente": "extremadura"
+    },
+    "ex_9_tipo": {
+      "valor": 3000,
+      "unidad": "cpp",
+      "articulo": "Art. 9.1 del DL 1/2018: 30 por 100 de las cantidades satisfechas por el alquiler de la vivienda habitual (3000 cpp; la operación divide entre 10.000)",
+      "fuente": "extremadura"
+    },
+    "ex_9_limite": {
+      "valor": 100000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.1 del DL 1/2018: límite de 1.000 euros anuales",
+      "fuente": "extremadura"
+    },
+    "ex_9_limite_medio_rural": {
+      "valor": 150000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.2 del DL 1/2018: límite de 1.500 euros en alquiler de vivienda habitual en el medio rural (municipios de menos de 3.000 habitantes); no aplicado en P6 (municipio de más de 3.000 habitantes, hecho declarado)",
+      "fuente": "extremadura"
+    },
+    "ex_9_edad_max": {
+      "valor": 36,
+      "unidad": "anios",
+      "articulo": "Art. 9.1.a).1.ª del DL 1/2018: menos de 36 años cumplidos en la fecha de devengo (circunstancia 1.ª; se aplica como edad < 36)",
+      "fuente": "extremadura"
+    },
+    "ex_9_bi_max_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.1.f) del DL 1/2018 (redacción de la disp. final 2.8 de la Ley 2/2026, efectos 1-1-2026): suma de las bases imponibles general y del ahorro no superior a 30.000 euros en tributación individual",
+      "fuente": "extremadura"
+    },
+    "ex_9_bi_max_conj": {
+      "valor": 5500000,
+      "unidad": "centimos",
+      "articulo": "Art. 9.1.f) del DL 1/2018: suma de las bases imponibles general y del ahorro no superior a 55.000 euros en tributación conjunta",
+      "fuente": "extremadura"
+    },
+    "ex_10_cuantia": {
+      "valor": 3000,
+      "unidad": "centimos",
+      "articulo": "Art. 10 del DL 1/2018 (redacción de la disp. final 2.9 de la Ley 2/2026, efectos 1-1-2026): 30 euros por la compra de material escolar, por cada hijo o descendiente en edad escolar obligatoria con derecho al mínimo por descendientes",
+      "fuente": "extremadura"
+    },
+    "ex_10_bi_max_ind": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 10 del DL 1/2018: sumas de las bases imponibles general y del ahorro no superiores a 30.000 euros en tributación individual",
+      "fuente": "extremadura"
+    },
+    "ex_10_bi_max_conj": {
+      "valor": 5500000,
+      "unidad": "centimos",
+      "articulo": "Art. 10 del DL 1/2018: sumas de las bases imponibles general y del ahorro no superiores a 55.000 euros en tributación conjunta",
+      "fuente": "extremadura"
+    },
+    "ex_11quinquies_tipo": {
+      "valor": 2000,
+      "unidad": "cpp",
+      "articulo": "Art. 11 quinquies.1 y 2 del DL 1/2018 (añadido por la Ley 1/2025, efectos 1-1-2025): 20 por 100 de las cantidades donadas (2000 cpp; la operación divide entre 10.000)",
+      "fuente": "extremadura"
+    },
+    "ex_11quinquies_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 11 quinquies.3 del DL 1/2018: importe máximo de 500 euros anuales por contribuyente",
+      "fuente": "extremadura"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "DT 18.ª.2 LIRPF y art. 78.2.a) LIRPF en su redacción de 31-12-2012: Extremadura no ha aprobado porcentaje propio para el tramo autonómico de la deducción por inversión en vivienda habitual (capítulo I del DL 1/2018, arts. 1 a 13, revisado), por lo que aplica el 7,5 % supletorio (750 cpp; la operación divide entre 10.000); ver DUDAS.md, duda 7",
+      "fuente": "extremadura"
+    }
+  },
+  "desviaciones_cadena_admitidas": {
+    "escala_extremadura": [
+      {
+        "tramo": 1,
+        "calculada": 172051,
+        "publicada": 172050,
+        "motivo": "La tabla del art. 1 del DL 1/2018 (redacción de la disp. final 2.1 de la Ley 2/2026, efectos 1-1-2026) es consistente con la acumulación exacta desde los tipos: en el techo de 20.200 € la acumulación exacta da 172.050,00 céntimos (96.487,50 + 75.562,50), idéntico a lo publicado. La desviación aparece solo al redondear HALF_UP en cada techo de tramo: 96.487,50 → 96.488 y arrastrando ese redondeo, 96.488 + 75.562,50 = 172.050,50 → 172.051, que es lo que comprueba la cadena del verificador. Se transcribe la tabla legal literal y se declara la desviación; la aplicación usa la cuota publicada de cada tramo con el límite al tramo inferior (regla uniforme del repo). Único efecto material en esta tanda: el mínimo de P5 (2.020.000 cts = 20.200 €) cae exactamente en ese techo y su escala da 172.051 en lugar de 172.050 (−1 céntimo en la cuota íntegra autonómica de P5); véase dudas/extremadura.md."
+      }
+    ]
+  },
+  "notas": "Fuente: sources/ccaa/2026/extremadura/BOE-A-2018-8159.md (Decreto Legislativo 1/2018, de 10 de abril, texto refundido de las disposiciones legales de Extremadura en materia de tributos cedidos; instantánea con last_updated 2026-08-05). Capítulo I (IRPF), arts. 1 a 13. Escala del art. 1 con la redacción de la disp. final 2.1 de la Ley 2/2026, de 3 de agosto, con efectos desde 1-1-2026 (disp. final 7 de la misma ley): es la que rige en 2026. La tabla se transcribe literal; su cadena HALF_UP no cierra en el techo del segundo tramo (recalculada 172.051 vs publicada 172.050), desviación declarada en desviaciones_cadena_admitidas y documentada en dudas/extremadura.md. Mínimo personal y familiar: el capítulo I no aprueba cuantías propias (el art. 14, «mínimo exento», pertenece al Impuesto sobre el Patrimonio), por lo que el mínimo autonómico coincide con el estatal (art. 56.3 LIRPF). DT 18.ª: la ley no fija porcentaje autonómico propio, por lo que aplica el 7,5 % supletorio del art. 78.2.a) LIRPF redacción 31-12-2012 (DUDAS.md, duda 7). Los límites de renta de los arts. 3, 3 bis, 5, 6, 7, 8, 9, 10, 11 ter y 11 quater se refieren a las bases IMPONIBLES general y del ahorro (30.000 € individual / 55.000 € conjunta), con la exclusión del art. 12 bis para residentes en municipios de menos de 3.000 habitantes que además sean familia numerosa o ascendiente separado con dos hijos: ningún perfil declara esa residencia, por lo que los límites operan en todos ellos."
+}

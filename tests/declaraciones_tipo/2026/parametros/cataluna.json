@@ -1,0 +1,104 @@
+{
+  "tipo": "parametros_compartidos",
+  "ambito": "cataluna",
+  "ejercicio": 2026,
+  "fuentes_ref": "fuentes.json",
+  "escalas": {
+    "escala_cataluna": [
+      [
+        0,
+        0,
+        1250000,
+        950
+      ],
+      [
+        1250000,
+        118750,
+        2200000,
+        1250
+      ],
+      [
+        2200000,
+        237500,
+        3300000,
+        1600
+      ],
+      [
+        3300000,
+        413500,
+        5300000,
+        1900
+      ],
+      [
+        5300000,
+        793500,
+        9000000,
+        2150
+      ],
+      [
+        9000000,
+        1589000,
+        12000000,
+        2350
+      ],
+      [
+        12000000,
+        2294000,
+        17500000,
+        2450
+      ],
+      [
+        17500000,
+        3641500,
+        null,
+        2550
+      ]
+    ]
+  },
+  "tramos": {},
+  "parametros": {
+    "cat_611_2_minimo_personal": {
+      "valor": 555000,
+      "unidad": "centimos",
+      "articulo": "Art. 611-2 DL 1/2024 (libro sexto CDCAT): mínimo personal del contribuyente de 5.550 € anuales, idéntico a la cuantía estatal del art. 57.1 LIRPF",
+      "fuente": "cataluna"
+    },
+    "cat_612_1_cuantia_monoparental": {
+      "valor": 30000,
+      "unidad": "centimos",
+      "articulo": "Art. 612-1.1.c) DL 1/2024 (CDCAT): 300 € en la declaración del progenitor o progenitora de una familia monoparental",
+      "fuente": "cataluna"
+    },
+    "cat_612_3_tipo": {
+      "valor": 1000,
+      "unidad": "cpp",
+      "articulo": "Art. 612-3.1 DL 1/2024 (CDCAT): 10 por 100 de las cantidades satisfechas por el alquiler (1000 cpp; la operación divide entre 10.000)",
+      "fuente": "cataluna"
+    },
+    "cat_612_3_max": {
+      "valor": 50000,
+      "unidad": "centimos",
+      "articulo": "Art. 612-3.1 DL 1/2024 (CDCAT): máximo de 500 € anuales (1.000 € en los supuestos de los apartados 2 y 3)",
+      "fuente": "cataluna"
+    },
+    "cat_612_3_edad_max": {
+      "valor": 35,
+      "unidad": "anios",
+      "articulo": "Art. 612-3.1.a) DL 1/2024 (CDCAT): 35 años o menos en la fecha de devengo (situación primera)",
+      "fuente": "cataluna"
+    },
+    "cat_612_3_bi_menos_minimo_max": {
+      "valor": 3000000,
+      "unidad": "centimos",
+      "articulo": "Art. 612-3.1.b) DL 1/2024 (CDCAT): base imponible general más la del ahorro menos el mínimo personal y familiar no superior a 30.000 €",
+      "fuente": "cataluna"
+    },
+    "dt18_tipo_autonomico": {
+      "valor": 750,
+      "unidad": "cpp",
+      "articulo": "Art. 613-1.1.a) DL 1/2024 (libro sexto CDCAT): 7,5 por 100 con carácter general en el tramo autonómico de la deducción por inversión en vivienda habitual (750 cpp; la operación divide entre 10.000)",
+      "fuente": "cataluna"
+    }
+  },
+  "notas": "Fuente: sources/ccaa/2026/cataluna/pre2027/BOE-A-2024-6951.pre2027-0d3f84b70944.md (Decreto Legislativo 1/2024, libro sexto del Código tributario de Catalunya). El fichero principal de la carpeta aplica en el cuerpo la derogación del art. 684-2 con efectos 1-2-2027 (Ley 11/2026); ese precepto regula obligaciones de suministro de datos de Loteries de Catalunya (bingo), ajeno al IRPF, y el título I de IRPF (arts. 611-1 a 613-1) es idéntico en ambas versiones (diff verificada); se cita la instantánea pre2027 conforme al MANIFEST (CCAA_CATALUNA_PRE2027_A) y al encargo. Escala del art. 611-1 con la redacción de efectos 1-1-2025 (Decreto-ley 5/2025, art. 3.1), vigente en 2026. Mínimo: el art. 611-2 fija el mínimo personal del contribuyente en 5.550 €, la misma cuantía estatal; la ley no aprueba cuantías propias para descendientes, ascendientes ni discapacidad, por lo que el mínimo autonómico coincide con el estatal en todos los perfiles (art. 56.3 LIRPF)."
+}
